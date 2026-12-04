@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-label="Jimothy the raccoon disco dancing in a Santa hat and scarf">
+<style>.f{animation:t 2s ease-in-out infinite}.f:nth-of-type(2n){animation-delay:1s}.h{animation:w 1.6s ease-in-out infinite;transform-origin:186px 330px}@keyframes w{0%,100%{rotate:-5deg}50%{rotate:5deg}}.leg{animation:k .8s ease-in-out infinite alternate}.alt{animation-delay:-.8s}@keyframes k{from{rotate:13deg}to{rotate:-13deg}}.dance{animation:d 2s ease-in-out infinite;transform-origin:262px 330px}@keyframes d{0%,50%,100%{translate:0 0;rotate:0deg}25%{translate:-22px -22px;rotate:-12deg}75%{translate:22px -22px;rotate:12deg}}
+.leg{animation-duration:.5s!important}.alt{animation-delay:-.5s!important}
+.beam{animation:t 2s infinite}.b2{animation-delay:-.7s}.b3{animation-delay:-1.4s}.tile{animation:t 1.6s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.look{animation:e 3s ease-in-out infinite}@keyframes e{0%,10%,100%{translate:0 0}20%,32%{translate:-6px 0}42%,54%{translate:6px 0}64%,72%{translate:0 -5px}82%,90%{translate:0 5px}}.earL{transform-origin:118px 185px;animation:fl .6s ease-in-out infinite alternate}.earR{transform-origin:254px 185px;animation:fr .6s ease-in-out infinite alternate}@keyframes fl{from{rotate:-18deg}to{rotate:10deg}}@keyframes fr{from{rotate:18deg}to{rotate:-10deg}}.mouth{transform-origin:186px 295px;animation:mo .7s ease-in-out infinite alternate}@keyframes mo{from{scale:.7 .15}to{scale:1 1.25}}@keyframes t{50%{opacity:.35}}</style>
+<rect width="500" height="500" rx="30" fill="#5b3a9e"/>
+<g opacity=".35"><path class="beam" d="M400 70 L20 430 L150 440Z" fill="#ff4fd8"/><path class="beam b2" d="M400 70 L190 440 L330 440Z" fill="#3fe0ff"/><path class="beam b3" d="M400 70 L370 440 L500 400Z" fill="#ffe14f"/></g>
+<path d="M400 0 V40" stroke="#ccc" stroke-width="3"/><circle cx="400" cy="70" r="32" fill="#c9d4e6"/>
+<path d="M370 59 H430 M368 74 H432 M375 89 H425 M400 38 V102 M400 38 Q370 70 400 102 M400 38 Q430 70 400 102" stroke="#6f7f9c" stroke-width="2" fill="none"/>
+<g fill="#fff"><circle class="f" cx="50" cy="70" r="4"/><circle class="f" cx="130" cy="40" r="3"/><circle class="f" cx="230" cy="75" r="5"/><circle class="f" cx="440" cy="55" r="4"/><circle class="f" cx="465" cy="180" r="3"/><circle class="f" cx="40" cy="220" r="5"/><circle class="f" cx="90" cy="150" r="3"/><circle class="f" cx="400" cy="120" r="3"/></g>
+<g><rect class="tile" style="animation-delay:-0.0s" x="2" y="400" width="46" height="21" rx="3" fill="#ff4fd8"/><rect class="tile" style="animation-delay:-0.4s" x="52" y="400" width="46" height="21" rx="3" fill="#3fe0ff"/><rect class="tile" style="animation-delay:-0.8s" x="102" y="400" width="46" height="21" rx="3" fill="#ffe14f"/><rect class="tile" style="animation-delay:-1.2000000000000002s" x="152" y="400" width="46" height="21" rx="3" fill="#7dff8a"/><rect class="tile" style="animation-delay:-0.0s" x="202" y="400" width="46" height="21" rx="3" fill="#ff4fd8"/><rect class="tile" style="animation-delay:-0.4s" x="252" y="400" width="46" height="21" rx="3" fill="#3fe0ff"/><rect class="tile" style="animation-delay:-0.8s" x="302" y="400" width="46" height="21" rx="3" fill="#ffe14f"/><rect class="tile" style="animation-delay:-1.2000000000000002s" x="352" y="400" width="46" height="21" rx="3" fill="#7dff8a"/><rect class="tile" style="animation-delay:-0.0s" x="402" y="400" width="46" height="21" rx="3" fill="#ff4fd8"/><rect class="tile" style="animation-delay:-0.4s" x="452" y="400" width="46" height="21" rx="3" fill="#3fe0ff"/><rect class="tile" style="animation-delay:-0.8s" x="2" y="425" width="46" height="21" rx="3" fill="#ffe14f"/><rect class="tile" style="animation-delay:-1.2000000000000002s" x="52" y="425" width="46" height="21" rx="3" fill="#7dff8a"/><rect class="tile" style="animation-delay:-0.0s" x="102" y="425" width="46" height="21" rx="3" fill="#ff4fd8"/><rect class="tile" style="animation-delay:-0.4s" x="152" y="425" width="46" height="21" rx="3" fill="#3fe0ff"/><rect class="tile" style="animation-delay:-0.8s" x="202" y="425" width="46" height="21" rx="3" fill="#ffe14f"/><rect class="tile" style="animation-delay:-1.2000000000000002s" x="252" y="425" width="46" height="21" rx="3" fill="#7dff8a"/><rect class="tile" style="animation-delay:-0.0s" x="302" y="425" width="46" height="21" rx="3" fill="#ff4fd8"/><rect class="tile" style="animation-delay:-0.4s" x="352" y="425" width="46" height="21" rx="3" fill="#3fe0ff"/><rect class="tile" style="animation-delay:-0.8s" x="402" y="425" width="46" height="21" rx="3" fill="#ffe14f"/><rect class="tile" style="animation-delay:-1.2000000000000002s" x="452" y="425" width="46" height="21" rx="3" fill="#7dff8a"/></g>
+<g class="dance">
+<!-- long walking legs, tiny round body, no tail -->
+<g class="leg" style="transform-origin:205px 290px"><path fill="none" stroke-linecap="round" d="M205 290 Q150 355 188 432" stroke="#4a4443" stroke-width="20"/><ellipse cx="176" cy="440" rx="23" ry="14" fill="#d7263d"/><path d="M168 428 V452" stroke="#fff" stroke-width="6"/></g>
+<g class="leg alt" style="transform-origin:238px 305px"><path fill="none" stroke-linecap="round" d="M238 305 Q270 370 236 436" stroke="#4a4443" stroke-width="20"/><ellipse cx="224" cy="444" rx="23" ry="14" fill="#d7263d"/><path d="M216 432 V456" stroke="#fff" stroke-width="6"/></g>
+<g class="leg" style="transform-origin:288px 305px"><path fill="none" stroke-linecap="round" d="M288 305 Q258 372 294 436" stroke="#4a4443" stroke-width="20"/><ellipse cx="306" cy="444" rx="23" ry="14" fill="#d7263d"/><path d="M298 432 V456" stroke="#fff" stroke-width="6"/></g>
+<g class="leg alt" style="transform-origin:320px 285px"><path fill="none" stroke-linecap="round" d="M320 285 Q378 355 338 432" stroke="#4a4443" stroke-width="20"/><ellipse cx="350" cy="440" rx="23" ry="14" fill="#d7263d"/><path d="M342 428 V452" stroke="#fff" stroke-width="6"/></g>
+<ellipse cx="262" cy="258" rx="84" ry="88" fill="#918d8a"/>
+<ellipse cx="256" cy="302" rx="54" ry="36" fill="#b5b0ab"/>
+<g transform="translate(0 -30)"><g class="h">
+<!-- ears -->
+<g fill="#6f6a68" stroke="#f2eee8" stroke-width="7"><path class="earL" d="M92 200 L70 112 L150 165Z"/><path class="earR" d="M222 165 L302 112 L280 205Z"/></g>
+<!-- head -->
+<path d="M80 245 Q90 155 186 153 Q282 155 292 245 L310 268 L275 275 Q250 330 186 332 Q122 330 97 275 L62 268Z" fill="#a8a39f"/>
+<path d="M105 215 Q140 180 180 218 M267 215 Q232 180 192 218" stroke="#f4f0ea" stroke-width="17" fill="none" stroke-linecap="round"/>
+<path d="M92 258 Q110 205 170 225 Q186 245 202 225 Q262 205 280 258 Q235 285 205 255 H167 Q137 285 92 258Z" fill="#342f30"/>
+<ellipse cx="186" cy="283" rx="46" ry="34" fill="#f4f0ea"/>
+<g fill="#fff"><circle cx="139" cy="241" r="24"/><circle cx="233" cy="241" r="24"/></g>
+<g class="look">
+<g fill="#111"><circle cx="146" cy="244" r="19"/><circle cx="226" cy="244" r="19"/></g>
+<g fill="#fff"><circle cx="153" cy="236" r="7.5"/><circle cx="233" cy="236" r="7.5"/><circle cx="139" cy="253" r="3.5"/><circle cx="219" cy="253" r="3.5"/></g>
+</g>
+<g fill="#ff7f9f" opacity=".75"><ellipse cx="108" cy="287" rx="22" ry="12"/><ellipse cx="264" cy="287" rx="22" ry="12"/></g>
+<ellipse cx="186" cy="274" rx="13" ry="9" fill="#111"/>
+<ellipse class="mouth" cx="186" cy="298" rx="19" ry="14" fill="#5a1f2a"/>
+<path d="M186 282 V292 M164 290 Q174 307 186 293 Q198 307 208 290" stroke="#222" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<!-- scarf -->
+<path d="M112 308 Q186 358 268 305 L276 332 Q190 390 106 335Z" fill="#c92a35"/>
+<path d="M235 345 L270 330 L285 400 L250 408Z" fill="#c92a35"/>
+<path d="M243 375 L278 367" stroke="#2e9d5b" stroke-width="11"/>
+<!-- Santa hat -->
+<path d="M120 172 Q155 55 250 80 Q300 100 310 155 Q270 115 245 130 L255 175Z" fill="#d7263d"/>
+<path d="M115 178 Q185 140 260 178" stroke="#fff" stroke-width="29" fill="none" stroke-linecap="round"/>
+<circle cx="310" cy="158" r="21" fill="#fff"/>
+</g></g>
+</g>
+<!-- gift -->
+<g transform="translate(-20 0)"><rect x="55" y="385" width="80" height="62" rx="5" fill="#2e9d5b"/><rect x="88" y="385" width="14" height="62" fill="#ffd93d"/><path d="M95 385 C60 380 68 352 95 385 C122 352 130 380 95 385Z" fill="#ffd93d"/></g>
+<g fill="#ff7f9f"><path d="M405 210 c-22 -28 -52 5 0 36 c52 -31 22 -64 0 -36Z"/><path d="M440 165 c-11 -14 -26 3 0 18 c26 -15 11 -32 0 -18Z"/></g>
+<text x="250" y="478" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#fff">Jimothy&#39;s Christmas Disco!</text>
+</svg>
