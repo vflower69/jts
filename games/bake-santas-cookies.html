@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jimothy Bakes for Santa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/bake-santas-cookies.css">
+</head>
+<body>
+
+<main class="app">
+  <header class="bar">
+    <div class="title">
+      <h1>Jimothy Bakes for Santa</h1>
+      <p>Stop the needle in the green. Do not burn the cookies.</p>
+    </div>
+    <div class="scores">
+      <div class="score"><span>Round</span><b id="round">1</b></div>
+      <div class="score"><span>Batches</span><b id="score">0</b></div>
+      <div class="score"><span>Best</span><b id="best">0</b></div>
+    </div>
+  </header>
+
+  <section class="stage" id="stage" tabindex="-1">
+    <canvas id="scene" width="960" height="540" role="img" aria-label="Jimothy the raccoon in a Santa hat stands in a Christmas kitchen next to an oven, with a half circle heat dial at the bottom of the screen"></canvas>
+    <div class="focus-hint only-pc" id="focusHint" hidden>Click the game once so the Space bar works</div>
+
+    <div class="overlay" id="startCard">
+      <div class="card">
+        <p class="eyebrow">Christmas Eve in Ballard</p>
+        <h2>Help Jimothy bake Santa's cookies</h2>
+        <p>The needle swings across the heat dial. Press BAKE while it is in the green zone to pull out a perfect batch.</p>
+        <ul class="rules">
+          <li><i class="dot good"></i>Needle in the green: golden cookies for Santa.</li>
+          <li><i class="dot warn"></i>Every batch, the needle gets faster.</li>
+          <li><i class="dot bad"></i>Every batch, the green zone gets smaller.</li>
+        </ul>
+        <p class="small">Miss the zone and the oven blows. Jimothy will not take it well.</p>
+        <button class="btn" id="startBtn" type="button">Start baking <kbd>Space</kbd></button>
+        <p class="small"><span class="only-pc">On a PC, press the Space bar to start and to bake.</span><span class="only-touch">On a phone or tablet, tap to start and tap BAKE to bake.</span></p>
+      </div>
+    </div>
+
+    <div class="overlay" id="overCard" hidden>
+      <div class="card pop" role="alert" aria-labelledby="overTitle">
+        <p class="eyebrow">Game over</p>
+        <h2 id="overTitle">Jimothy burnt Santa's 🎅 cookies! Oh no!</h2>
+        <div class="big"><b id="overScore">0</b><span>batches baked</span></div>
+        <p class="badge" id="newBest" hidden>New best score!</p>
+        <p class="small" id="overFlavor"></p>
+        <p class="small">Best so far: <b id="overBest">0</b></p>
+        <button class="btn" id="againBtn" type="button">Bake again <kbd>Space</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <button class="bake" id="bakeBtn" type="button" disabled>🍪 BAKE! <kbd>Space</kbd></button>
+  </section>
+  <div class="hintrow">
+    <p class="hint"><span class="only-pc">PC: hit the Space bar to bake (Enter works too). </span><span class="only-touch">Tap BAKE, or tap the kitchen, to bake. </span>Watch the oven glow too.</p>
+    <button class="mute" id="muteBtn" type="button" aria-pressed="false">Sound on</button>
+  </div>
+  <p class="sr" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<script src="assets/bake-santas-cookies.js"></script>
+</body>
+</html>
