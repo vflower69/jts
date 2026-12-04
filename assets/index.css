@@ -232,6 +232,14 @@ body {
   animation: jimothyTicker 120s linear infinite;
 }
 
+.flag {
+  font-family:
+    "Segoe UI Emoji",
+    "Apple Color Emoji",
+    "Noto Color Emoji",
+    sans-serif;
+}
+
 @keyframes jimothyTicker {
   from {
     transform: translateX(0);
