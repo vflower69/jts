@@ -339,3 +339,31 @@
   color: #66ffe0;
   font-size: 0.7rem;
 }
+
+/* ---------------------------------------------------------
+   "NEW" BADGE (add class="card is-new" to a game card)
+--------------------------------------------------------- */
+.arcade .card.is-new::after {
+  content: "NEW!";
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  padding: 6px 8px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.6rem;
+  line-height: 1;
+  color: #fff;
+  background: #ff3b5c;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 12px #ff3b5c;
+  transform: rotate(12deg);
+  animation: new-pulse 1s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes new-pulse {
+  0%, 100% { transform: rotate(12deg) scale(1); }
+  50%      { transform: rotate(12deg) scale(1.15); }
+}
