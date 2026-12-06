@@ -182,7 +182,8 @@ main.single { grid-template-columns: 1fr; }
   transition: var(--transition);
   pointer-events: none;
 }
-.avatar-layer svg { display: block; }
+/* Layer SVGs must scale exactly like the base body SVG so everything lines up */
+.avatar-layer svg { display: block; width: 100%; height: 100%; }
 .bg-orb {
   width: 240px; height: 240px; border-radius: 50%;
   background: radial-gradient(circle, #fbcfe8 0%, transparent 70%);
