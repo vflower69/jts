@@ -167,9 +167,4 @@ div.pod{cursor:default}
 @media (max-height:480px) and (orientation:landscape){
   .grid{grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,760px)}
 }
-@media (prefers-reduced-motion:reduce){
-  .pod .em,.pod .hy,.zzz,.btn.pulse,.shake,.track,.mystery .q,.star.on,.slot.full,.pop{animation:none!important}
-  .zzz{opacity:.9}
-  .track{width:auto;flex-wrap:wrap;justify-content:center}
-  .sky,.door{transition:none}
-}
+/* Movement is the point of this game, so it never switches off for tablet motion or battery-saver settings. */
