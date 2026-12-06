@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jimothy Packs Presents</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/jimothy-packs-presents.css">
+</head>
+<body>
+
+<header class="top">
+  <h1 class="brand">Jimothy Packs Presents</h1>
+  <div class="clockwrap">
+    <div class="clock" id="clock" role="timer" aria-label="Time left">5:00</div>
+    <div class="timebar" aria-hidden="true"><i id="timeFill"></i></div>
+  </div>
+  <div class="scores">
+    <div class="score"><span>Packed</span><b id="packed">0</b></div>
+    <div class="score"><span>Best</span><b id="best">0</b></div>
+  </div>
+</header>
+
+<main class="app">
+  <section class="stage" id="stage" tabindex="-1">
+    <canvas id="scene" width="960" height="540" role="img" aria-label="Jimothy the raccoon in a Santa hat packs presents at a workshop table while elves work nearby and finished presents ride a conveyor belt to Santa's sleigh"></canvas>
+
+    <div class="focus-hint only-pc" id="focusHint" hidden>Click the game once so the number keys work</div>
+
+    <div class="overlay" id="startCard">
+      <div class="card">
+        <p class="eyebrow">Santa's workshop, Ballard branch</p>
+        <h2>Help Jimothy pack presents</h2>
+        <p>You have <b>5 minutes</b>. The elves send an order, and you pack exactly those items into the box. Pack as many presents as you can.</p>
+        <ul class="rules">
+          <li><span class="num">1</span>Read the order card. It changes every round.</li>
+          <li><span class="num">2</span>Tap shelf items to put them in the box. Tap again to take one out.</li>
+          <li><span class="num">3</span>Press Pack it! The box only closes when it matches the order exactly.</li>
+        </ul>
+        <button class="btn" id="startBtn" type="button">Start packing <kbd>Space</kbd></button>
+        <p class="small"><span class="only-pc">On a PC, press Space to start. Keys 1 to 8 pick items, and Enter packs the box.</span><span class="only-touch">On a phone or tablet, tap to start, then tap the items.</span></p>
+      </div>
+    </div>
+
+    <div class="overlay" id="overCard" hidden>
+      <div class="card pop" role="alert" aria-labelledby="overTitle">
+        <p class="eyebrow">Time's up</p>
+        <h2 id="overTitle">Jimothy packed them all!</h2>
+        <div class="big"><b id="overScore">0</b><span id="overLabel">presents packed</span></div>
+        <p class="badge" id="newBest" hidden>New best score!</p>
+        <p class="small" id="overFlavor"></p>
+        <p class="small">Best so far: <b id="overBest">0</b></p>
+        <button class="btn" id="againBtn" type="button">Pack again <kbd>Space</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="order" aria-labelledby="orderTitle">
+    <div class="orderhead">
+      <h2 id="orderTitle">Elf order</h2>
+      <div class="actions">
+        <button class="clear" id="clearBtn" type="button" disabled>Empty box</button>
+        <button class="pack" id="packBtn" type="button" disabled>Pack it! <kbd>Enter</kbd></button>
+      </div>
+    </div>
+    <ul class="chips" id="order"><li class="placeholder">Press Start to get the first order.</li></ul>
+  </section>
+
+  <section class="shelfwrap" aria-labelledby="shelfTitle">
+    <h2 id="shelfTitle" class="sr">Shelf</h2>
+    <div class="shelf" id="shelf" role="group" aria-label="Items you can pack"></div>
+  </section>
+
+  <div class="msgrow">
+    <p class="msg" id="msg" role="status" aria-live="polite">Tap items to put them in the box.</p>
+    <button class="mute" id="muteBtn" type="button" aria-pressed="false">Sound on</button>
+  </div>
+  <p class="hint"><span class="only-pc">PC: keys 1 to 8 add or remove an item, Enter packs the box, Backspace empties it. </span><span class="only-touch">Tap an item to add it, tap it again to take it out, then tap Pack it! </span>Every round has the same shelf but a different order. A box that does not match stays open.</p>
+  <p class="sr" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<script src="../assets/jimothy-packs-presents.js"></script>
+</body>
+</html>
