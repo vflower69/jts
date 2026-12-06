@@ -185,7 +185,7 @@ main.single { grid-template-columns: 1fr; }
 /* Layer SVGs must scale exactly like the base body SVG so everything lines up */
 .avatar-layer svg { display: block; width: 100%; height: 100%; }
 /* Hair art sits too low on the head; lift it ~10% of the avatar height */
-#layer-hair svg { transform: translateY(-10%); }
+#layer-hair svg { transform: translateY(-6%); }
 .bg-orb {
   width: 240px; height: 240px; border-radius: 50%;
   background: radial-gradient(circle, #fbcfe8 0%, transparent 70%);
