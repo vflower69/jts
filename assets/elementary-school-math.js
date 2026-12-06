@@ -15,6 +15,125 @@ if (window.location.hostname !== "jimothytracker.org") {
 
   var app = document.getElementById('app');
 
+  /* ---------- audio: everything is synthesized, no files ---------- */
+  var audio = {ctx:null, on:true, music:false, speak:false};
+  try {
+    audio.on = localStorage.getItem('sproutsums.sound') !== 'off';
+    audio.music = localStorage.getItem('sproutsums.music') === 'on';
+    audio.speak = localStorage.getItem('sproutsums.speak') === 'on';
+  } catch(e){}
+  function remember(k,v){ try { localStorage.setItem('sproutsums.'+k, v); } catch(e){} }
+
+  function ac(){
+    if (!audio.on) return null;
+    try {
+      if (!audio.ctx){
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        audio.ctx = new C();
+      }
+      if (audio.ctx.state === 'suspended') audio.ctx.resume();
+      return audio.ctx;
+    } catch(e){ return null; }
+  }
+  function tone(f, t0, d, type, vol){
+    var c = ac(); if (!c) return;
+    try {
+      var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + d + 0.05);
+    } catch(e){}
+  }
+  var SCALE = [261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99,880]; /* C major pentatonic: every note sounds good together */
+  var sfx = {
+    tap:function(){ tone(520,0,.06,'triangle',.12); },
+    start:function(){ [0,2,4].forEach(function(n,k){ tone(SCALE[n],k*.09,.16,'triangle',.18); }); },
+    right:function(s){ var i = Math.min(s,6); tone(SCALE[i],0,.18,'triangle',.22); tone(SCALE[i+2],.1,.3,'triangle',.22); },
+    grow:function(){ tone(1000,0,.07,'sine',.1); tone(1400,.06,.12,'sine',.08); },
+    wrong:function(){ tone(300,0,.18,'sine',.16); tone(220,.17,.32,'sine',.16); },
+    combo:function(){ [0,2,4,7].forEach(function(n,k){ tone(SCALE[n],k*.07,.22,'square',.07); }); },
+    finish:function(){ [2,4,5].forEach(function(n,k){ tone(SCALE[n],k*.12,.25,'triangle',.2); }); },
+    bloom:function(){
+      [0,2,4,5,7,9].forEach(function(n,k){ tone(SCALE[n],k*.09,.25,'triangle',.2); });
+      tone(SCALE[9],.6,.8,'sine',.15); tone(SCALE[7],.6,.8,'sine',.12);
+    }
+  };
+
+  /* gentle background tune: a slow random walk on the pentatonic scale */
+  var mus = {t:null, i:4};
+  function musicSync(){
+    clearInterval(mus.t); mus.t = null;
+    if (!(audio.on && audio.music)) return;
+    mus.t = setInterval(function(){
+      if (document.hidden || Math.random() < 0.2) return;
+      mus.i = Math.max(0, Math.min(7, mus.i + rand(-2,2)));
+      tone(SCALE[mus.i], 0, .9, 'sine', .05);
+      if (mus.i % 2 === 0) tone(SCALE[mus.i]*2, .03, .5, 'triangle', .02);
+    }, 560);
+  }
+
+  /* read-aloud */
+  function spoken(q){
+    var w = {add:'plus', sub:'minus', mul:'times', div:'divided by'}[q.op];
+    return q.a+' '+w+' '+q.b+'?';
+  }
+  function say(text, force){
+    if (!force && !audio.speak) return;
+    try {
+      var s = window.speechSynthesis; if (!s) return;
+      s.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.9; u.pitch = 1.1;
+      s.speak(u);
+    } catch(e){}
+  }
+  function syncTools(){
+    [['snd','Sound',audio.on],['mus','Music',audio.music],['spk','Read aloud',audio.speak]].forEach(function(t){
+      var b = document.querySelector('[data-action="'+t[0]+'"]'); if (!b) return;
+      b.setAttribute('aria-pressed', String(t[2]));
+      b.textContent = t[1]+' '+(t[2] ? 'on' : 'off');
+    });
+  }
+
+  /* confetti */
+  var cv = null, parts = [], raf = 0;
+  function confetti(n){
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch(e){}
+    if (!cv){
+      cv = document.createElement('canvas');
+      cv.setAttribute('aria-hidden','true');
+      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';
+      document.body.appendChild(cv);
+    }
+    var w = cv.width = window.innerWidth, h = cv.height = window.innerHeight;
+    var cs = getComputedStyle(document.documentElement);
+    var cols = ['--leaf','--sun','--pot','--good','--bad'].map(function(k){ return cs.getPropertyValue(k).trim(); });
+    for (var i=0;i<n;i++){
+      parts.push({x:w*(0.2+Math.random()*0.6), y:h*0.35, vx:(Math.random()-.5)*9, vy:-Math.random()*9-3,
+                  r:4+Math.random()*5, c:cols[i%cols.length], a:Math.random()*6, va:(Math.random()-.5)*.4, life:0});
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick(){
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts = parts.filter(function(p){ return p.life < 150 && p.y < cv.height+20; });
+    parts.forEach(function(p){
+      p.life++; p.vy += .28; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a);
+      ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, 1-p.life/150);
+      ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+      ctx.restore();
+    });
+    if (parts.length) raf = requestAnimationFrame(tick);
+    else { raf = 0; ctx.clearRect(0,0,cv.width,cv.height); }
+  }
+
   function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
   function shuffle(arr){
     var a = arr.slice();
@@ -78,9 +197,17 @@ if (window.location.hostname !== "jimothytracker.org") {
   }
   function repeat(cls, n){ var a=[]; for (var i=0;i<n;i++) a.push(cls); return a; }
 
-  function plant(n, pop){
+  function plant(n, pop, sun){
     var base = 190, step = 14, top = base - 8 - n*step, s = '';
-    s += '<svg viewBox="0 0 120 220" role="img" aria-label="Your plant has grown '+n+' of '+TOTAL+' steps">';
+    s += '<svg class="plant" viewBox="0 0 120 220" role="img" aria-label="Your plant has grown '+n+' of '+TOTAL+' steps">';
+    if (sun){
+      var rays = '';
+      for (var r=0;r<8;r++){
+        var an = r*Math.PI/4;
+        rays += '<line x1="'+(98+Math.cos(an)*13)+'" y1="'+(22+Math.sin(an)*13)+'" x2="'+(98+Math.cos(an)*18)+'" y2="'+(22+Math.sin(an)*18)+'" style="stroke:var(--sun);stroke-width:3;stroke-linecap:round"/>';
+      }
+      s += '<g class="sun">'+rays+'<circle cx="98" cy="22" r="9" style="fill:var(--sun)"/></g>';
+    }
     s += '<line class="stem" x1="60" y1="'+base+'" x2="60" y2="'+top+'" style="stroke:var(--leaf);stroke-width:4;stroke-linecap:round"/>';
     for (var k=1;k<=n;k++){
       var y = base - k*step + 2, left = (k%2===1), cx = left ? 46 : 74, rot = left ? -28 : 28;
@@ -207,6 +334,7 @@ if (window.location.hostname !== "jimothytracker.org") {
     state.qs = makeRound(state.level, state.op);
     state.i = 0; state.correct = 0; state.streak = 0; state.bestStreak = 0;
     state.locked = false; state.picked = null; state.grew = false; state.misses = [];
+    sfx.start();
     renderGame(true);
   }
 
@@ -242,11 +370,12 @@ if (window.location.hostname !== "jimothytracker.org") {
     var progress = ((state.i + (state.locked?1:0)) / TOTAL) * 100;
     app.innerHTML =
       '<section class="play">'+
-        '<aside class="plant-card">'+plant(state.correct, state.grew)+'<p class="plant-label">'+state.correct+' of '+TOTAL+' grown</p></aside>'+
+        '<aside class="plant-card'+(state.streak>=3?' boost':'')+'">'+plant(state.correct, state.grew, state.streak>=3)+'<p class="plant-label">'+state.correct+' of '+TOTAL+' grown</p></aside>'+
         '<section class="q-card">'+
           '<div class="meta"><span>Question '+(state.i+1)+' of '+TOTAL+'</span><span>Streak '+state.streak+'</span></div>'+
           '<div class="bar" aria-hidden="true"><span style="width:'+progress+'%"></span></div>'+
           '<h2 class="prompt" id="screen-title" tabindex="-1" aria-label="'+q.text.replace('×','times').replace('÷','divided by').replace('−','minus')+' equals what?">'+q.text+' = ?</h2>'+
+          '<div class="hear"><button class="tool" type="button" data-action="hear">Hear the question</button></div>'+
           '<div class="choices">'+choices+'</div>'+
           '<div class="feedback" role="status" aria-live="polite">'+fb+'</div>'+
         '</section>'+
@@ -258,6 +387,7 @@ if (window.location.hostname !== "jimothytracker.org") {
     } else if (focusPrompt){
       var t = document.getElementById('screen-title');
       if (t) t.focus({preventScroll:true});
+      say(spoken(q));
     }
   }
 
@@ -268,10 +398,17 @@ if (window.location.hostname !== "jimothytracker.org") {
     state.locked = true; state.picked = idx;
     if (q.choices[idx] === q.ans){
       state.correct++; state.streak++; state.grew = true;
-      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-      state.praise = PRAISE[rand(0,PRAISE.length-1)];
+      var st = state.streak;
+      if (st > state.bestStreak) state.bestStreak = st;
+      state.praise = st >= 3 ? st+' in a row!' : PRAISE[rand(0,PRAISE.length-1)];
+      sfx.right(st-1); setTimeout(sfx.grow, 200);
+      if (st===3 || st===5 || st===7 || st===10){
+        setTimeout(sfx.combo, 450);
+        if (st >= 5) confetti(50);
+      }
       state.timer = setTimeout(next, 1400);
     } else {
+      sfx.wrong();
       state.streak = 0; state.grew = false;
       state.misses.push({text:q.text, ans:q.ans, said:q.choices[idx]});
     }
@@ -322,6 +459,9 @@ if (window.location.hostname !== "jimothytracker.org") {
       '</section>';
     var t = document.getElementById('screen-title');
     if (t) t.focus({preventScroll:true});
+    if (c === TOTAL){ sfx.bloom(); confetti(160); }
+    else if (c >= 7){ sfx.finish(); confetti(70); }
+    else { sfx.finish(); }
   }
 
   /* ---------- events ---------- */
@@ -329,20 +469,34 @@ if (window.location.hostname !== "jimothytracker.org") {
     var el = e.target.closest('[data-action]');
     if (!el) return;
     var act = el.dataset.action;
-    if (act==='level'){ state.level = parseInt(el.dataset.v,10); updateStart(); }
-    else if (act==='op'){ state.op = el.dataset.v; updateStart(); }
+    if (act==='level'){ sfx.tap(); state.level = parseInt(el.dataset.v,10); updateStart(); }
+    else if (act==='op'){ sfx.tap(); state.op = el.dataset.v; updateStart(); }
     else if (act==='start' || act==='again'){ startRound(); }
     else if (act==='choice'){ choose(parseInt(el.dataset.i,10)); }
     else if (act==='next'){ next(); }
+    else if (act==='hear'){ say(spoken(state.qs[state.i]), true); }
     else if (act==='home'){ clearTimeout(state.timer); renderStart(); }
   });
   document.querySelector('.brand').addEventListener('click', function(e){
-    if (e.target.closest('[data-action="home"]')){ clearTimeout(state.timer); renderStart(); }
+    var el = e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.dataset.action;
+    if (a==='home'){ clearTimeout(state.timer); try { speechSynthesis.cancel(); } catch(x){} renderStart(); }
+    else if (a==='snd'){ audio.on = !audio.on; remember('sound', audio.on?'on':'off'); syncTools(); musicSync(); sfx.tap(); }
+    else if (a==='mus'){ audio.music = !audio.music; remember('music', audio.music?'on':'off'); syncTools(); musicSync(); }
+    else if (a==='spk'){
+      audio.speak = !audio.speak; remember('speak', audio.speak?'on':'off'); syncTools();
+      if (audio.speak && state.screen==='game' && !state.locked) say(spoken(state.qs[state.i]));
+      if (!audio.speak){ try { speechSynthesis.cancel(); } catch(x){} }
+    }
   });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden){ try { speechSynthesis.cancel(); } catch(x){} } });
   document.addEventListener('keydown', function(e){
     if (state.screen !== 'game' || state.locked) return;
     if (e.key >= '1' && e.key <= '4'){ choose(parseInt(e.key,10)-1); }
   });
 
+  syncTools();
+  musicSync();
   renderStart();
 })();

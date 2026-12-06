@@ -1,5 +1,6 @@
 if (window.location.hostname !== "jimothytracker.org") {
       document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
+
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -85,7 +86,6 @@ var CONF=['#ffd45e','#5be3b0','#ff7a6b','#c9b8ff','#8ec5ff','#ffffff'];
 function sizeCv(){var dpr=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);}
 window.addEventListener('resize',sizeCv);sizeCv();
 function confetti(n,ox,oy){
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) n=Math.min(n,24);
   for(var i=0;i<n;i++){
     var a=Math.random()*Math.PI*2,s=4+Math.random()*9;
     parts.push({x:ox==null?W/2:ox,y:oy==null?H/2:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:4+Math.random()*5,c:pick(CONF),rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:0,sq:Math.random()<.5});
