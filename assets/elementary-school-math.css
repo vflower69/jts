@@ -125,6 +125,19 @@ legend{font-weight:800;font-size:.9rem;margin-bottom:8px;padding:0}
 .missed li b{color:var(--good)}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 
+.brand{flex-wrap:wrap}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tool{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;min-height:44px;font-size:.85rem;font-weight:800}
+.tool[aria-pressed="true"]{background:var(--pick);border-color:var(--leaf)}
+.tool:hover{border-color:var(--fg)}
+.hear{display:flex;justify-content:center;margin:-8px 0 18px}
+.sun{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.choice.wrong{animation:shake .4s}
+.choice.right{animation:bounce .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes bounce{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+.plant-card.boost{border-color:var(--sun)}
 @media (max-width:600px){
   .start{grid-template-columns:1fr}
   .start-plant{display:none}
