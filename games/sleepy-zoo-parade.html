@@ -1,0 +1,123 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Sleepy Zoo Parade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/sleepy-zoo-parade.css">
+
+<div class="sky sky-night"></div><div class="sky sky-dusk"></div><div class="sky sky-dawn"></div><div class="sky sky-day"></div>
+
+<div id="app">
+  <header class="top">
+    <div class="stars" id="progress" role="img" aria-label="0 of 5 stars">
+      <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+      <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+      <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+      <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+      <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+    </div>
+    <button class="icon-btn" id="snd" type="button" aria-pressed="true" aria-label="Sound on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/>
+        <path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>
+        <path class="slash" d="M16 9l5 6M21 9l-5 6"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <section class="screen" data-screen="title">
+      <h1 class="logo" tabindex="-1" data-focus><span>Sleepy</span>Zoo Parade</h1>
+      <div class="sleepers" id="titleRow" aria-hidden="true"></div>
+      <button class="btn" id="playBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Wake the zoo
+      </button>
+      <p class="note">A tap-and-move game for ages 3 to 5. Grown-ups, copy every move together with your little one.</p>
+    </section>
+
+    <section class="screen" data-screen="wake" hidden>
+      <div class="prompt">
+        <div><h2 id="wakeTitle" tabindex="-1" data-focus></h2><p class="sub" id="wakeSub"></p></div>
+        <button class="say" type="button" aria-label="Say it again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="screen" data-screen="move" hidden>
+      <div class="prompt">
+        <div><h2 id="moveTitle" tabindex="-1" data-focus></h2><p class="sub" id="moveSub"></p></div>
+        <button class="say" type="button" aria-label="Say it again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
+      </div>
+      <button class="pod hero" id="hero" type="button"></button>
+      <div class="dots" id="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <button class="btn mint" id="moveDone" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>I did it!
+      </button>
+    </section>
+
+    <section class="screen" data-screen="freeze" hidden>
+      <div class="prompt">
+        <div><h2 id="freezeTitle" tabindex="-1" data-focus></h2><p class="sub" id="freezeSub"></p></div>
+        <button class="say" type="button" aria-label="Say it again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
+      </div>
+      <div class="scene" id="scene"><div class="door l"></div><div class="door r"></div></div>
+      <div class="ring" id="ring" hidden>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track-c" cx="50" cy="50" r="44"/><circle class="prog" cx="50" cy="50" r="44" transform="rotate(-90 50 50)"/></svg>
+        <span id="ringNum">5</span>
+      </div>
+      <button class="btn" id="danceBtn" type="button">Dance!</button>
+      <button class="btn mint" id="freezeNext" type="button" hidden>Next</button>
+    </section>
+
+    <section class="screen" data-screen="surprise" hidden>
+      <div class="prompt">
+        <div><h2 id="surpriseTitle" tabindex="-1" data-focus></h2><p class="sub" id="surpriseSub"></p></div>
+        <button class="say" type="button" aria-label="Say it again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
+      </div>
+      <button class="pod hero mystery" id="mystery" type="button" aria-label="Mystery animal. Tap to see who it is."><span class="q">?</span></button>
+      <div class="row" id="surpriseBtns" hidden>
+        <button class="btn lilac" id="againBtn" type="button">Another one!</button>
+        <button class="btn mint" id="surpriseDone" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>I did it!
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="parade" hidden>
+      <div class="prompt">
+        <div><h2 id="paradeTitle" tabindex="-1" data-focus>Parade time! March around the room!</h2><p class="sub">Stomp, hop and slither behind the leader.</p></div>
+        <button class="say" type="button" aria-label="Say it again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
+      </div>
+      <div class="march" aria-hidden="true"><div class="track" id="track"></div></div>
+      <div class="row">
+        <button class="btn coral" id="roarBtn" type="button">ROAR!</button>
+        <button class="btn lilac" id="sleepBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>Sleepy time
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="sleep" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      <div class="prompt">
+        <div><h2 id="sleepTitle" tabindex="-1" data-focus>Sweet dreams, zoo!</h2><p class="sub">Everyone is fast asleep. You did a great job!</p></div>
+      </div>
+      <div class="sleepers" id="sleepRow" aria-hidden="true"></div>
+      <button class="btn mint" id="againAll" type="button">Play again</button>
+    </section>
+
+  </main>
+
+  <footer class="path" id="path" aria-label="Your parade so far" hidden></footer>
+</div>
+
+<canvas id="confetti" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50" aria-hidden="true"></canvas>
+
+<script src="/assets/sleepy-zoo-parade.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+
+</body></html>
