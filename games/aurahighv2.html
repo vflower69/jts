@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aesthetic High School Life & Style Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <!-- Aura High style sheet -->
+  <link rel="stylesheet" href="/assets/aurahighv2.css?v=4">
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">✨</div>
+      <div>
+        <h1 class="brand-title">Aura High</h1>
+        <p class="brand-sub">Style, Glam & Campus Life</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="studio">💄 Studio</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="minigame">🎮 Glam Catch</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="planner">📌 Moodboard</button>
+    </nav>
+
+    <div class="currency-badge" aria-live="polite">
+      <span>💎</span>
+      <span id="gemCount">250</span> Gems
+    </div>
+  </header>
+
+  <!-- Main Display Area -->
+  <main>
+    <div class="left-section">
+
+      <!-- 1. DRESSING STUDIO VIEW -->
+      <div id="studio-view" class="view-pane active">
+        <div class="studio-stage">
+          <div class="avatar-display" id="avatarDisplay">
+            <div id="layer-bg" class="avatar-layer">
+              <div id="bg-orb" class="bg-orb"></div>
+            </div>
+
+            <!-- Base Character -->
+            <svg id="avatarSvgBase" class="avatar-layer" viewBox="0 0 200 300" width="200" height="300" aria-label="Your character">
+              <!-- Legs & shoes -->
+              <rect x="86" y="190" width="11" height="70" rx="5" data-skin="main" fill="#fbd5c6"/>
+              <rect x="103" y="190" width="11" height="70" rx="5" data-skin="main" fill="#fbd5c6"/>
+              <ellipse cx="90" cy="264" rx="12" ry="6" fill="#f8fafc" stroke="#cbd5e1"/>
+              <ellipse cx="110" cy="264" rx="12" ry="6" fill="#f8fafc" stroke="#cbd5e1"/>
+              <!-- Arms -->
+              <rect x="64" y="118" width="10" height="62" rx="5" data-skin="main" fill="#fbd5c6"/>
+              <rect x="126" y="118" width="10" height="62" rx="5" data-skin="main" fill="#fbd5c6"/>
+              <!-- Torso -->
+              <path d="M82 112 Q100 120 118 112 L122 190 Q100 198 78 190 Z" data-skin="main" fill="#fbd5c6"/>
+              <!-- Neck -->
+              <rect x="94" y="102" width="12" height="18" data-skin="shade" fill="#f8c3b0" rx="4"/>
+              <!-- Head -->
+              <ellipse cx="100" cy="70" rx="32" ry="38" data-skin="main" fill="#fbd5c6"/>
+              <!-- Blush -->
+              <ellipse id="blush-l" cx="80" cy="82" rx="7" ry="4" fill="#fb7185" opacity="0"/>
+              <ellipse id="blush-r" cx="120" cy="82" rx="7" ry="4" fill="#fb7185" opacity="0"/>
+              <!-- Eyes -->
+              <ellipse cx="88" cy="68" rx="4" ry="6" fill="#1e1b4b"/>
+              <ellipse cx="112" cy="68" rx="4" ry="6" fill="#1e1b4b"/>
+              <circle cx="89" cy="66" r="1.5" fill="white"/>
+              <circle cx="113" cy="66" r="1.5" fill="white"/>
+              <!-- Lips -->
+              <path id="avatar-lips" d="M94 88 Q100 94 106 88 Q100 90 94 88" fill="#f43f5e"/>
+              <!-- Eyebrows -->
+              <path d="M82 58 Q88 55 94 59" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M106 59 Q112 55 118 58" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+
+            <!-- Dynamic Layers -->
+            <div id="layer-outfit" class="avatar-layer"></div>
+            <div id="layer-hair" class="avatar-layer"></div>
+            <div id="layer-acc" class="avatar-layer"></div>
+          </div>
+
+          <div class="stage-toolbar">
+            <button class="mini-btn" id="btnRandom" type="button">🎲 Randomize</button>
+            <button class="mini-btn" id="btnReset" type="button">↺ Reset</button>
+            <button class="mini-btn" id="btnSave" type="button">📸 Save look</button>
+          </div>
+
+          <div class="style-meter" aria-live="polite">
+            <div class="style-meter-top"><span>Style Score</span><strong><span id="styleScore">0</span>/100</strong></div>
+            <div class="meter-track"><div id="styleBar" class="meter-fill"></div></div>
+            <div id="styleLabel" class="style-label"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MINI-GAME VIEW -->
+      <div id="minigame-view" class="view-pane">
+        <div class="game-head">
+          <h2>Glam Catch</h2>
+          <div class="hud">
+            <span>Score <b id="gameScore">0</b></span>
+            <span>Best <b id="gameBest">0</b></span>
+            <span>Lv <b id="gameLevel">1</b></span>
+            <span id="gameLives" aria-label="Lives">❤️❤️❤️</span>
+            <span id="gameCombo" class="hud-combo"></span>
+            <span id="gameBuffs" class="hud-buffs"></span>
+          </div>
+        </div>
+
+        <div class="game-canvas-wrapper">
+          <canvas id="gameCanvas" aria-label="Glam Catch game"></canvas>
+          <div id="gameOverlay" class="game-overlay">
+            <h2 id="overlayTitle" class="overlay-title">Glam Catch</h2>
+            <p id="overlayBody" class="overlay-body"></p>
+            <button id="overlayBtn" class="action-btn" type="button">Start Rush</button>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span>💎 +10</span><span>👑 +40</span><span>💖 life</span><span>⏳ slow-mo</span><span>✨ 2x</span><span class="bad">📚 📝 avoid!</span>
+        </div>
+      </div>
+
+      <!-- 3. MOOD BOARD & PLANNER -->
+      <div id="planner-view" class="view-pane">
+        <h2 class="pane-title">Campus Life & Inspiration Board</h2>
+        <div class="board-grid">
+          <div class="board-card">
+            <div class="board-title"><span>💖</span> Daily Goal</div>
+            <textarea id="goalInput" class="note-input" rows="3" maxlength="200" placeholder="Write today's vibe or mantra..."></textarea>
+          </div>
+
+          <div class="board-card">
+            <div class="board-title"><span>🌈</span> Today's Mood</div>
+            <div class="mood-row">
+              <button type="button" class="mood-btn" data-mood="happy" aria-label="Happy">😊</button>
+              <button type="button" class="mood-btn" data-mood="chill" aria-label="Chill">😌</button>
+              <button type="button" class="mood-btn" data-mood="hyped" aria-label="Hyped">🤩</button>
+              <button type="button" class="mood-btn" data-mood="tired" aria-label="Tired">😴</button>
+              <button type="button" class="mood-btn" data-mood="stressed" aria-label="Stressed">😵‍💫</button>
+            </div>
+          </div>
+
+          <div class="board-card">
+            <div class="board-title"><span>✅</span> To-Do <small id="taskProgress"></small></div>
+            <ul id="taskList" class="task-list"></ul>
+            <form id="taskForm" class="task-form">
+              <input id="taskInput" class="note-input" maxlength="80" placeholder="Add a task (+10 💎 when done)">
+              <button class="mini-btn" type="submit">Add</button>
+            </form>
+          </div>
+
+          <div class="board-card">
+            <div class="board-title"><span>🎧</span> Playlist Vibe</div>
+            <div class="playlist">
+              🎵 Lo-Fi Study Beats - 120 BPM<br>
+              ✨ Chill Aesthetic Vibes
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: Customization Controls -->
+    <div class="controls-panel" id="wardrobePanel">
+      <div class="wardrobe-card">
+        <h3>Wardrobe & Studio</h3>
+        <div class="category-scroll">
+          <button class="cat-chip active" data-cat="hair" type="button">Hair</button>
+          <button class="cat-chip" data-cat="outfit" type="button">Outfits</button>
+          <button class="cat-chip" data-cat="acc" type="button">Accessories</button>
+          <button class="cat-chip" data-cat="makeup" type="button">Makeup</button>
+          <button class="cat-chip" data-cat="skin" type="button">Skin</button>
+          <button class="cat-chip" data-cat="bg" type="button">Backdrop</button>
+        </div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <p class="hint">Locked items cost 💎. Earn gems in Glam Catch or by finishing tasks.</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <!-- Aura High javascript -->
+  <script src="/assets/aurahighv2.js?v=3"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
