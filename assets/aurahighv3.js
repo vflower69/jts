@@ -206,6 +206,7 @@ function initAuraHigh() {
       heart() { const t = ac.currentTime; tone(midi(76), t, 0.14, 'sine', 0.3); tone(midi(83), t + 0.12, 0.3, 'sine', 0.3); },
       slow()  { const t = ac.currentTime; tone(900, t, 0.5, 'sine', 0.25, sfxGain, 180); },
       double(){ const t = ac.currentTime; tone(400, t, 0.35, 'sawtooth', 0.09, sfxGain, 1600); kira(t + 0.25, 5, 86, 0.14); },
+      miss()  { const t = ac.currentTime; tone(520, t, 0.16, 'sine', 0.12, sfxGain, 260); },
       hit()   { const t = ac.currentTime; noise(t, 0.2, 0.4, sfxGain, 400); tone(200, t, 0.28, 'sawtooth', 0.28, sfxGain, 55); },
       combo() { const t = ac.currentTime; [72, 76, 79, 84, 88].forEach((m, i) => tone(midi(m), t + i * 0.06, 0.2, 'square', 0.1)); kira(t + 0.3, 6, 90, 0.14); },
       levelup() { const t = ac.currentTime; [74, 77, 81, 86, 89, 93].forEach((m, i) => tone(midi(m), t + i * 0.08, 0.3, 'triangle', 0.26)); kira(t + 0.5, 6, 93, 0.12); },
@@ -577,6 +578,7 @@ function initAuraHigh() {
       const text = input.value.trim();
       if (!text) return;
       state.tasks.push({ text: text.slice(0, 80), done: false });
+      Sound.play('kira');
       input.value = '';
       saveState(); renderTasks();
     });
@@ -690,10 +692,13 @@ function initAuraHigh() {
     setupCanvas();
     Object.assign(G, {
       playing: true, paused: false, score: 0, lives: 3, combo: 0, level: 1, gemsEarned: 0,
-      items: [], particles: [], popups: [], spawnTimer: 0, slowUntil: 0, doubleUntil: 0, time: 0
+      items: [], particles: [], popups: [], spawnTimer: 0, slowUntil: 0, doubleUntil: 0, time: 0,
+      banner: null, lastLevel: 1, comboTier: 0
     });
     G.player.x = W / 2 - G.player.w / 2;
     $('gameOverlay').style.display = 'none';
+    Sound.play('start');
+    Sound.setMode('game');
     updateHud();
     G.last = performance.now();
     cancelAnimationFrame(G.raf);
@@ -723,6 +728,9 @@ function initAuraHigh() {
     if (isBest) state.highScore = G.score;
     saveState();
     updateHud();
+    Sound.play(isBest ? 'win' : 'over');
+    Sound.setMode('chill');
+    Dialogue.say(isBest ? 'best' : 'over');
     showOverlay(
       isBest ? 'New High Score! 🏆' : 'Class Dismissed 🔔',
       `Score ${G.score}  •  Level ${G.level}  •  +${G.gemsEarned} 💎 earned`,
@@ -776,6 +784,11 @@ function initAuraHigh() {
 
     // Difficulty scales with level
     G.level = 1 + Math.floor(G.score / 200);
+    if (G.level > G.lastLevel) {
+      G.lastLevel = G.level;
+      Sound.play('levelup');
+      G.banner = { text: 'LEVEL UP!  レベルアップ!', age: 0 };
+    }
     const slow = G.time < G.slowUntil ? 0.5 : 1;
     const spawnRate = Math.min(1.5, 0.75 + G.level * 0.08);
     G.spawnTimer -= dt;
@@ -804,7 +817,10 @@ function initAuraHigh() {
       }
       if (it.y > H + 40) {
         // Missing a good item breaks the combo (but costs no life)
-        if (it.t.kind === 'gem' || it.t.kind === 'crown') { if (G.combo > 0) G.combo = 0; }
+        if (it.t.kind === 'gem' || it.t.kind === 'crown') {
+          if (G.combo >= 3) Sound.play('miss');
+          if (G.combo > 0) G.combo = 0;
+        }
         G.items.splice(i, 1);
       }
     }
@@ -818,6 +834,10 @@ function initAuraHigh() {
       G.popups[i].age += dt;
       if (G.popups[i].age > 0.9) G.popups.splice(i, 1);
     }
+    if (G.banner) {
+      G.banner.age += dt;
+      if (G.banner.age > 1.5) G.banner = null;
+    }
     updateHud();
   }
 
@@ -828,7 +848,8 @@ function initAuraHigh() {
       G.lives -= 1; G.combo = 0;
       G.score = Math.max(0, G.score - 15);
       burst(x, y, '#64748b', 8);
-      popup(x, y - 10, '-15', '#ef4444');
+      popup(x, y - 10, 'あっ! -15', '#ef4444');
+      Sound.play('hit');
       canvas.parentElement.classList.remove('shake'); void canvas.parentElement.offsetWidth;
       canvas.parentElement.classList.add('shake');
       if (G.lives <= 0) { updateHud(); endGame(); }
@@ -837,10 +858,13 @@ function initAuraHigh() {
     if (k === 'heart') {
       G.lives = Math.min(3, G.lives + 1);
       popup(x, y - 10, '+❤️', '#f43f5e'); burst(x, y, '#f43f5e', 10);
+      Sound.play('heart');
     } else if (k === 'slow') {
-      G.slowUntil = G.time + 6; popup(x, y - 10, 'Slow-mo!', '#0ea5e9'); burst(x, y, '#0ea5e9', 10);
+      G.slowUntil = G.time + 6; popup(x, y - 10, 'ゆっくり~', '#0ea5e9'); burst(x, y, '#0ea5e9', 10);
+      Sound.play('slow');
     } else if (k === 'double') {
-      G.doubleUntil = G.time + 8; popup(x, y - 10, '2x score!', '#f59e0b'); burst(x, y, '#f59e0b', 12);
+      G.doubleUntil = G.time + 8; popup(x, y - 10, 'ダブル!', '#f59e0b'); burst(x, y, '#f59e0b', 12);
+      Sound.play('double');
     } else {
       G.combo += 1;
     }
@@ -855,18 +879,68 @@ function initAuraHigh() {
     if (k === 'gem' || k === 'crown') {
       popup(x, y - 10, `+${gained}`, k === 'crown' ? '#f59e0b' : '#ec4899');
       burst(x, y, k === 'crown' ? '#fbbf24' : '#f472b6', k === 'crown' ? 16 : 8);
+      if (k === 'crown') {
+        Sound.play('crown');
+        popup(x, y - 34, 'すごい!', '#f59e0b');
+      } else {
+        Sound.play('gem', G.combo - 1);
+        if (G.combo % 7 === 0) popup(x, y - 34, 'キラッ!', '#ec4899');
+      }
+      // Combo milestone every 5 catches
+      const tier = Math.floor(G.combo / 5);
+      if (tier > G.comboTier) {
+        G.banner = { text: `${G.combo} COMBO!  やったー!`, age: 0 };
+        Sound.play('combo');
+      }
+      G.comboTier = tier;
     }
   }
 
   function drawBackdrop() {
     ctx.clearRect(0, 0, W, H);
-    // soft floating bokeh
-    for (let i = 0; i < 6; i++) {
-      const bx = (i * 137 + (G.time * 10 || 0) * (i % 2 ? 1 : -1) + 80) % (W + 80) - 40;
-      const by = 60 + i * 55;
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.beginPath(); ctx.arc(bx, by, 22 + i * 3, 0, Math.PI * 2); ctx.fill();
+    const t = G.time || 0;
+
+    // Anime speed lines during a combo streak
+    if (G.playing && G.combo >= 5) {
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * Math.PI * 2 + t * 0.3;
+        const r1 = Math.max(W, H) * (0.35 + 0.1 * Math.sin(t * 9 + i));
+        const r2 = Math.max(W, H) * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+        ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
+
+    // Drifting sakura petals
+    for (let i = 0; i < 14; i++) {
+      const sx = ((i * 97) + t * (18 + (i % 4) * 6)) % (W + 40) - 20;
+      const sy = ((i * 61) + t * (28 + (i % 3) * 10)) % (H + 40) - 20;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(t * 1.2 + i);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(249,168,212,0.85)';
+      ctx.beginPath(); ctx.ellipse(1, 0, 5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Twinkling stars
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 8; i++) {
+      const sx = (i * 83 + 30) % W, sy = (i * 47 + 20) % (H * 0.6);
+      ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 3 + i * 1.7);
+      ctx.fillRect(sx - 1, sy - 4, 2, 8);
+      ctx.fillRect(sx - 4, sy - 1, 8, 2);
+    }
+    ctx.globalAlpha = 1;
   }
 
   function drawPlayer() {
@@ -906,6 +980,26 @@ function initAuraHigh() {
       ctx.fillText(pp.text, pp.x, pp.y - pp.age * 40);
     });
     ctx.globalAlpha = 1;
+
+    // Big manga-style banner (combo / level up)
+    if (G.banner) {
+      const b = G.banner;
+      const k = Math.min(1, b.age / 0.2);
+      ctx.save();
+      ctx.globalAlpha = b.age > 1.1 ? Math.max(0, 1 - (b.age - 1.1) / 0.4) : 1;
+      ctx.translate(W / 2, H * 0.32);
+      ctx.rotate(-0.06);
+      ctx.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
+      ctx.font = '900 32px "Zen Maru Gothic", "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 9;
+      ctx.strokeStyle = '#fff';
+      ctx.strokeText(b.text, 0, 0);
+      ctx.fillStyle = '#ec4899';
+      ctx.fillText(b.text, 0, 0);
+      ctx.restore();
+    }
   }
 
   function drawIdle() {
@@ -922,6 +1016,25 @@ function initAuraHigh() {
   $('btnRandom').addEventListener('click', randomize);
   $('btnReset').addEventListener('click', resetLook);
   $('btnSave').addEventListener('click', downloadLook);
+
+  // Sound toggles
+  const syncSoundButtons = () => {
+    $('btnSfx').setAttribute('aria-pressed', Sound.pref.sfx);
+    $('btnMusic').setAttribute('aria-pressed', Sound.pref.music);
+  };
+  $('btnSfx').addEventListener('click', () => { Sound.toggleSfx(); syncSoundButtons(); });
+  $('btnMusic').addEventListener('click', () => { Sound.toggleMusic(); syncSoundButtons(); });
+  syncSoundButtons();
+
+  // Browsers only allow audio after a user gesture, so start on first interaction
+  const unlockAudio = () => Sound.unlock();
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true }));
+  document.addEventListener('visibilitychange', () => { document.hidden ? Sound.suspend() : Sound.resume(); });
+
+  // Click sound on mini buttons / mood buttons
+  document.querySelectorAll('.mini-btn, .mood-btn').forEach(b => b.addEventListener('click', () => Sound.play('click')));
+  initPetals();
+  setTimeout(() => Dialogue.say('welcome'), 500);
 
   bindGameInput();
   initPlanner();
