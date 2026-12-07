@@ -1,5 +1,7 @@
 // Launch Lab game: sound, controls, drawing, progress and the prize ceremony.
 // Needs LEVELS (levels.js) and simulate, PIVOT, BARREL, BALL_R, DT (physics.js) loaded first.
+if (window.location.hostname !== "jimothytracker.org") {
+  document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
 (function () {
   const $ = id => document.getElementById(id);
   const cv = $('cv'), ctx = cv.getContext('2d');
