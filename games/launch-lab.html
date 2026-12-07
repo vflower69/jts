@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Launch Lab</title>
+<meta name="description" content="A projectile-physics puzzle game: aim a cannon across nine worlds while learning angle, speed, gravity and air time.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/css/launch-lab.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Launch Lab</h1>
+      <p class="tag">Aim the probe, hit the target, and learn how things fly on nine different worlds. Drag from the cannon or use the sliders; on a keyboard, arrows aim and Space fires.</p>
+    </div>
+    <div class="top-right">
+      <button class="mute" id="awardBtn" type="button" hidden>View award</button>
+      <button class="mute" id="mute" type="button" aria-pressed="false">Sound on</button>
+      <div class="total" aria-live="polite">Stars <b id="total">0</b> / <span id="totalMax">36</span></div>
+    </div>
+  </header>
+
+  <nav class="levels" id="levels" aria-label="Missions"></nav>
+
+  <div class="stage">
+    <div class="left">
+      <div class="scene"><canvas id="cv" aria-label="Launch scene: a cannon on the left, a target on the right"></canvas></div>
+
+      <section class="card controls" aria-label="Launch controls">
+        <div class="row">
+          <label class="label" for="ang">Angle</label>
+          <input id="ang" type="range" min="5" max="85" step="1" value="30">
+          <output id="angOut" for="ang">30°</output>
+        </div>
+        <div class="row">
+          <label class="label" for="spd">Speed</label>
+          <input id="spd" type="range" min="5" max="40" step="0.5" value="20">
+          <output id="spdOut" for="spd">20 m/s</output>
+        </div>
+        <div class="actions">
+          <button class="fire" id="fire" type="button">Fire</button>
+          <label class="chk"><input id="assist" type="checkbox"> Show trajectory (caps stars at 2)</label>
+          <span class="shots" id="shots">Shots 0</span>
+        </div>
+        <div class="reads" aria-label="Launch numbers">
+          <div class="read"><span class="label">Forward speed</span><b id="rVx">0</b></div>
+          <div class="read"><span class="label">Upward speed</span><b id="rVy">0</b></div>
+          <div class="read"><span class="label">Peak height</span><b id="rH">0</b></div>
+          <div class="read"><span class="label">Flat range</span><b id="rR">0</b></div>
+          <div class="read"><span class="label">Air time</span><b id="rT">0</b></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="right">
+      <section class="card" aria-label="Mission">
+        <span class="label">Mission</span>
+        <h2 id="mName">First Shot</h2>
+        <div><span class="chip" id="mPlanet">Earth</span><span class="chip g" id="mG">g 9.8 m/s²</span></div>
+        <p class="goal" id="mGoal"></p>
+        <p class="hint" id="mHint"></p>
+      </section>
+
+      <section class="card" aria-label="Think first">
+        <span class="label">Think first</span>
+        <h2 id="qText" style="font-size:16px;margin-top:6px"></h2>
+        <div class="opts" id="qOpts"></div>
+        <p class="why" id="qWhy" hidden></p>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <p class="status" id="status">Set your angle and speed, then fire.</p>
+      </section>
+
+      <section class="card win" id="win" hidden>
+        <p class="big" id="winStars"></p>
+        <h2 id="winTitle">Target hit</h2>
+        <span class="formula" id="winFormula"></span>
+        <p id="winNote"></p>
+        <div class="actions">
+          <button class="fire" id="next" type="button">Next mission</button>
+          <button class="btn" id="replay" type="button">Replay</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="award" id="award" hidden role="dialog" aria-modal="true" aria-labelledby="awTitle">
+  <div class="award-card">
+    <svg class="medal" viewBox="0 0 160 160" aria-hidden="true">
+      <defs>
+        <radialGradient id="gold" cx="35%" cy="30%" r="80%">
+          <stop offset="0" stop-color="#fff0b0"/><stop offset="0.45" stop-color="#e8b83c"/><stop offset="1" stop-color="#9a6a12"/>
+        </radialGradient>
+      </defs>
+      <path d="M48 0 L76 54 L58 60 L28 6 Z" fill="#c2362b"/>
+      <path d="M112 0 L84 54 L102 60 L132 6 Z" fill="#2f5fe0"/>
+      <circle cx="80" cy="98" r="58" fill="url(#gold)" stroke="#8a5e0e" stroke-width="3"/>
+      <circle cx="80" cy="98" r="48" fill="none" stroke="#8a5e0e" stroke-opacity="0.55" stroke-width="2"/>
+      <g fill="none" stroke="#7a4f08" stroke-width="3">
+        <ellipse cx="80" cy="98" rx="34" ry="12"/>
+        <ellipse cx="80" cy="98" rx="34" ry="12" transform="rotate(60 80 98)"/>
+        <ellipse cx="80" cy="98" rx="34" ry="12" transform="rotate(120 80 98)"/>
+      </g>
+      <circle cx="80" cy="98" r="6.5" fill="#7a4f08"/>
+    </svg>
+    <p class="aw-eyebrow">A Nobel-style honor, awarded in this game</p>
+    <h2 id="awTitle">The Launch Lab Prize in Physics</h2>
+    <p class="aw-fine">A playful tribute. Not connected to the Nobel Foundation.</p>
+    <p class="aw-rank" id="awRank">Laureate</p>
+    <input class="aw-name" id="awName" type="text" maxlength="24" placeholder="Type your name" aria-label="Your name for the award" autocomplete="off">
+    <p class="aw-cite">for outstanding work on projectile motion, from Mercury’s flat shots to the heavy pull of Jupiter and Saturn.</p>
+    <div class="aw-stats">
+      <div class="aw-stat"><b id="awStars">0</b><span>Stars</span></div>
+      <div class="aw-stat"><b id="awInsight">0</b><span>Insights</span></div>
+      <div class="aw-stat"><b id="awWorlds">0</b><span>Worlds</span></div>
+    </div>
+    <p class="aw-date" id="awDate"></p>
+    <div class="actions">
+      <button class="fire" id="awClose" type="button">Keep playing</button>
+      <button class="btn" id="awRestart" type="button">Back to mission 1</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/levels.js"></script>
+<script src="../assets/js/physics.js"></script>
+<script src="../assets/js/game.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
