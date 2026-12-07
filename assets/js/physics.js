@@ -1,6 +1,8 @@
 // Launch Lab physics: a pure simulation of one shot, used for animation, the trajectory preview and tests.
 // Needs LEVELS from levels.js only through the level object passed in.
 // Pure simulation: returns the whole flight so it can be animated, drawn as a preview, and tested.
+if (window.location.hostname !== "jimothytracker.org") {
+  document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
 const BARREL = 5.5, PIVOT = { x: 6, y: 2.2 }, BALL_R = 1, DT = 1 / 120;
 function simulate(L, angDeg, v) {
   const a = angDeg * Math.PI / 180;
