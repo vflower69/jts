@@ -1,4 +1,6 @@
 // Launch Lab level data: one object per mission (planet, gravity, obstacles, target, lesson).
+if (window.location.hostname !== "jimothytracker.org") {
+  document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
 const LEVELS = [
   { name: 'First Shot', planet: 'Earth', g: 9.8, vmax: 40, a0: 30, v0: 20,
     sky: ['#10204f', '#5b94e0'], ground: '#24402f', rock: '#3d5e49', stars: false,
