@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jimothy's Snow Sort</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="../assets/jimothy-snow-sort.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<main class="app">
+  <header>
+    <div class="left"><div>Level<b id="level">1</b></div><button id="sound">Sound on</button></div>
+    <div id="time" role="timer">3:00</div>
+    <div>Best<b id="best">0 levels</b></div>
+  </header>
+  <div class="bag"><div id="pile"></div></div>
+  <div id="tucked" aria-live="polite"></div>
+  <div class="tools">
+    <button class="tool" id="spin"><i></i><span>Spin</span></button>
+    <div class="buddy" id="buddy"><svg viewBox="0 0 200 170"><use href="#jimothy"/></svg><div id="say"></div></div>
+    <button class="tool" id="undo"><i></i><span>Undo</span></button>
+  </div>
+  <div class="tray" id="tray" aria-label="Selected line, 11 spots"></div>
+  <div class="bins" id="bins" aria-label="Sorted snowflakes"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <svg class="hero" viewBox="0 0 200 170" role="img" aria-label="Jimothy the raccoon"><use href="#jimothy"/></svg>
+    <h1 id="title">Jimothy's Snow Sort</h1>
+    <p id="text">Jimothy hauled a box of snowflakes home to Ballard and tipped it into his bag. Tap to pick them up. Three alike get sorted. Pinecones and gnomes just clear away. Some flakes hide in the folds until you Spin. Sort every snowflake in 3 minutes.</p>
+    <p class="record" id="record"></p>
+    <button id="go">Play</button>
+  </div>
+</div>
+
+<script src="../assets/jimothy-snow-sort.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+
+</body>
+</html>
