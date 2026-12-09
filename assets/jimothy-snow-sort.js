@@ -1,3 +1,5 @@
+if (window.location.hostname !== "jimothytracker.org") {
+  document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
 const $ = id => document.getElementById(id);
 const TOTAL = 24, SLOTS = 11, ROUND = 180, JUNK_EACH = 24;
 const COOL = { spin: 5, undo: 10 };
