@@ -1,3 +1,5 @@
+if (window.location.hostname !== "jimothytracker.org") {
+      document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
 (function () {
   /* p = temperature bucket for the bonus question (bigdrop, smalldrop, smallrise, bigrise), pn = note shown after it */
   var ITEMS = [
