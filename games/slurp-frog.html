@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7ec8e3">
+<title>SLURP! — the very hungry frog</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2358c530'/%3E%3Ccircle cx='10' cy='10' r='5' fill='%23fff'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23fff'/%3E%3Ccircle cx='10' cy='10' r='2' fill='%23222'/%3E%3Ccircle cx='22' cy='10' r='2' fill='%23222'/%3E%3Cpath d='M8 20 Q16 26 24 20' stroke='%231e3d12' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="/assets/slurp-frog.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<button id="muteBtn" aria-label="Toggle sound">
+  <svg id="icoOn" viewBox="0 0 24 24" fill="none" stroke="#1e3d12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 5 6 9H3v6h3l5 4V5z" fill="#1e3d12"/>
+    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+    <path d="M18.5 6a9 9 0 0 1 0 12"/>
+  </svg>
+  <svg id="icoOff" viewBox="0 0 24 24" fill="none" stroke="#1e3d12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+    <path d="M11 5 6 9H3v6h3l5 4V5z" fill="#1e3d12"/>
+    <path d="M16 9l6 6M22 9l-6 6"/>
+  </svg>
+</button>
+
+<!-- ---------- MENU ---------- -->
+<div id="menu" class="overlay">
+  <div class="card">
+    <h1 class="title">
+      <span style="--i:0">S</span><span style="--i:1">L</span><span style="--i:2">U</span><span style="--i:3">R</span><span style="--i:4">P</span><span style="--i:5">!</span>
+    </h1>
+    <div class="subtitle">the very hungry frog</div>
+    <div class="howto">
+      <div class="chip good">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="6" ry="5" fill="#3a4a5a"/><ellipse cx="7" cy="8" rx="4" ry="2.6" fill="#cfe6f5" transform="rotate(-25 7 8)"/><ellipse cx="17" cy="8" rx="4" ry="2.6" fill="#cfe6f5" transform="rotate(25 17 8)"/><circle cx="9.5" cy="12.5" r="1.6" fill="#e2531f"/><circle cx="14.5" cy="12.5" r="1.6" fill="#e2531f"/></svg>
+        +10 YUM
+      </div>
+      <div class="chip fire">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="6" ry="5" fill="#f2b21d"/><ellipse cx="7" cy="8" rx="4" ry="2.6" fill="#cfe6f5" transform="rotate(-25 7 8)"/><ellipse cx="17" cy="8" rx="4" ry="2.6" fill="#cfe6f5" transform="rotate(25 17 8)"/><path d="M12 10.6l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff"/></svg>
+        +50 SHINY
+      </div>
+      <div class="chip fire">
+        <svg viewBox="0 0 24 24"><path d="M9 3c0-1 2-1.4 2.6-.6C13 4 16 8 15 13c-.8 4.5-3.5 8-6.5 8.5C5.5 22 4 19 4.6 15 5.4 9 7 5 9 3z" fill="#e2531f"/><path d="M9 3c1.4.4 2.6.6 3.6.4" stroke="#4a8a2b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+        FIRE MODE
+      </div>
+      <div class="chip bad">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6v10c0 1.5.8 2.4 2 3.2 1.6 1 2.2 2.4 1.6 3.8-.7 1.6-2.6 2.2-4.6 1.4-3.4-1.3-5-4-5-7V3z" fill="#9fc4e8"/><path d="M9 3h2.5v8H9z" fill="#7ba6cc"/><path d="M3 6q2 1.5 0 3M1 10q2 1.5 0 3" stroke="#6fae4e" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        YUCK &minus;30
+      </div>
+      <div class="chip bad">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="7" ry="6" fill="#ffd34d"/><rect x="9" y="7.6" width="2.6" height="11" rx="1.3" fill="#1e1e1e"/><rect x="14" y="8.6" width="2.6" height="9" rx="1.3" fill="#1e1e1e"/><ellipse cx="8.5" cy="6.5" rx="3.4" ry="2" fill="#cfe6f5"/><ellipse cx="15.5" cy="6.5" rx="3.4" ry="2" fill="#cfe6f5"/><path d="M19 16l3 2-2.8 1z" fill="#1e1e1e"/></svg>
+        OW! &minus;10
+      </div>
+    </div>
+    <div class="tip">Tap or click anywhere — your tongue does the rest. Catch fast for combos!</div>
+    <div id="bestChip" class="bestchip" style="display:none">BEST: 0</div>
+    <div><button id="startBtn" class="bigbtn pulse">START MUNCHING</button></div>
+    <div class="footnote">works with mouse or finger &middot; 45 seconds &middot; sound on for maximum silliness</div>
+  </div>
+</div>
+
+<!-- ---------- RESULTS ---------- -->
+<div id="results" class="overlay hidden">
+  <div class="card">
+    <div class="timedup">TIME'S UP!</div>
+    <div id="rating" class="rating">CERTIFIED BUG MUNCHER</div>
+    <div id="quip" class="quip">A solid snack performance.</div>
+    <div class="scorelabel">FINAL SCORE</div>
+    <div id="finalScore" class="scorebig">0</div>
+    <div id="newBest" class="newbest" style="display:none">NEW BEST!</div>
+    <div class="statsrow">
+      <div class="stat"><b id="stBugs">0</b><i>BUGS SLURPED</i></div>
+      <div class="stat"><b id="stCombo">&times;1</b><i>BEST COMBO</i></div>
+      <div class="stat"><b id="stFire">0</b><i>FIRE MODES</i></div>
+    </div>
+    <div><button id="againBtn" class="bigbtn">PLAY AGAIN</button></div>
+    <div class="footnote">tap anywhere to go again</div>
+  </div>
+</div>
+
+<script src="/assets/slurp-frog.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
