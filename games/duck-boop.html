@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Silly Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+ <link rel="stylesheet" href="/assets/duck-boop.css">
+  </head>
+  <body>
+    <div class="scene">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="sky-duck" id="skyDuck" aria-hidden="true"></div>
+
+      <div class="masthead">
+        <div>
+          <h1>Duck <span class="bonk">Boop!</span></h1>
+          <p class="tagline">The ducks have taken over the pools. They brought tiny hats. You know what to do.</p>
+        </div>
+      </div>
+
+      <div class="hud" aria-live="polite">
+        <div class="pill"><span class="label">Score</span><span class="value" id="score">0</span></div>
+        <div class="pill"><span class="label">Best</span><span class="value" id="best">0</span></div>
+        <div class="pill"><span class="label">Time</span><span class="value" id="timeLeft">45</span></div>
+        <div class="pill streak" id="streakPill"><span class="label">Streak</span><span class="value" id="streakVal">0 · ×1</span></div>
+        <div class="pill streak" id="sillyPill"><span class="label">Mode</span><span class="value">SILLY!</span></div>
+      </div>
+      <div class="timebar-wrap"><div class="timebar" id="timebar"></div></div>
+      <div class="sillybar-wrap" id="sillybarWrap"><div class="sillybar" id="sillybar"></div><span class="silly-label">Silliness meter — fill it for SILLY MODE</span></div>
+
+      <div class="taunt" id="taunt">The ducks are warming up their waddle…</div>
+
+      <div class="panel" id="startPanel">
+        <div class="card">
+          <h2>Ready to boop?</h2>
+          <p>Ducks will pop out of the blue pools for 45 seconds. Gently boop as many as you can before they duck back under.</p>
+          <ul class="rules">
+            <li><span data-icon="duck"></span> Regular duck — 1 point. May be wearing a tiny hat.</li>
+            <li><span data-icon="gold"></span> Golden duck — 5 points, blink and it's gone</li>
+            <li><span data-icon="disco"></span> Disco duck — 10 points of pure groove</li>
+            <li><span data-icon="egg"></span> Egg — minus 5 points. Do NOT boop the egg, you'll crack it.</li>
+          </ul>
+          <p>Build a streak to multiply your points up to ×3. Every boop fills the silliness meter — fill it and the pool party goes full SILLY MODE: double points, maximum wobble. On a keyboard, boop with keys 1–9.</p>
+          <button class="big-btn" id="playBtn" type="button">Start Booping</button>
+        </div>
+      </div>
+
+      <div class="panel" id="endPanel" hidden>
+        <div class="card" id="endCard">
+          <h2>Time's up!</h2>
+          <div class="final-score" id="finalScore">0</div>
+          <div class="rating" id="rating"></div>
+          <div id="newBestSlot"></div>
+          <div class="stat-row">
+            <div class="stat"><b id="statBonked">0</b><span>Ducks booped</span></div>
+            <div class="stat"><b id="statStreak">0</b><span>Best streak</span></div>
+            <div class="stat"><b id="statEggs">0</b><span>Eggs cracked</span></div>
+          </div>
+          <button class="big-btn" id="againBtn" type="button">Boop Again</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="board" id="board"></div>
+        <div class="flash" id="flash"></div>
+        <div class="big-count" id="bigCount" hidden></div>
+      </div>
+
+      <div class="controls">
+        <button class="ctl-btn" id="soundBtn" type="button" aria-pressed="true"></button>
+        <button class="ctl-btn" id="restartBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          Restart round
+        </button>
+        <span class="hint">Tap, click, or use keys 1–9. Headphones recommended for maximum squeak.</span>
+      </div>
+    </div>
+
+<script src="/assets/duck-boop.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

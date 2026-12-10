@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jimothy Sorts Snowflakes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/jimothy-snowflake-sorting.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="meta">
+    <span class="lvl">Level <b id="level">1</b></span>
+    <span class="sub" id="shapeCount">3 shapes</span>
+  </div>
+  <div class="clockwrap">
+    <div class="clock" id="clock" role="timer" aria-label="Time left in this level">3:00</div>
+    <div class="timebar" aria-hidden="true"><i id="timeFill"></i></div>
+  </div>
+  <div class="meta right">
+    <span class="sub">Cleared <b id="cleared">0</b></span>
+    <span class="sub">Best <b id="best">0</b></span>
+  </div>
+</header>
+
+<main class="app">
+  <section class="hero">
+    <canvas id="jim" width="300" height="240" role="img" aria-label="Jimothy the raccoon in a Santa hat peeks over a cardboard box of snowflakes"></canvas>
+    <div class="bubble" id="bubble" role="status" aria-live="polite">Tap snowflakes in the box. Three of the same shape get sorted!</div>
+    <button class="mute" id="muteBtn" type="button" aria-pressed="false">Sound on</button>
+  </section>
+
+  <section class="bagwrap" aria-labelledby="bagTitle">
+    <div class="sechead">
+      <h2 id="bagTitle">The box <span class="left" id="bagLeft">72 left</span></h2>
+      <div class="tools">
+        <button class="mini" id="spinBtn" type="button" title="Shake up the box (S)" disabled><span class="lab">Spin</span><span class="cd" id="spinCd"></span></button>
+        <button class="mini" id="undoBtn" type="button" title="Put back the last snowflake you picked (U)" disabled><span class="lab">Undo</span><span class="cd" id="undoCd"></span></button>
+      </div>
+    </div>
+    <div class="bag" id="bag" role="group" aria-label="Pile of snowflakes. Tap one to select it."></div>
+  </section>
+
+  <section class="selwrap" aria-labelledby="selTitle">
+    <div class="sechead">
+      <h2 id="selTitle">Selected</h2>
+      <span class="left" id="selCount">0 / 11</span>
+    </div>
+    <div class="selline" id="sel"></div>
+  </section>
+
+  <section class="catswrap" aria-labelledby="catTitle">
+    <div class="sechead"><h2 id="catTitle">Sorted</h2><span class="left">3 of a kind go here</span></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <p class="hint"><span class="only-pc">PC: click snowflakes to pick them. S spins the box, U undoes your last pick, Space or Enter continues. </span><span class="only-touch">Tap snowflakes to pick them, tap Spin to shake the pile, tap Undo to put the last one back. </span>Spin waits 5 seconds between uses and Undo waits 10.</p>
+  <p class="sr" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<div class="overlay" id="startCard">
+  <div class="card">
+    <p class="eyebrow">Ballard, Seattle</p>
+    <h2>Help Jimothy sort snowflakes</h2>
+    <p>Jimothy dumped out a box of snowflakes. Sort them by shape before the 3:00 timer runs out.</p>
+    <ul class="rules">
+      <li><span class="num">1</span>Tap a snowflake in the box to select it. You can hold up to 11.</li>
+      <li><span class="num">2</span>Three of the same shape move to their sorted box. Matching shapes line up on their own.</li>
+      <li><span class="num">3</span>Watch out for decoys! 24 garden gnomes and 24 pinecones are mixed in. Three of a kind clear away, but they are never sorted and do not count.</li>
+      <li><span class="num">4</span>Some are buried. Spin shakes the pile, Undo puts back your last pick.</li>
+    </ul>
+    <p class="small">Levels 1 to 3 mix 3 shapes, 4 to 6 mix 4, then 5. Each shape has 24 snowflakes. Clear every snowflake to win the level. If time runs out, the game is over.</p>
+    <button class="btn" id="startBtn" type="button">Start sorting <kbd>Space</kbd></button>
+  </div>
+</div>
+
+<div class="overlay" id="clearCard" hidden>
+  <div class="card pop" role="alert" aria-labelledby="clearTitle">
+    <p class="eyebrow">Level cleared</p>
+    <h2 id="clearTitle">Level 1 sorted!</h2>
+    <p class="small" id="clearInfo"></p>
+    <button class="btn" id="nextBtn" type="button">Next level <kbd>Space</kbd></button>
+  </div>
+</div>
+
+<div class="overlay" id="overCard" hidden>
+  <div class="card pop" role="alert" aria-labelledby="overTitle">
+    <p class="eyebrow">Game over</p>
+    <h2 id="overTitle">Time's up! The snowflakes melted.</h2>
+    <div class="big"><b id="overLevels">0</b><span id="overLabel">levels cleared</span></div>
+    <p class="badge" id="newBest" hidden>New best!</p>
+    <p class="small" id="overFlavor"></p>
+    <p class="small">Best so far: <b id="overBest">0</b> <span id="overBestLabel">levels</span></p>
+    <button class="btn" id="againBtn" type="button">Play again <kbd>Space</kbd></button>
+  </div>
+</div>
+
+<script src="assets/jimothy-snowflake-sprites.js"></script>
+<script src="assets/jimothy-snowflake-sorting.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

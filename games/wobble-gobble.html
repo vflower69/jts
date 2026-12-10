@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17152c">
+<title>Wobble Gobble! — The Great Snack Dash</title>
+ <link rel="stylesheet" href="/assets/wobble-gobble.css">
+</head>
+<body>
+<div id="game">
+ <canvas id="c" aria-label="Wobble Gobble game area"></canvas>
+ <div class="hud">
+  <div><div class="brand">WOBBLE<br>GOBBLE!</div><div class="pill" style="margin-top:7px">🍟 <span id="score">0</span> &nbsp;·&nbsp; BEST <span id="best">0</span></div></div>
+  <div class="right"><div class="pill">⏱ <span id="time">45</span>s</div><button id="sound" aria-label="Toggle sound">🔊</button><button id="pause">Ⅱ</button></div>
+ </div>
+ <div id="toast">YUM!</div>
+ <div class="mobile-tip">DRAG to wobble • or use ← → / A D</div>
+ <div class="overlay" id="start">
+  <div class="panel">
+   <div style="font-size:58px;margin-bottom:8px">🤪🍟🛸</div>
+   <h1>WOBBLE<br>GOBBLE!</h1>
+   <div class="subtitle">The snack-riffic space potato is HUNGRY. Catch the tasty stuff, dodge the stinky stuff, and wobble like nobody's watching.</div>
+   <button class="big" id="play">LET'S GET WOBBLY!</button>
+   <div class="hint">🍕 Catch snacks for points &nbsp; 💩 Avoid the stink bombs<br>Move with ← → / A D, or drag on your screen.<br>You have 45 seconds. Go forth, tiny potato.</div>
+  </div>
+ </div>
+ <div class="overlay hidden" id="end">
+  <div class="panel">
+   <div id="endEmoji" style="font-size:58px">🏆</div>
+   <h1 id="endTitle">SNACK ATTACK!</h1>
+   <div class="subtitle" id="endText">Your snack destiny awaits.</div>
+   <button class="big" id="again">ONE MORE ROUND!</button>
+   <div class="hint">Your potato believes in you. Mostly.</div>
+  </div>
+ </div>
+ <div class="overlay hidden" id="pauseScreen">
+  <div class="panel"><div style="font-size:54px">🫠</div><h1>PAUSED!</h1><div class="subtitle">The potato is contemplating its life choices.</div><button class="big" id="resume">UNPAUSE THE POTATO</button></div>
+ </div>
+</div>
+<script src="/assets/wobble-gobble.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

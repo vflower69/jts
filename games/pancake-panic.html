@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pancake Panic</title>
+<meta name="description" content="A silly arcade catching game where you slide a chef's plate to stack falling pancakes, grab butter and syrup, and dodge rubber chickens and smelly socks. Stack ten pancakes to serve an order and level up. Works with mouse, touch or keyboard, with cartoon diner graphics and synthesized sound effects. Similar to classic catch-and-stack games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/pancake-panic.css">
+</head>
+<body>
+<div class="stage" id="stage"><canvas id="game" tabindex="0" aria-label="Pancake Panic game area"></canvas></div>
+
+<div class="pads" id="pads" style="visibility:hidden">
+  <button class="pad" data-dir="l" aria-label="Move left">◀</button>
+  <span class="pads-tip">Move the mouse, drag, or hold these buttons</span>
+  <button class="pad" data-dir="r" aria-label="Move right">▶</button>
+</div>
+<div class="focus-hint" id="focusHint" hidden>Click the game to use your keyboard</div>
+
+<div class="hud" id="hud" style="visibility:hidden">
+  <div class="hud-group">
+    <div class="chip"><small>Score</small><span id="score">0</span></div>
+    <div class="chip hearts" id="hearts" aria-label="Lives"></div>
+  </div>
+  <div class="hud-group" style="justify-content:flex-end">
+    <div class="chip syrup-chip" id="syrupChip" hidden>2× <span id="syrupT">6</span></div>
+    <div class="chip"><small>Stack</small><span id="stackN">0</span>/10</div>
+    <button class="iconbtn" id="muteBtn" aria-label="Mute sound"></button>
+    <button class="iconbtn" id="pauseBtn" aria-label="Pause">II</button>
+  </div>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h1 class="title">Pancake<br>Panic!</h1>
+    <p class="sub">The breakfast rush is raining from the ceiling. Stack 10 pancakes to serve an order!</p>
+    <div class="howto">
+      <div class="how"><canvas data-kind="pancake" width="80" height="64"></canvas><span><b>Pancake</b>Stack it</span></div>
+      <div class="how"><canvas data-kind="butter" width="80" height="64"></canvas><span><b>Butter</b>+5 points</span></div>
+      <div class="how"><canvas data-kind="syrup" width="80" height="64"></canvas><span><b>Syrup</b>Sticky 2× points</span></div>
+      <div class="how bad"><canvas data-kind="chicken" width="80" height="64"></canvas><span><b>Rubber chicken</b>Dodge it!</span></div>
+    </div>
+    <button class="btn" id="playBtn">Let's Cook!</button>
+    <p class="controls"><b>Move your mouse ← →</b> (or drag, or use the arrow keys) to slide the chef and catch pancakes on his plate. <b>Click chickens and socks</b> to bonk them away!</p>
+    <p class="controls" id="bestMenu"></p>
+  </div>
+</div>
+
+<div class="overlay" id="paused" hidden>
+  <div class="card">
+    <h2 class="title" style="font-size:52px">Paused</h2>
+    <p class="sub">The pancakes are politely waiting in mid-air.</p>
+    <div class="row">
+      <button class="btn" id="resumeBtn">Resume</button>
+      <button class="btn ghost" id="quitBtn">Quit</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="card">
+    <h2 class="title" style="font-size:48px">Kitchen<br>Closed!</h2>
+    <div id="newBest" class="newbest" hidden>New best!</div>
+    <p class="big-score" id="finalScore">0</p>
+    <div class="stats">
+      <div class="stat"><b id="finalOrders">0</b>orders served</div>
+      <div class="stat"><b id="finalPancakes">0</b>pancakes stacked</div>
+      <div class="stat"><b id="finalBest">0</b>best score</div>
+    </div>
+    <p class="quip" id="quip"></p>
+    <button class="btn" id="againBtn">Flip Again!</button>
+  </div>
+</div>
+
+<script src="../assets/pancake-panic.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
