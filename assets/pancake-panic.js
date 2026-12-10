@@ -2,7 +2,9 @@ if (window.location.hostname !== "jimothytracker.org") {
   document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
 (() => {
 'use strict';
+if (!document.getElementById('game')) return; // page was replaced above: don't start the game
 const cvs = document.getElementById('game');
+const stage = document.getElementById('stage');
 const ctx = cvs.getContext('2d');
 const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -60,20 +62,23 @@ const SFX = {
   start() { tone({ f0: 180, f1: 720, dur: .25, vol: .35 }); tone({ f0: 360, f1: 1080, dur: .25, vol: .2, delay: .12 }); },
   heart() { [660, 880].forEach((f, i) => tone({ type: 'triangle', f0: f, dur: .2, vol: .3, delay: i * .1 })); },
   sad() { [392, 370, 349].forEach((f, i) => tone({ type: 'sawtooth', f0: f, dur: .38, vol: .2, delay: i * .42, filter: { f: 1100 } })); tone({ type: 'sawtooth', f0: 330, f1: 300, dur: 1.3, vol: .22, delay: 1.26, vib: 9, vibRate: 6, filter: { f: 1100 } }); },
-  click() { tone({ f0: 600, f1: 900, dur: .06, vol: .2 }); }
+  click() { tone({ f0: 600, f1: 900, dur: .06, vol: .2 }); },
+  bonk() { tone({ type: 'square', f0: 260, f1: 900, dur: .12, vol: .22, filter: { f: 2500 } }); tone({ f0: 900, f1: 1500, dur: .2, vol: .2, delay: .08 }); noise({ dur: .08, vol: .3, f0: 3000, f1: 800 }); }
 };
 
 /* ---------------- Sizing ---------------- */
 let W = 0, H = 0, DPR = 1, S = 1, PW = 90, PH = 18, LAYER = 16, plateY = 0;
 function resize() {
-  const oW = W || window.innerWidth, oH = H || window.innerHeight;
-  W = window.innerWidth; H = window.innerHeight;
+  const nW = stage.clientWidth || 360;
+  const nH = stage.clientHeight || 480;
+  const oW = W || nW, oH = H || nH;
+  W = nW; H = nH;
   DPR = Math.min(window.devicePixelRatio || 1, 2.5);
   cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  S = clamp(Math.min(W / 420, H / 720), .62, 1.9);
+  S = clamp(Math.min(W / 420, H / 620), .5, 1.5);
   PW = 92 * S; PH = PW * .22; LAYER = PH * .82;
-  plateY = H - Math.max(118 * S, H * .17);
+  plateY = H - Math.max(128 * S, H * .2);
   const rx = W / oW, ry = H / oH;
   for (const it of items) { it.x *= rx; it.y *= ry; }
   plateX = clamp(plateX * rx || W / 2, PW / 2, W - PW / 2); targetX = plateX; prevX = plateX;
@@ -84,7 +89,7 @@ let state = 'menu';
 let items = [], parts = [], pops = [], flying = [];
 let score = 0, lives = 3, level = 1, served = 0, stacked = 0, combo = 0;
 let stack = [], syrupT = 0, spawnT = 0, shake = 0, sway = 0, swayV = 0;
-let plateX = 0, targetX = 0, prevX = 0, plateV = 0, mood = 'happy', moodT = 0, overT = -1, time = 0;
+let plateX = 0, targetX = 0, prevX = 0, plateV = 0, mood = 'happy', moodT = 0, overT = -1, time = 0, hintT = 0, hintA = 0, moved = 0;
 let best = 0; try { best = +localStorage.getItem('pp-best') || 0; } catch (e) {}
 const keys = { l: false, r: false };
 
@@ -92,7 +97,7 @@ function reset() {
   items = []; parts = []; pops = []; flying = []; stack = [];
   score = 0; lives = 3; level = 1; served = 0; stacked = 0; combo = 0;
   syrupT = 0; spawnT = .6; shake = 0; sway = 0; swayV = 0; overT = -1;
-  plateX = targetX = prevX = W / 2; mood = 'happy';
+  plateX = targetX = prevX = W / 2; mood = 'happy'; hintT = 6; hintA = 1; moved = 0;
   updateHUD();
 }
 
@@ -235,6 +240,10 @@ function update(dt) {
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; p.vy += 900 * S * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.life) parts.splice(i, 1); }
   for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.t += dt; p.y -= 50 * S * dt; if (p.t > 1.1) pops.splice(i, 1); }
   shake = Math.max(0, shake - dt);
+  if (hintT > 0) hintT -= dt;
+  moved += Math.abs(plateX - prevX);
+  const wantHint = hintT > 0 || moved < W * .8;
+  hintA = clamp(hintA + (wantHint ? 3 : -1.5) * dt, 0, 1);
   if (moodT > 0) { moodT -= dt; if (moodT <= 0) mood = 'happy'; }
   if (overT >= 0) { overT -= dt; if (overT < 0) gameOver(); }
 }
@@ -392,6 +401,19 @@ function render() {
     ctx.lineWidth = 6 * S; ctx.strokeStyle = '#2B1B12'; ctx.strokeText(p.text, p.x, p.y); ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
   }
   ctx.globalAlpha = 1;
+  if (state === 'play' && hintA > 0) {
+    const bob = Math.sin(time * 8) * 6 * S, hy = Math.max(60 * S, plateY - 60 * S - stack.length * LAYER);
+    const hx = clamp(plateX, 110 * S, W - 110 * S);
+    ctx.globalAlpha = hintA; ctx.lineWidth = 6 * S; ctx.strokeStyle = '#2B1B12';
+    ctx.font = `${28 * S}px "Lilita One", sans-serif`;
+    ctx.strokeText('◀  MOVE ME  ▶', hx, hy + bob); ctx.fillStyle = '#FFD43B'; ctx.fillText('◀  MOVE ME  ▶', hx, hy + bob);
+    const fs = Math.max(13, Math.min(22 * S, W / 22));
+    ctx.font = `${fs}px "Lilita One", sans-serif`; ctx.lineWidth = 5;
+    [['Catch pancakes on the plate!', H * .26], ['Click chickens & socks to bonk them!', H * .26 + fs * 1.4]].forEach(([t, y]) => {
+      ctx.strokeText(t, W / 2, y); ctx.fillStyle = '#fff'; ctx.fillText(t, W / 2, y);
+    });
+    ctx.globalAlpha = 1;
+  }
   if (syrupT > 0) { ctx.fillStyle = `rgba(160,80,20,${.08 + Math.sin(time * 6) * .03})`; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
 }
@@ -409,19 +431,19 @@ const muteSVG = on => on
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>';
 function syncMute() { $('muteBtn').innerHTML = muteSVG(muted); $('muteBtn').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound'); if (master) master.gain.value = muted ? 0 : .55; }
-function show(id, on) { $(id).hidden = !on; }
+function show(id, on) { if (id === 'hud' || id === 'pads') { $(id).style.visibility = on ? 'visible' : 'hidden'; return; } $(id).hidden = !on; }
 function setBestMenu() { $('bestMenu').textContent = best ? `Best score: ${best}` : ''; }
 
 function startGame() {
   initAudio(); SFX.start();
   reset(); state = 'play';
   document.body.classList.remove('menu');
-  show('menu', false); show('over', false); show('paused', false); show('hud', true);
-  cvs.focus && cvs.focus();
+  show('menu', false); show('over', false); show('paused', false); show('hud', true); show('pads', true);
+  grabFocus();
 }
 function pauseGame() { if (state !== 'play') return; state = 'paused'; show('paused', true); SFX.click(); }
 function resumeGame() { if (state !== 'paused') return; initAudio(); state = 'play'; show('paused', false); SFX.click(); last = performance.now(); }
-function quitGame() { state = 'menu'; show('paused', false); show('hud', false); show('menu', true); document.body.classList.add('menu'); items = []; stack = []; setBestMenu(); }
+function quitGame() { state = 'menu'; show('paused', false); show('hud', false); show('pads', false); show('menu', true); document.body.classList.add('menu'); items = []; stack = []; setBestMenu(); }
 const QUIPS = [
   [0, 'The chicken thanks you for your service.'],
   [15, 'A modest breakfast. The sock is proud.'],
@@ -431,7 +453,7 @@ const QUIPS = [
   [350, 'Pancake wizard. Possibly part pancake.']
 ];
 function gameOver() {
-  state = 'over'; SFX.sad(); show('hud', false);
+  state = 'over'; SFX.sad(); show('hud', false); show('pads', false); keys.l = keys.r = false;
   const isBest = score > best; if (isBest) { best = score; try { localStorage.setItem('pp-best', best); } catch (e) {} }
   $('finalScore').textContent = score; $('finalOrders').textContent = served; $('finalPancakes').textContent = stacked; $('finalBest').textContent = best;
   $('newBest').hidden = !(isBest && score > 0);
@@ -441,21 +463,69 @@ function gameOver() {
 }
 
 /* ---------------- Input ---------------- */
-function pointerTo(e) { if (state === 'play') targetX = clamp(e.clientX, PW / 2, W - PW / 2); }
-cvs.addEventListener('pointerdown', e => { initAudio(); pointerTo(e); });
-cvs.addEventListener('pointermove', pointerTo);
-window.addEventListener('keydown', e => {
-  const k = e.key;
-  if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.l = true; e.preventDefault(); }
-  if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.r = true; e.preventDefault(); }
-  if (k === 'p' || k === 'P' || k === 'Escape') { state === 'play' ? pauseGame() : state === 'paused' && resumeGame(); }
-  if ((k === ' ' || k === 'Enter') && (state === 'menu' || state === 'over') && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); startGame(); }
-  if (k === ' ' && state === 'paused') { e.preventDefault(); resumeGame(); }
+// Pointer: listen on the whole window (not just the canvas) with mouse + touch fallbacks.
+function onControl(t) { return t && t.closest && t.closest('button, .pad'); }
+function moveTo(cx) { if (state !== 'play' || !isFinite(cx)) return; const x = cx - cvs.getBoundingClientRect().left; targetX = clamp(x, PW / 2, W - PW / 2); }
+function grabFocus() { try { window.focus(); } catch (e) {} try { cvs.focus({ preventScroll: true }); } catch (e) {} }
+function trySwat(cx, cy) {
+  if (state !== 'play') return false;
+  const r = cvs.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
+  let hit = null, bestD = PW * .75;
+  for (const it of items) {
+    if (it.bounced || !KIND[it.kind].bad) continue;
+    const d = Math.hypot(it.x - x, it.y - y);
+    if (d < bestD) { bestD = d; hit = it; }
+  }
+  if (!hit) return false;
+  hit.bounced = true; hit.checked = true; hit.vy = -H * .9; hit.vx = (x < hit.x ? 1 : -1) * 500 * S; hit.vr = 18;
+  const p = 2 * mult(); score += p; updateHUD();
+  SFX.bonk(); addPop('BONK! +' + p, hit.x, hit.y - 30 * S, '#FFD43B', 34);
+  burst(hit.x, hit.y, ['#FFD43B', '#fff', '#E8403A'], 12, 260);
+  return true;
+}
+if (window.PointerEvent) {
+  window.addEventListener('pointerdown', e => { initAudio(); grabFocus(); if (onControl(e.target)) return; if (!trySwat(e.clientX, e.clientY)) moveTo(e.clientX); });
+  window.addEventListener('pointermove', e => { if (!onControl(e.target) || e.buttons) moveTo(e.clientX); });
+} else {
+  window.addEventListener('mousedown', e => { initAudio(); grabFocus(); if (!onControl(e.target)) moveTo(e.clientX); });
+  window.addEventListener('mousemove', e => moveTo(e.clientX));
+}
+const touchMove = e => { if (onControl(e.target)) return; const t = e.touches[0]; if (t) moveTo(t.clientX); if (state === 'play' && e.cancelable) e.preventDefault(); };
+window.addEventListener('touchstart', e => { initAudio(); if (!window.PointerEvent && e.touches[0] && trySwat(e.touches[0].clientX, e.touches[0].clientY)) return; touchMove(e); }, { passive: false });
+window.addEventListener('touchmove', touchMove, { passive: false });
+
+// Keyboard: modern key names, physical codes and legacy keyCodes all count.
+function dirOf(e) {
+  const k = e.key, c = e.code, n = e.keyCode;
+  if (k === 'ArrowLeft' || k === 'Left' || k === 'a' || k === 'A' || c === 'KeyA' || c === 'ArrowLeft' || n === 37 || n === 65) return 'l';
+  if (k === 'ArrowRight' || k === 'Right' || k === 'd' || k === 'D' || c === 'KeyD' || c === 'ArrowRight' || n === 39 || n === 68) return 'r';
+  return null;
+}
+function onKeyDown(e) {
+  if (e.__pp) return; e.__pp = true;
+  const k = e.key, d = dirOf(e);
+  if (d) { keys[d] = true; usedKeys = true; e.preventDefault(); return; }
+  if (k === 'p' || k === 'P' || k === 'Escape' || k === 'Esc') { state === 'play' ? pauseGame() : state === 'paused' && resumeGame(); }
+  if ((k === ' ' || k === 'Spacebar' || k === 'Enter') && (state === 'menu' || state === 'over') && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); startGame(); }
+  if ((k === ' ' || k === 'Spacebar') && state === 'paused') { e.preventDefault(); resumeGame(); }
   if (k === 'm' || k === 'M') { muted = !muted; try { localStorage.setItem('pp-muted', muted ? '1' : '0'); } catch (er) {} syncMute(); }
-});
-window.addEventListener('keyup', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
-  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+}
+function onKeyUp(e) { const d = dirOf(e); if (d) keys[d] = false; }
+window.addEventListener('keydown', onKeyDown, true);
+document.addEventListener('keydown', onKeyDown, true);
+window.addEventListener('keyup', onKeyUp, true);
+document.addEventListener('keyup', onKeyUp, true);
+let usedKeys = false;
+
+// On-screen arrow pads: hold to move. Work with mouse, touch and pen.
+document.querySelectorAll('.pad').forEach(p => {
+  const d = p.dataset.dir;
+  const on = e => { e.preventDefault(); initAudio(); keys[d] = true; p.classList.add('down'); };
+  const off = () => { keys[d] = false; p.classList.remove('down'); };
+  if (window.PointerEvent) { p.addEventListener('pointerdown', on); p.addEventListener('pointerup', off); p.addEventListener('pointerleave', off); p.addEventListener('pointercancel', off); }
+  else { p.addEventListener('mousedown', on); p.addEventListener('mouseup', off); p.addEventListener('mouseleave', off); }
+  p.addEventListener('touchstart', on, { passive: false }); p.addEventListener('touchend', off); p.addEventListener('touchcancel', off);
+  p.addEventListener('contextmenu', e => e.preventDefault());
 });
 $('playBtn').addEventListener('click', startGame);
 $('againBtn').addEventListener('click', startGame);
@@ -489,7 +559,10 @@ function demo(dt) {
 /* ---------------- Loop ---------------- */
 let last = performance.now();
 function loop(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  if (stage.clientWidth !== W || stage.clientHeight !== H) resize();
+  const fh = $('focusHint'); const needHint = state === 'play' && !document.hasFocus();
+  if (fh.hidden === needHint) fh.hidden = !needHint;
   if (state === 'play') update(dt);
   else if (state === 'menu') demo(dt);
   else if (state === 'over') { time += dt; for (const p of parts) { p.t += dt; } }
