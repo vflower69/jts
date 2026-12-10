@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Wack-a-Coin! Canvas (Power-Ups + High Score)</title>
+ <link rel="stylesheet" href="/assets/wack-a-coin.css">
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="badge">🪙</div>
+        <div style="min-width:0">
+          <div style="font-size: clamp(14px, 2.6vw, 18px); font-weight: 1000;">Wack-a-Coin!</div>
+          <div style="opacity:.8; font-size:12px; font-weight:800;">Drag your hammer. Power-ups exist. Chaos is optional.</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="pill">⏱ <b id="timeLbl">0.0</b>s</div>
+        <div class="pill">⭐ <b id="scoreLbl">0</b></div>
+        <div class="pill">💥 <b id="hitsLbl">0</b></div>
+        <div class="pill">🏆 <b id="highLbl">0</b></div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="stars"></div>
+      <canvas id="c" aria-label="game canvas"></canvas>
+
+      <div class="help" id="help">
+        <h2>Ready to BONK?</h2>
+        <p>
+          Drag your hammer near the bottom and clobber falling coins.
+          Sometimes you’ll get power-ups: <b>MEGA BONK</b> (big points).
+        </p>
+        <div class="btnRow">
+          <button id="startBtn">Start</button>
+          <button id="howBtn" class="ghost">How to play</button>
+        </div>
+        <p style="opacity:.75; margin-top:10px; font-size: 12px;">
+          Audio starts after your first tap/click on Start (mobile browsers).
+        </p>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <div class="card">
+          <h3>Game Over</h3>
+          <div class="score" id="finalScore">0</div>
+          <p>
+            You bonked <b id="finalHits">0</b> coins.
+            High score saved: <b id="finalHigh">0</b>.
+          </p>
+          <div class="btnRow" style="margin-top:10px;">
+            <button id="restartBtn">Play Again</button>
+            <button id="shareBtn" class="ghost">Share your score</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hammer" id="hammer">BONK!</div>
+    </main>
+  </div>
+
+<script src="/assets/wack-a-coin.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</body>
+</html>

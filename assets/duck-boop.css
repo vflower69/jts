@@ -1,0 +1,413 @@
+      :root {
+        --sky-top: #6ec6f5;
+        --sky-bottom: #cdeffb;
+        --grass: #6fbf4d;
+        --grass-deep: #57a83a;
+        --grass-edge: #4c9433;
+        --water-hi: #bdefff;
+        --water: #45b6f2;
+        --water-deep: #1573b8;
+        --rim: #8fd2f7;
+        --rim-hi: #ffffff;
+        --ink: #22384a;
+        --ink-soft: #47617a;
+        --card: #ffffff;
+        --card-edge: #dcebf5;
+        --accent: #ff7847;
+        --accent-dark: #e85a28;
+        --gold: #ffb400;
+        --danger: #e5484d;
+        --pill: rgba(255, 255, 255, 0.85);
+        --shadow: 0 10px 30px rgba(24, 68, 110, 0.22);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --sky-top: #122a47;
+          --sky-bottom: #1d3f63;
+          --grass: #2f6b35;
+          --grass-deep: #26592c;
+          --grass-edge: #1d4722;
+          --water-hi: #35709f;
+          --water: #1d619c;
+          --water-deep: #0d3a63;
+          --rim: #2a5d8a;
+          --rim-hi: #8fc3ea;
+          --ink: #eaf6ff;
+          --ink-soft: #a9c6de;
+          --card: #1d3049;
+          --card-edge: #33506f;
+          --accent: #ff8c5a;
+          --accent-dark: #f06f3a;
+          --pill: rgba(16, 36, 58, 0.88);
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; overflow-x: clip; }
+      body {
+        font-family: "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 78%);
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+      }
+      .scene {
+        /* The scene fills the window: width follows the viewport, capped so the
+           layout stays readable on very wide screens. The JS fitBoard() sizes
+           the board to the stage's width first, capped so it also fits the
+           window height. */
+        width: 100%;
+        max-width: min(96vw, 880px);
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        margin: 0 auto;
+        padding: 14px 14px 10px;
+        position: relative;
+        min-height: 0;
+      }
+      @media (min-width: 1100px) { .scene { max-width: min(96vw, 1020px); } }
+      /* Short landscape windows (phones sideways, small laptop windows):
+         compact the header so the board keeps the room. */
+      @media (max-height: 560px) and (orientation: landscape) {
+        .scene { padding-top: 8px; }
+        h1 { font-size: 1.7rem; }
+        .tagline { display: none; }
+        .hud { margin-top: 8px; }
+        .taunt { margin-top: 8px; min-height: 34px; }
+        .stage { margin-top: 10px; }
+        .controls { margin-top: 8px; }
+        .hint { display: none; }
+      }
+      /* decorative sky bits */
+      .cloud {
+        position: absolute;
+        background: #fff;
+        border-radius: 999px;
+        opacity: 0.75;
+        pointer-events: none;
+        z-index: 0;
+      }
+      @media (prefers-color-scheme: dark) { .cloud { opacity: 0.12; } }
+      .cloud::before, .cloud::after {
+        content: ""; position: absolute; background: inherit; border-radius: 50%;
+      }
+      .cloud.c1 { width: 92px; height: 28px; top: 26px; left: 2px; animation: drift 46s linear infinite alternate; }
+      .cloud.c1::before { width: 44px; height: 44px; top: -20px; left: 14px; }
+      .cloud.c1::after { width: 30px; height: 30px; top: -12px; left: 48px; }
+      .cloud.c2 { width: 70px; height: 22px; top: 84px; right: 2px; animation: drift-l 62s linear infinite alternate; }
+      .cloud.c2::before { width: 34px; height: 34px; top: -15px; left: 10px; }
+      .cloud.c2::after { width: 24px; height: 24px; top: -9px; left: 38px; }
+      @keyframes drift { from { transform: translateX(0); } to { transform: translateX(22px); } }
+      @keyframes drift-l { from { transform: translateX(0); } to { transform: translateX(-22px); } }
+
+      .masthead {
+        position: relative; z-index: 1;
+        display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+      }
+      h1 {
+        margin: 0; font-size: clamp(2rem, 8.5vw, 3rem); font-weight: 700; line-height: 0.95;
+        letter-spacing: 0.5px; color: var(--ink);
+        text-shadow: 0 2px 0 rgba(255,255,255,0.35);
+      }
+      @media (prefers-color-scheme: dark) { h1 { text-shadow: 0 2px 0 rgba(0,0,0,0.35); } }
+      h1 .bonk { color: var(--accent); }
+      .tagline { margin: 4px 0 0; font-size: 0.95rem; font-weight: 500; color: var(--ink-soft); }
+
+      .hud {
+        position: relative; z-index: 1;
+        display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;
+      }
+      .pill {
+        background: var(--pill);
+        border: 2px solid var(--card-edge);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-weight: 600; font-size: 1rem;
+        display: inline-flex; align-items: center; gap: 7px;
+        min-height: 40px;
+        backdrop-filter: blur(3px);
+      }
+      .pill .label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+      .pill .value { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+      .pill.streak { border-color: var(--gold); color: var(--ink); opacity: 0; transform: scale(0.85); transition: opacity .18s, transform .18s; }
+      .pill.streak.on { opacity: 1; transform: scale(1); }
+      .pill.streak .value { color: var(--accent-dark); }
+
+      .timebar-wrap {
+        position: relative; z-index: 1;
+        margin-top: 10px; height: 16px; border-radius: 999px;
+        background: var(--pill); border: 2px solid var(--card-edge); overflow: hidden;
+      }
+      .timebar {
+        height: 100%; width: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, #57c84b, #a5d93d);
+        transition: width 0.12s linear;
+      }
+      .timebar.low { background: linear-gradient(90deg, #e5484d, #ff7847); }
+
+      .sillybar-wrap {
+        position: relative; z-index: 1;
+        margin-top: 8px; height: 16px; border-radius: 999px;
+        background: var(--pill); border: 2px solid var(--card-edge); overflow: hidden;
+        display: flex; align-items: center;
+      }
+      .sillybar {
+        height: 100%; width: 0%; border-radius: 999px;
+        background: repeating-linear-gradient(45deg, #ff5d8f 0 12px, #ffb400 12px 24px, #57c84b 24px 36px, #6ec6f5 36px 48px);
+        transition: width 0.18s ease;
+      }
+      .sillybar-wrap .silly-label {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+        color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.55); pointer-events: none;
+      }
+      .sillybar-wrap.full .sillybar { animation: sillypulse 0.4s ease-in-out infinite alternate; }
+      @keyframes sillypulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+
+      /* A stray duck drifts across the sky, minding its own business. */
+      .sky-duck {
+        position: absolute; z-index: 0; top: 4px; left: 0; width: 54px; pointer-events: none; opacity: 0.9;
+        animation: skyfloat 17s linear infinite;
+      }
+      .sky-duck svg { display: block; width: 100%; height: auto; animation: bob 1.6s ease-in-out infinite alternate; }
+      @keyframes skyfloat {
+        0% { transform: translateX(-70px) translateY(0); }
+        50% { transform: translateX(46vw) translateY(-14px); }
+        100% { transform: translateX(calc(100vw - 40px)) translateY(4px); }
+      }
+      @keyframes bob { from { transform: rotate(-5deg); } to { transform: rotate(6deg) translateY(-4px); } }
+
+      .taunt {
+        position: relative; z-index: 1;
+        margin: 12px auto 0; width: fit-content; max-width: 92%;
+        background: var(--card); color: var(--ink);
+        border: 2px solid var(--card-edge); border-radius: 16px;
+        padding: 7px 16px; font-weight: 600; font-size: 1rem; text-align: center;
+        box-shadow: var(--shadow);
+        min-height: 40px; display: flex; align-items: center;
+      }
+      .taunt::after {
+        content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+        border: 9px solid transparent; border-top-color: var(--card); border-bottom: 0;
+      }
+
+      .stage {
+        position: relative; z-index: 1;
+        margin-top: 16px;
+        flex: 1 1 auto;
+        min-height: 240px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 26px;
+        background: linear-gradient(180deg, var(--grass) 0%, var(--grass-deep) 100%);
+        border: 3px solid var(--grass-edge);
+        box-shadow: var(--shadow), inset 0 2px 0 rgba(255,255,255,0.25);
+        padding: clamp(12px, 3.5vw, 22px);
+        transition: background 0.3s;
+      }
+      /* SILLY MODE: the whole garden loses its mind (respectfully). */
+      .stage.silly {
+        animation: sillybg 1.1s linear infinite;
+        border-color: var(--gold);
+      }
+      @keyframes sillybg {
+        0% { filter: hue-rotate(0deg); }
+        100% { filter: hue-rotate(360deg); }
+      }
+      .stage.silly .duck svg { animation: sillyspin 0.9s ease-in-out infinite alternate; transform-origin: 50% 85%; }
+      @keyframes sillyspin { from { transform: rotate(-9deg) scale(1); } to { transform: rotate(9deg) scale(1.07); } }
+      .stage.shake { animation: shake 0.42s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translate(0, 0); }
+        15% { transform: translate(-9px, 3px) rotate(-0.6deg); }
+        30% { transform: translate(8px, -3px) rotate(0.6deg); }
+        45% { transform: translate(-7px, -2px); }
+        60% { transform: translate(6px, 2px); }
+        75% { transform: translate(-4px, 1px); }
+      }
+      .flash {
+        position: absolute; inset: 0; border-radius: 23px; pointer-events: none;
+        background: radial-gradient(ellipse at center, transparent 40%, rgba(229, 72, 77, 0.55) 100%);
+        opacity: 0; transition: opacity 0.1s; z-index: 5;
+      }
+      .flash.on { opacity: 1; }
+
+      .board {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: clamp(8px, 2.6vw, 16px);
+        width: 100%; /* JS fitBoard() overrides this with an exact pixel width */
+        margin: 0 auto;
+      }
+      .hole {
+        position: relative; aspect-ratio: 1 / 0.86; user-select: none; -webkit-user-select: none;
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg transform='rotate(18 22 22)'%3E%3Crect x='18' y='16' width='9' height='24' rx='4.5' fill='%23ffd9b3' stroke='%23e8a06a' stroke-width='2'/%3E%3Ccircle cx='22.5' cy='13' r='7.5' fill='%23ff8fab' stroke='%23e85d82' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 22 8, pointer;
+      }
+      .clip { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; }
+      /* Each hole is a little round blue pool: bright water with ripple
+         rings, ringed by a pale pool rim the duck rises out of. */
+      .pool {
+        position: absolute; left: 3%; right: 3%; bottom: 5%; height: 48%;
+        background: radial-gradient(ellipse at 50% 36%, var(--water-hi) 0%, var(--water) 48%, var(--water-deep) 100%);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 5px var(--rim-hi),
+          0 0 0 9px var(--rim),
+          inset 0 -12px 20px rgba(8, 62, 110, 0.35),
+          inset 0 9px 16px rgba(255, 255, 255, 0.45);
+      }
+      .pool::before, .pool::after {
+        content: ""; position: absolute; border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.55);
+        pointer-events: none;
+      }
+      .pool::before { inset: 20% 13%; }
+      .pool::after { inset: 33% 26%; border-color: rgba(255, 255, 255, 0.38); }
+      /* A duck in the pool sets the water rippling. */
+      .hole.up .pool::before { animation: ripple 0.85s ease-in-out infinite alternate; }
+      .hole.up .pool::after { animation: ripple 0.85s ease-in-out 0.2s infinite alternate-reverse; }
+      @keyframes ripple { from { transform: scale(0.95); opacity: 0.65; } to { transform: scale(1.05); opacity: 1; } }
+      .duck {
+        position: absolute; left: 50%; bottom: 13%; width: 76%; max-width: 210px;
+        transform: translate(-50%, 118%);
+        transition: transform 0.16s cubic-bezier(0.34, 1.45, 0.64, 1);
+        will-change: transform; z-index: 2;
+        filter: drop-shadow(0 3px 3px rgba(0,0,0,0.25));
+      }
+      .hole.up .duck { transform: translate(-50%, 0); }
+      .hole.bonked .duck {
+        /* A soft boop: the duck does a happy little squish-and-bounce,
+           not a flattening. */
+        transform: translate(-50%, 10%) scale(1.09, 0.9) rotate(-2deg);
+        transition: transform 0.14s ease-out;
+      }
+      .hole.splat .duck {
+        transform: translate(-50%, 10%) scale(1.35);
+        transition: transform 0.08s ease-in;
+      }
+      .hole.wobble .duck svg { animation: wobble 0.5s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+      @keyframes wobble { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+      .hole.disco .duck svg { animation: discohue 0.55s linear infinite; }
+      @keyframes discohue { from { filter: hue-rotate(0deg) saturate(1.6); } to { filter: hue-rotate(360deg) saturate(1.6); } }
+      .hole.disco .duck { animation: discobounce 0.28s ease-in-out infinite alternate; }
+      @keyframes discobounce { from { margin-bottom: 0; } to { margin-bottom: 7px; } }
+      .duck svg { display: block; width: 100%; height: auto; }
+      /* The near edge of the pool: a pale rim arc in front of the duck, so
+         it looks tucked into the water rather than standing on dirt. */
+      .pool-rim {
+        position: absolute; left: 0%; right: 0%; bottom: -6%; height: 27%; z-index: 3;
+        background: linear-gradient(180deg, var(--rim-hi) 0%, var(--rim) 42%, var(--water) 130%);
+        border-radius: 50%;
+        box-shadow: inset 0 9px 10px rgba(255,255,255,0.75), inset 0 -9px 13px rgba(13, 84, 140, 0.45);
+      }
+      .key-hint {
+        /* Sits on the side edge of the hole, straddling its left border, so
+           the number never covers the duck (head, hat and beak live up top). */
+        position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%); z-index: 4;
+        font-size: 0.68rem; font-weight: 700; color: var(--ink-soft);
+        background: var(--pill); border: 1.5px solid var(--card-edge);
+        border-radius: 6px; padding: 1px 6px; line-height: 1.5;
+      }
+      @media (hover: none) { .key-hint { display: none; } }
+
+      .fx { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+      .pop-score {
+        position: absolute; left: 50%; top: 6%;
+        transform: translateX(-50%);
+        font-weight: 700; font-size: clamp(1.15rem, 5vw, 1.5rem); color: #fff;
+        text-shadow: 0 2px 0 rgba(0,0,0,0.35), 0 0 12px rgba(0,0,0,0.2);
+        animation: rise 0.75s ease-out forwards; white-space: nowrap;
+      }
+      .pop-score.bad { color: #ffd7d7; }
+      @keyframes rise {
+        0% { opacity: 0; transform: translate(-50%, 8px) scale(0.7); }
+        18% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+        100% { opacity: 0; transform: translate(-50%, -52px) scale(1); }
+      }
+      .star {
+        position: absolute; left: 50%; top: 26%;
+        font-size: 1.05rem; color: var(--gold); pointer-events: none;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        animation: burst 0.55s ease-out forwards;
+      }
+      @keyframes burst {
+        from { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+        to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(80deg); }
+      }
+
+      .panel { position: relative; z-index: 1; margin-top: 16px; }
+      .panel[hidden] { display: none; }
+      .card {
+        background: var(--card); border: 3px solid var(--card-edge); border-radius: 22px;
+        box-shadow: var(--shadow); padding: 22px 22px 20px;
+        text-align: center; max-width: 440px; width: 100%; margin: 0 auto;
+        position: relative; overflow: hidden;
+      }
+      .card h2 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 700; }
+      .card p { margin: 6px 0; color: var(--ink-soft); font-weight: 500; line-height: 1.45; }
+      .card .rules { text-align: left; margin: 12px auto 4px; max-width: 300px; padding: 0; list-style: none; }
+      .card .rules li { display: flex; gap: 9px; align-items: center; margin: 7px 0; font-weight: 500; color: var(--ink); }
+      .card .rules svg { width: 30px; height: 30px; flex: none; }
+      .big-btn {
+        appearance: none; border: 0; cursor: pointer;
+        font-family: inherit; font-weight: 700; font-size: 1.25rem; letter-spacing: 0.02em;
+        color: #fff; background: var(--accent);
+        padding: 13px 34px; border-radius: 999px; margin-top: 14px; min-height: 54px;
+        box-shadow: 0 5px 0 var(--accent-dark), 0 10px 18px rgba(0,0,0,0.22);
+        transition: transform 0.08s, box-shadow 0.08s;
+      }
+      .big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark), 0 4px 8px rgba(0,0,0,0.2); }
+      .final-score { font-size: 3rem; font-weight: 700; line-height: 1; margin: 4px 0 2px; color: var(--accent-dark); font-variant-numeric: tabular-nums; }
+      .rating { font-weight: 700; font-size: 1.08rem; margin: 2px 0 8px; }
+      .stat-row { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
+      .stat-row .stat { text-align: center; }
+      .stat-row .stat b { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+      .stat-row .stat span { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-soft); }
+      .new-best {
+        display: inline-block; background: var(--gold); color: #4d3200; font-weight: 700;
+        border-radius: 999px; padding: 3px 14px; font-size: 0.85rem; margin-top: 6px;
+        animation: bounce 0.6s ease infinite alternate;
+      }
+      @keyframes bounce { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-4px) rotate(2deg); } }
+      .confetti { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; animation: fall linear forwards; z-index: 1; }
+      @keyframes fall { to { transform: translateY(460px) rotate(560deg); opacity: 0.9; } }
+
+      .big-count {
+        position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center;
+        font-size: clamp(4rem, 18vw, 6.5rem); font-weight: 700; color: #fff;
+        text-shadow: 0 4px 0 rgba(0,0,0,0.3); pointer-events: none;
+      }
+      .big-count[hidden] { display: none; }
+      .big-count.zoom { animation: zoomcount 0.55s ease; }
+      @keyframes zoomcount { 0% { transform: scale(1.8); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+      .controls {
+        position: relative; z-index: 1;
+        display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center;
+      }
+      .ctl-btn {
+        appearance: none; cursor: pointer; font-family: inherit;
+        background: var(--pill); color: var(--ink);
+        border: 2px solid var(--card-edge); border-radius: 999px;
+        font-weight: 600; font-size: 0.98rem; padding: 9px 18px; min-height: 44px;
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .ctl-btn:active { transform: scale(0.96); }
+      .ctl-btn svg { width: 19px; height: 19px; flex: none; }
+      .hint { color: var(--ink-soft); font-weight: 500; font-size: 0.9rem; margin-left: auto; }
+      @media (max-width: 480px) { .hint { margin-left: 0; width: 100%; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cloud, .new-best, .sky-duck, .sky-duck svg { animation: none; }
+        .sky-duck { display: none; }
+        .stage.shake { animation: none; }
+        .stage.silly { animation: none; }
+        .stage.silly .duck svg, .hole.disco .duck svg, .hole.disco .duck { animation: none; }
+        .duck { transition-duration: 0.05s; }
+        .hole.wobble .duck svg { animation: none; }
+        .hole.up .pool::before, .hole.up .pool::after { animation: none; }
+      }

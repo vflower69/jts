@@ -1,0 +1,155 @@
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #7ec8e3;
+    overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    font-family: 'Baloo 2', 'Trebuchet MS', 'Comic Sans MS', sans-serif;
+  }
+  #game {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    display: block; touch-action: none; outline: none;
+  }
+  /* ---------- overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+             max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background: radial-gradient(ellipse at center, rgba(10, 44, 18, .30) 0%, rgba(10, 44, 18, .55) 100%);
+    transition: opacity .28s ease, visibility .28s;
+    opacity: 1;
+    pointer-events: none; /* let taps reach the frog around the card */
+  }
+  .overlay .card { pointer-events: auto; }
+  .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .card {
+    background: #fffef2;
+    border: 4px solid #1e3d12;
+    border-radius: 26px;
+    box-shadow: 0 10px 0 rgba(30, 61, 18, .35), 0 22px 44px rgba(10, 30, 8, .35);
+    padding: clamp(14px, 3.5vw, 26px) clamp(16px, 4.5vw, 34px);
+    max-width: min(94vw, 600px);
+    max-height: 92dvh;
+    overflow-y: auto;
+    text-align: center;
+    color: #1e3d12;
+  }
+  .title {
+    font-family: 'Luckiest Guy', 'Baloo 2', cursive;
+    font-size: clamp(46px, 13vw, 92px);
+    line-height: .95;
+    margin: 4px 0 0;
+    color: #58c530;
+    letter-spacing: 2px;
+    text-shadow:
+      -3px -3px 0 #1e3d12, 3px -3px 0 #1e3d12, -3px 3px 0 #1e3d12, 3px 3px 0 #1e3d12,
+      0 8px 0 rgba(30, 61, 18, .30);
+  }
+  .title span { display: inline-block; animation: hop 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * .09s); }
+  @keyframes hop {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-12px) rotate(3deg); }
+  }
+  .subtitle {
+    font-weight: 800;
+    font-size: clamp(13px, 3.4vw, 19px);
+    color: #4a7a2b;
+    margin: 2px 0 10px;
+  }
+  .howto { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin: 6px 0 12px; }
+  .chip {
+    display: flex; align-items: center; gap: 6px;
+    background: #eef7dd; border: 2.5px solid #1e3d12; border-radius: 14px;
+    padding: 5px 10px; font-weight: 800; font-size: clamp(11px, 2.7vw, 14px);
+    white-space: nowrap;
+  }
+  .chip svg { width: 24px; height: 24px; flex: 0 0 auto; }
+  .chip.bad { background: #ffe9e3; }
+  .chip.good { background: #e9f8ff; }
+  .chip.fire { background: #fff0e0; }
+  .tip { font-size: clamp(12px, 3vw, 15px); font-weight: 600; color: #56743f; margin: 2px 0 14px; }
+  .bestchip {
+    display: inline-block; background: #ffe9a8; border: 2.5px solid #1e3d12; border-radius: 999px;
+    font-weight: 800; font-size: clamp(12px, 3vw, 15px); padding: 4px 16px; margin-bottom: 10px;
+  }
+  .bigbtn {
+    font-family: 'Luckiest Guy', 'Baloo 2', cursive;
+    font-size: clamp(20px, 5.5vw, 30px);
+    color: #fff; background: #ff8a3d;
+    border: 4px solid #1e3d12; border-radius: 999px;
+    padding: 12px 40px 9px; cursor: pointer; letter-spacing: 1px;
+    box-shadow: 0 7px 0 #b65416, 0 12px 18px rgba(30, 61, 18, .3);
+    transition: transform .08s, box-shadow .08s;
+    text-shadow: 0 2px 0 rgba(120, 50, 0, .4);
+  }
+  .bigbtn:active { transform: translateY(5px); box-shadow: 0 2px 0 #b65416; }
+  .pulse { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .footnote { font-size: clamp(10px, 2.5vw, 12.5px); color: #7a9066; font-weight: 600; margin-top: 12px; }
+  /* ---------- results ---------- */
+  .timedup {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: clamp(26px, 7vw, 44px); color: #e2531f; margin: 0;
+    text-shadow: 0 2px 0 rgba(30,61,18,.2); letter-spacing: 1px;
+  }
+  .rating {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: clamp(22px, 6vw, 38px); color: #58c530; margin: 6px 0 0;
+    text-shadow: -2px -2px 0 #1e3d12, 2px -2px 0 #1e3d12, -2px 2px 0 #1e3d12, 2px 2px 0 #1e3d12;
+  }
+  .quip { font-weight: 600; font-size: clamp(12px, 3vw, 15px); color: #56743f; margin: 6px 0 8px; }
+  .scorebig {
+    font-family: 'Luckiest Guy', cursive;
+    font-size: clamp(58px, 17vw, 112px); color: #1e3d12; line-height: 1; margin: 2px 0 0;
+  }
+  .scorelabel { font-weight: 800; font-size: clamp(12px, 3vw, 15px); color: #7a9066; letter-spacing: 2px; margin-top: 8px; }
+  .newbest {
+    display: inline-block; background: #ffd34d; border: 3px solid #1e3d12; border-radius: 12px;
+    transform: rotate(-4deg); font-family: 'Luckiest Guy', cursive;
+    font-size: clamp(15px, 4vw, 22px); padding: 5px 16px 2px; margin: 8px 0 2px;
+    animation: wobble 0.9s ease-in-out infinite;
+  }
+  @keyframes wobble { 0%, 100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(4deg) scale(1.08); } }
+  .statsrow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0 14px; }
+  .stat { background: #eef7dd; border: 2.5px solid #1e3d12; border-radius: 16px; padding: 7px 14px; min-width: 90px; }
+  .stat b { display: block; font-size: clamp(17px, 4.5vw, 24px); color: #1e3d12; line-height: 1.1; }
+  .stat i { font-style: normal; font-size: clamp(9px, 2.4vw, 11px); font-weight: 800; color: #7a9066; letter-spacing: 1px; }
+  /* ---------- mute button ---------- */
+  #muteBtn {
+    position: fixed; z-index: 40;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255, 254, 242, .92); border: 3px solid #1e3d12;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 4px 0 rgba(30, 61, 18, .3);
+    transition: transform .08s;
+  }
+  #muteBtn:active { transform: scale(.92); }
+  #muteBtn svg { width: 24px; height: 24px; pointer-events: none; }
+  /* ---------- short screens (landscape phones) ---------- */
+  @media (max-height: 500px) {
+    .card { padding: 10px 24px; border-radius: 20px; }
+    .title { font-size: clamp(34px, 9vw, 56px); margin: 0; text-shadow: -2px -2px 0 #1e3d12, 2px -2px 0 #1e3d12, -2px 2px 0 #1e3d12, 2px 2px 0 #1e3d12, 0 5px 0 rgba(30,61,18,.3); }
+    .subtitle { margin: 0 0 5px; font-size: 13px; }
+    .howto { gap: 5px; margin: 3px 0 7px; }
+    .chip { padding: 3px 8px; font-size: 11px; border-radius: 11px; }
+    .chip svg { width: 19px; height: 19px; }
+    .tip { margin: 0 0 7px; font-size: 12px; }
+    .bestchip { margin-bottom: 6px; padding: 2px 12px; font-size: 12px; }
+    .bigbtn { padding: 9px 32px 7px; font-size: 20px; border-width: 3px; box-shadow: 0 5px 0 #b65416; }
+    .bigbtn:active { transform: translateY(3px); }
+    .footnote { margin-top: 6px; font-size: 11px; }
+    .timedup { font-size: 26px; }
+    .rating { font-size: clamp(18px, 5vw, 28px); }
+    .quip { font-size: 12px; margin: 3px 0 5px; }
+    .scorebig { font-size: clamp(44px, 13vw, 72px); }
+    .scorelabel { margin-top: 4px; font-size: 11px; }
+    .newbest { font-size: 14px; padding: 3px 12px 1px; margin: 4px 0; }
+    .statsrow { margin: 7px 0 9px; gap: 7px; }
+    .stat { padding: 4px 10px; min-width: 74px; }
+    .stat b { font-size: 16px; }
+    .stat i { font-size: 8.5px; }
+  }

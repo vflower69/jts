@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pancake Panic: Flip &amp; Stack!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="/assets/pancake_panic_flip_stack.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD -->
+    <div class="hud">
+      <div class="hud-group">
+        <div class="pill" id="score-pill">
+          <span class="pill-label">Score</span>
+          <span class="pill-value" id="hud-score">0</span>
+        </div>
+        <div class="pill">
+          <span class="pill-label">Best</span>
+          <span class="pill-value" id="hud-best">0</span>
+        </div>
+        <div class="pill combo-pill" id="combo-pill">
+          <span>🔥 <span id="hud-combo">2x</span></span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="pill">
+          <div class="lives-box" id="hud-lives" aria-label="Lives">
+            <span class="heart">🥞</span>
+            <span class="heart">🥞</span>
+            <span class="heart">🥞</span>
+            <span class="heart">🥞</span>
+            <span class="heart">🥞</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="mute-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <!-- Active Powerup Timers -->
+    <div id="powerup-banners">
+      <div class="powerup-bar" id="butter-bar" style="display:none;">
+        <span>🧈 BUTTER SPEED!</span>
+        <div class="powerup-track">
+          <div class="powerup-fill" id="butter-fill" style="background:#FFD23F;"></div>
+        </div>
+      </div>
+      <div class="powerup-bar" id="syrup-bar" style="display:none;">
+        <span>🍁 SYRUP SLOW-MO!</span>
+        <div class="powerup-track">
+          <div class="powerup-fill" id="syrup-fill" style="background:#D97706;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- On-Screen Touch Flip Button (also clickable anytime) -->
+    <button id="flip-action-btn" type="button">🍳 FLIP!</button>
+
+    <!-- Start Screen Overlay -->
+    <div class="overlay" id="start-overlay">
+      <div class="modal-card">
+        <div class="title-badge">🍳 Saturday Morning Chaos</div>
+        <h1>PANCAKE PANIC:<br>FLIP &amp; STACK!</h1>
+        <p class="subtitle">Catch breakfast, flip pancakes golden-brown mid-air, and dodge rogue kitchen appliances!</p>
+
+        <div class="legend-grid">
+          <div class="legend-item"><span class="legend-emoji">🥞</span><span><b>Pancakes:</b> Stack &amp; flip mid-air for 2x–3x Golden bonus!</span></div>
+          <div class="legend-item"><span class="legend-emoji">🧈</span><span><b>Golden Butter:</b> Slippery turbo speed + 2x score!</span></div>
+          <div class="legend-item"><span class="legend-emoji">🥓</span><span><b>Angry Bacon:</b> Catch for spicy combo points!</span></div>
+          <div class="legend-item"><span class="legend-emoji">🍁</span><span><b>Syrup Bottle:</b> Sticky slow-mo catch fever!</span></div>
+          <div class="legend-item"><span class="legend-emoji">🐔</span><span><b>Rubber Chicken:</b> Bounce off pan for SQUEAKY mega points!</span></div>
+          <div class="legend-item"><span class="legend-emoji">🍞</span><span><b>Toasters &amp; Burnt Toast:</b> Dodge or flip away!</span></div>
+        </div>
+
+        <div class="controls-hint">
+          <div>🖥️ <b>Desktop:</b> Move Mouse or ⬅️➡️ Keys • <b>Click / Space</b> to FLIP!</div>
+          <div>📱 <b>Mobile:</b> Drag anywhere to slide • <b>Tap</b> or press <b>FLIP!</b></div>
+        </div>
+
+        <button class="primary-btn" id="start-btn" type="button">🍳 START COOKING!</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay hidden" id="gameover-overlay">
+      <div class="modal-card">
+        <div class="title-badge">🚨 Kitchen Meltdown!</div>
+        <h1>BREAKFAST<br>WRECKED!</h1>
+
+        <div class="rank-banner">
+          <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;opacity:0.9;">Chef Rank Earned</div>
+          <div class="rank-title" id="rank-title">Syrup Squire</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="label">Score</div>
+            <div class="val" id="final-score">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Best</div>
+            <div class="val" id="final-best">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Tallest Stack</div>
+            <div class="val" id="final-stack">0</div>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="restart-btn" type="button">🔄 PLAY AGAIN!</button>
+      </div>
+    </div>
+  </div>
+
+<script src="/assets/pancake_panic_flip_stack.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+  
+</body>
+</html>
