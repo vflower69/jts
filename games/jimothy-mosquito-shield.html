@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jimothy vs Mosquitoes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/jimothy-mosquito-shield.css">
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="meta"><span class="lbl">Round</span><b id="round">1</b></div>
+  <div class="mid">
+    <div class="status" id="statusTxt">Draw one line</div>
+    <div class="timebar" aria-hidden="true"><i id="timeFill"></i></div>
+  </div>
+  <div class="meta right"><span class="lbl">Best round</span><b id="best">0</b></div>
+</header>
+
+<main class="app" id="app">
+  <p class="msg" id="msg" role="status" aria-live="polite">Draw one line to shield Jimothy!</p>
+  <div class="stage" id="stage">
+    <canvas id="game" width="480" height="720" role="img" aria-label="Jimothy the raccoon sits on the grass at Discovery Park while mosquitoes fly in from the sides and top. Draw one line to protect him."></canvas>
+  </div>
+  <button class="mute" id="muteBtn" type="button" aria-pressed="false">Sound on</button>
+</main>
+
+<div class="overlay" id="startCard">
+  <div class="card">
+    <p class="eyebrow">Discovery Park, Seattle</p>
+    <h2>Save Jimothy from the mosquitoes!</h2>
+    <p>It's a warm summer day and Jimothy is sitting in the meadow. The mosquitoes are coming from the sides and the sky.</p>
+    <ul class="rules">
+      <li><span class="num">1</span><span class="only-touch">Draw <b>one</b> line with your finger. </span><span class="only-pc">Draw <b>one</b> line: hold the mouse button, drag, let go. </span>Lifting up ends your try and the mosquitoes are released.</li>
+      <li><span class="num">2</span>Mosquitoes can't cross your line. Build an arch over Jimothy that reaches the ground on both sides.</li>
+      <li><span class="num">3</span>Fluffy clouds block your ink and stop your line. Dark storm clouds drift around and wash parts of your line away.</li>
+      <li><span class="num">4</span>Survive the countdown to clear the round. One bite and it's over!</li>
+    </ul>
+    <button class="btn" id="startBtn" type="button">Start <kbd>Space</kbd></button>
+  </div>
+</div>
+
+<div class="overlay" id="overCard" hidden>
+  <div class="card pop" role="alert" aria-labelledby="overTitle">
+    <p class="eyebrow">Game over</p>
+    <h2 id="overTitle">Ouch! Jimothy got bitten!</h2>
+    <div class="big"><span>Round</span><b id="overRound">1</b></div>
+    <p class="badge" id="newBest" hidden>New best round!</p>
+    <p class="small" id="overFlavor"></p>
+    <p class="small">Best round so far: <b id="overBest">1</b></p>
+    <button class="btn" id="againBtn" type="button">Play again <kbd>Space</kbd></button>
+  </div>
+</div>
+
+<script src="../assets/jimothy-mosquito-shield.js"></script>
+</body>
+</html>
