@@ -1,3 +1,5 @@
+if (window.location.hostname !== "jimothytracker.org") {
+  document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
 /* Sudoku game logic and UI. Used by games/sudoku.html. */
 (function () {
 'use strict';
