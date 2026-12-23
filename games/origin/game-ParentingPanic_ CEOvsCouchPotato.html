@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parenting Panic: CEO vs. Couch Potato</title>
+  <!-- Tailwind CSS for responsive layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka for playful cartoonish headings, Inter for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       CUSTOM THEME, TYPOGRAPHY & VISUAL FX
+       ========================================================================= */
+    :root {
+      --comic-border: 3px solid #1e1b4b;
+      --comic-shadow: 5px 5px 0px #1e1b4b;
+      --comic-shadow-sm: 3px 3px 0px #1e1b4b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #fef08a 0%, #bfdbfe 50%, #fbcfe8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1e1b4b;
+    }
+
+    h1, h2, h3, .font-comic {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .comic-card {
+      background: #ffffff;
+      border: var(--comic-border);
+      box-shadow: var(--comic-shadow);
+      border-radius: 1.5rem;
+    }
+
+    .comic-btn {
+      border: var(--comic-border);
+      box-shadow: var(--comic-shadow-sm);
+      border-radius: 1rem;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #1e1b4b;
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #1e1b4b;
+    }
+
+    /* Screen shake on terrible choices */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-12px, -8px) rotate(-1.5deg); }
+      20% { transform: translate(12px, 6px) rotate(1.5deg); }
+      30% { transform: translate(-10px, 8px) rotate(-1deg); }
+      40% { transform: translate(10px, -6px) rotate(1deg); }
+      50% { transform: translate(-8px, -4px) rotate(-0.8deg); }
+      60% { transform: translate(8px, 4px) rotate(0.8deg); }
+      70% { transform: translate(-5px, 3px) rotate(-0.5deg); }
+      80% { transform: translate(5px, -3px) rotate(0.5deg); }
+      90% { transform: translate(-2px, 2px) rotate(0deg); }
+    }
+
+    .shake-active {
+      animation: screenShake 0.65s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Flashing neon border on dramatic choices */
+    @keyframes neonPulseGood {
+      0%, 100% { box-shadow: 0 0 0 4px #22c55e, 0 0 25px #4ade80, 5px 5px 0 #1e1b4b; }
+      50% { box-shadow: 0 0 0 6px #eab308, 0 0 40px #facc15, 5px 5px 0 #1e1b4b; }
+    }
+
+    @keyframes neonPulseBad {
+      0%, 100% { box-shadow: 0 0 0 4px #ef4444, 0 0 25px #f87171, 5px 5px 0 #1e1b4b; }
+      50% { box-shadow: 0 0 0 6px #a855f7, 0 0 40px #c084fc, 5px 5px 0 #1e1b4b; }
+    }
+
+    .neon-good {
+      animation: neonPulseGood 0.45s ease-in-out 3;
+    }
+
+    .neon-bad {
+      animation: neonPulseBad 0.45s ease-in-out 3;
+    }
+
+    /* CRT / Glitch Effect for catastrophic decisions */
+    #crtOverlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.18),
+        rgba(0, 0, 0, 0.18) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+      transition: opacity 0.15s ease;
+    }
+
+    @keyframes glitchFlash {
+      0% { opacity: 0.9; filter: hue-rotate(0deg) contrast(1.6); transform: translate(0,0); }
+      20% { opacity: 0.85; filter: hue-rotate(90deg) contrast(2); transform: translate(-8px, 3px); }
+      40% { opacity: 0.95; filter: hue-rotate(180deg) saturate(3); transform: translate(8px, -4px); }
+      60% { opacity: 0.8; filter: hue-rotate(270deg) invert(0.2); transform: translate(-5px, -2px); }
+      80% { opacity: 0.7; filter: hue-rotate(330deg) contrast(1.8); transform: translate(4px, 4px); }
+      100% { opacity: 0; filter: none; transform: translate(0,0); }
+    }
+
+    .glitch-active {
+      animation: glitchFlash 0.7s steps(2, end) forwards;
+    }
+
+    /* Dramatic Zoom-in Slow-mo Banner */
+    @keyframes bannerZoom {
+      0% { transform: scale(0.1) rotate(-12deg); opacity: 0; }
+      20% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+      35% { transform: scale(1) rotate(-2deg); opacity: 1; }
+      75% { transform: scale(1.06) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1.6) rotate(5deg); opacity: 0; }
+    }
+
+    .banner-animate {
+      animation: bannerZoom 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Floating Particle Emojis */
+    @keyframes floatUpEmoji {
+      0% { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-180px) scale(1.5) rotate(35deg); opacity: 0; }
+    }
+
+    .floating-emoji {
+      position: fixed;
+      pointer-events: none;
+      z-index: 55;
+      font-size: 2.2rem;
+      animation: floatUpEmoji 1.3s ease-out forwards;
+    }
+
+    /* Gentle idle bounce for the kid avatar */
+    @keyframes kidBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .kid-bob {
+      animation: kidBob 2.6s ease-in-out infinite;
+    }
+
+    /* Meter transitions */
+    .meter-fill {
+      transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Confetti/Fireworks canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-yellow-300 selection:text-indigo-950">
+
+  <!-- CRT Glitch Overlay -->
+  <div id="crtOverlay"></div>
+
+  <!-- Full-screen Fireworks & Confetti Canvas -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Dramatic Zoom-In Banner Overlay -->
+  <div id="bannerContainer" class="fixed inset-0 flex items-center justify-center pointer-events-none z-70 hidden" style="z-index: 70;">
+    <div id="bannerText" class="font-comic font-bold text-3xl sm:text-5xl md:text-6xl px-6 sm:px-10 py-4 rounded-3xl border-4 border-indigo-950 shadow-[8px_8px_0px_#1e1b4b] text-center uppercase tracking-wide">
+      CERTIFIED GENIUS!
+    </div>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div id="appRoot" class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col min-h-screen">
+
+    <!-- Top Persistent Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-yellow-300 border-3 border-indigo-950 shadow-[3px_3px_0px_#1e1b4b] flex items-center justify-center text-2xl sm:text-3xl" style="border: 3px solid #1e1b4b;">
+          🍼
+        </div>
+        <div>
+          <h1 class="font-comic font-bold text-xl sm:text-3xl leading-tight text-indigo-950 drop-shadow-sm">
+            Parenting Panic
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-indigo-800 uppercase tracking-wider">
+            CEO vs. Couch Potato Edition
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Stage Badge (visible during gameplay) -->
+        <div id="stageBadge" class="hidden bg-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border-2 border-indigo-950 shadow-[3px_3px_0px_#1e1b4b] font-comic font-bold text-sm sm:text-base text-indigo-950">
+          Stage <span id="stageCurrent">1</span>/<span id="stageTotal">12</span>
+        </div>
+
+        <!-- Sound Mute Toggle Button -->
+        <button id="muteBtn" class="comic-btn bg-white hover:bg-yellow-100 px-3 sm:px-4 py-2 font-comic font-bold text-sm sm:text-base flex items-center gap-1.5 cursor-pointer" title="Toggle Sound Effects">
+          <span id="muteIcon">🔊</span>
+          <span id="muteLabel" class="hidden sm:inline">SFX ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         SCREEN 1: INTRO / TITLE SCREEN
+         ======================================================================= -->
+    <main id="introScreen" class="flex-1 flex items-center justify-center py-4">
+      <div class="comic-card w-full max-w-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+        <!-- Decorative Corner Ribbons -->
+        <div class="inline-block bg-pink-300 border-2 border-indigo-950 rounded-full px-4 py-1 font-comic font-bold text-xs sm:text-sm uppercase tracking-wider mb-4 shadow-[2px_2px_0px_#1e1b4b]">
+          100% Unlicensed Parenting Simulator
+        </div>
+
+        <h2 class="font-comic font-bold text-3xl sm:text-5xl md:text-6xl text-indigo-950 mb-4 leading-tight">
+          Will You Raise a <span class="text-emerald-600 underline decoration-wavy decoration-yellow-400">Billionaire CEO</span> or a <span class="text-rose-600 underline decoration-wavy decoration-purple-400">Couch Potato</span>?
+        </h2>
+
+        <p class="text-sm sm:text-lg text-slate-700 max-w-xl mx-auto mb-6 font-medium">
+          Navigate <strong>12 absurd parenting crises</strong> from Babyhood to Young Adulthood. Every terrible decision shakes the screen, triggers sad trombones, and grows their therapy fund!
+        </p>
+
+        <!-- Preview Trio SVG Strip -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 max-w-md mx-auto mb-8">
+          <div class="bg-emerald-50 border-2 border-indigo-950 rounded-2xl p-2 sm:p-3 shadow-[3px_3px_0px_#1e1b4b]">
+            <div class="text-3xl sm:text-4xl mb-1">🚀</div>
+            <div class="font-comic font-bold text-xs sm:text-sm text-emerald-800">Prodigy Kid</div>
+          </div>
+          <div class="bg-amber-50 border-2 border-indigo-950 rounded-2xl p-2 sm:p-3 shadow-[3px_3px_0px_#1e1b4b]">
+            <div class="text-3xl sm:text-4xl mb-1">😐</div>
+            <div class="font-comic font-bold text-xs sm:text-sm text-amber-800">Average Kid</div>
+          </div>
+          <div class="bg-rose-50 border-2 border-indigo-950 rounded-2xl p-2 sm:p-3 shadow-[3px_3px_0px_#1e1b4b]">
+            <div class="text-3xl sm:text-4xl mb-1">🛋️</div>
+            <div class="font-comic font-bold text-xs sm:text-sm text-rose-800">Total Disaster</div>
+          </div>
+        </div>
+
+        <!-- Optional Kid Name Input -->
+        <div class="max-w-xs mx-auto mb-6">
+          <label for="kidNameInput" class="block font-comic font-bold text-sm text-indigo-950 mb-1.5">
+            Name Your Tiny Human (Optional)
+          </label>
+          <input id="kidNameInput" type="text" maxlength="20" placeholder="e.g., Barnaby, Chad, Princess"
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-indigo-950 font-semibold text-center text-indigo-950 focus:outline-none focus:ring-4 focus:ring-yellow-300 shadow-[3px_3px_0px_#1e1b4b]" />
+        </div>
+
+        <button id="startBtn" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-indigo-950 font-comic font-bold text-xl sm:text-2xl px-8 sm:px-12 py-4 cursor-pointer">
+          🚀 Start Raising This Kid!
+        </button>
+
+        <p class="mt-4 text-xs text-slate-500 font-semibold">
+          *Audio synthesized live with Web Audio API. Click to unlock hilarious SFX!
+        </p>
+      </div>
+    </main>
+
+    <!-- =======================================================================
+         SCREEN 2: ACTIVE GAMEPLAY
+         ======================================================================= -->
+    <main id="gameScreen" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+
+      <!-- LEFT COLUMN: Avatar + Live Meters -->
+      <section class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- Kid Avatar Card -->
+        <div id="avatarCard" class="comic-card p-4 sm:p-5 text-center relative overflow-hidden bg-gradient-to-b from-sky-50 to-white">
+          <div class="flex items-center justify-between mb-2">
+            <span id="kidNameBadge" class="font-comic font-bold text-sm sm:text-base bg-yellow-200 border-2 border-indigo-950 px-3 py-0.5 rounded-full">
+              Kid: Barnaby
+            </span>
+            <span id="trajectoryBadge" class="font-comic font-bold text-xs sm:text-sm bg-amber-200 border-2 border-indigo-950 px-3 py-0.5 rounded-full">
+              Status: Average Kid
+            </span>
+          </div>
+
+          <!-- Dynamic Inline SVG Cartoon Illustration -->
+          <div id="svgAvatarContainer" class="w-full max-w-[260px] mx-auto my-2 kid-bob">
+            <!-- Rendered dynamically by JS -->
+          </div>
+
+          <!-- Age / Life Stage Label -->
+          <div id="ageStageLabel" class="inline-block font-comic font-bold text-sm sm:text-base text-indigo-900 bg-indigo-100 border-2 border-indigo-950 rounded-xl px-4 py-1 mt-1">
+            Age 1: Baby Stage
+          </div>
+        </div>
+
+        <!-- 4 Live Parenting Meters -->
+        <div class="comic-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-comic font-bold text-base sm:text-lg text-indigo-950 flex items-center gap-2">
+            📊 Live Trajectory Meters
+          </h3>
+
+          <!-- Meter 1: Future CEO Score -->
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+              <span>💼 Future CEO Score</span>
+              <span id="valCeo">50</span>
+            </div>
+            <div class="w-full h-4 bg-slate-200 rounded-full border-2 border-indigo-950 overflow-hidden">
+              <div id="barCeo" class="meter-fill h-full bg-emerald-400" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- Meter 2: Common Sense -->
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+              <span>🧠 Common Sense</span>
+              <span id="valSense">50</span>
+            </div>
+            <div class="w-full h-4 bg-slate-200 rounded-full border-2 border-indigo-950 overflow-hidden">
+              <div id="barSense" class="meter-fill h-full bg-sky-400" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- Meter 3: Self-Esteem -->
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+              <span>💖 Self-Esteem</span>
+              <span id="valEsteem">50</span>
+            </div>
+            <div class="w-full h-4 bg-slate-200 rounded-full border-2 border-indigo-950 overflow-hidden">
+              <div id="barEsteem" class="meter-fill h-full bg-amber-400" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- Meter 4: Chaos Level -->
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+              <span>🔥 Chaos Level</span>
+              <span id="valChaos">15</span>
+            </div>
+            <div class="w-full h-4 bg-slate-200 rounded-full border-2 border-indigo-950 overflow-hidden">
+              <div id="barChaos" class="meter-fill h-full bg-rose-500" style="width: 15%"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Scenario & Interactive Choices -->
+      <section class="lg:col-span-7 flex flex-col gap-4">
+        <div id="scenarioCard" class="comic-card p-5 sm:p-7 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <!-- Scenario Progress Pill -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span id="scenarioTag" class="bg-purple-200 border-2 border-indigo-950 rounded-full px-3.5 py-1 font-comic font-bold text-xs sm:text-sm text-indigo-950">
+                🍼 Babyhood Crisis
+              </span>
+              <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+                Choose Wisely... Or Hilariously
+              </span>
+            </div>
+
+            <!-- Scenario Title -->
+            <h2 id="scenarioTitle" class="font-comic font-bold text-2xl sm:text-3xl text-indigo-950 mb-3 leading-snug">
+              Loading scenario...
+            </h2>
+
+            <!-- Scenario Prompt -->
+            <p id="scenarioPrompt" class="text-sm sm:text-lg text-slate-700 font-medium mb-6 leading-relaxed bg-indigo-50/70 p-4 rounded-2xl border-2 border-dashed border-indigo-300">
+              ...
+            </p>
+
+            <!-- Choice Buttons Container -->
+            <div id="choicesContainer" class="space-y-3 sm:space-y-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Instant Outcome Feedback Box (shown after clicking a choice) -->
+          <div id="feedbackBox" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border-3 border-indigo-950 shadow-[4px_4px_0px_#1e1b4b]" style="border: 3px solid #1e1b4b;">
+            <div class="flex items-start gap-3">
+              <div id="feedbackIcon" class="text-3xl sm:text-4xl">🎉</div>
+              <div class="flex-1">
+                <h4 id="feedbackHeading" class="font-comic font-bold text-lg sm:text-xl mb-1">Outcome!</h4>
+                <p id="feedbackText" class="text-sm sm:text-base font-medium text-slate-800 mb-3"></p>
+                <div id="feedbackDeltas" class="flex flex-wrap gap-2 text-xs font-bold mb-4"></div>
+                <button id="nextBtn" class="comic-btn bg-indigo-600 hover:bg-indigo-500 text-white font-comic font-bold text-base sm:text-lg px-6 py-2.5 cursor-pointer">
+                  Next Crisis ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =======================================================================
+         SCREEN 3: END SCREEN / CERTIFICATE & REPORT CARD
+         ======================================================================= -->
+    <main id="endScreen" class="hidden flex-1 py-4">
+      <div class="comic-card max-w-4xl mx-auto p-6 sm:p-10 relative overflow-hidden">
+        <!-- Certificate Border Styling -->
+        <div class="border-4 border-dashed border-indigo-300 rounded-3xl p-4 sm:p-8 text-center bg-gradient-to-b from-yellow-50/60 to-white">
+
+          <div class="inline-block bg-yellow-300 border-2 border-indigo-950 rounded-full px-5 py-1 font-comic font-bold text-xs sm:text-sm uppercase tracking-widest mb-3 shadow-[2px_2px_0px_#1e1b4b]">
+            Official Uncertified Parenting Certificate
+          </div>
+
+          <h2 class="font-comic font-bold text-2xl sm:text-4xl text-indigo-950 mb-2">
+            Congratulations! You Raised...
+          </h2>
+
+          <div id="endCareerTitle" class="font-comic font-bold text-3xl sm:text-5xl text-emerald-600 my-3 leading-tight">
+            Billionaire Rocket Surgeon
+          </div>
+
+          <p id="endSummaryText" class="text-sm sm:text-lg text-slate-700 max-w-2xl mx-auto mb-6 font-medium">
+            ...
+          </p>
+
+          <!-- Final Kid Portrait + Final Stats -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-8 text-left">
+            <div class="flex flex-col items-center">
+              <div id="endSvgContainer" class="w-48 sm:w-56"></div>
+              <div id="endBadgeGrade" class="mt-2 font-comic font-bold text-xl px-5 py-1.5 rounded-full border-2 border-indigo-950 shadow-[3px_3px_0px_#1e1b4b] bg-yellow-200">
+                Parenting Grade: A+
+              </div>
+            </div>
+
+            <div class="bg-white border-2 border-indigo-950 rounded-2xl p-4 sm:p-5 shadow-[4px_4px_0px_#1e1b4b] space-y-2.5">
+              <h3 class="font-comic font-bold text-lg text-indigo-950 mb-2">📈 Final Metrics</h3>
+              <div class="flex justify-between font-bold text-sm sm:text-base">
+                <span>💼 Future CEO Score:</span>
+                <span id="endCeo" class="text-emerald-700">0</span>
+              </div>
+              <div class="flex justify-between font-bold text-sm sm:text-base">
+                <span>🧠 Common Sense:</span>
+                <span id="endSense" class="text-sky-700">0</span>
+              </div>
+              <div class="flex justify-between font-bold text-sm sm:text-base">
+                <span>💖 Self-Esteem:</span>
+                <span id="endEsteem" class="text-amber-700">0</span>
+              </div>
+              <div class="flex justify-between font-bold text-sm sm:text-base">
+                <span>🔥 Chaos Level:</span>
+                <span id="endChaos" class="text-rose-600">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Highlights & Blunders Log -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left mb-8">
+            <div class="bg-emerald-50 border-2 border-indigo-950 rounded-2xl p-4 shadow-[3px_3px_0px_#1e1b4b]">
+              <h4 class="font-comic font-bold text-base sm:text-lg text-emerald-900 mb-2">🏆 Parenting Highlights</h4>
+              <ul id="highlightsList" class="text-xs sm:text-sm space-y-1.5 text-emerald-950 font-medium list-disc pl-5"></ul>
+            </div>
+            <div class="bg-rose-50 border-2 border-indigo-950 rounded-2xl p-4 shadow-[3px_3px_0px_#1e1b4b]">
+              <h4 class="font-comic font-bold text-base sm:text-lg text-rose-900 mb-2">💥 Legendary Blunders</h4>
+              <ul id="blundersList" class="text-xs sm:text-sm space-y-1.5 text-rose-950 font-medium list-disc pl-5"></ul>
+            </div>
+          </div>
+
+          <!-- Replay Button -->
+          <button id="replayBtn" class="comic-btn bg-yellow-300 hover:bg-yellow-200 text-indigo-950 font-comic font-bold text-xl sm:text-2xl px-8 sm:px-12 py-4 cursor-pointer">
+            🔁 Raise Another Kid!
+          </button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT GAME ENGINE, AUDIO SYNTH, SVG ART & FX
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API SYNTHESIZER (NO EXTERNAL MP3s NEEDED!)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        return muted;
+      }
+
+      function playTone(freq, type, startTime, duration, volume = 0.2, freqEnd = null) {
+        if (muted || !ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        if (freqEnd !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), startTime + duration);
+        }
+        gain.gain.setValueAtTime(volume, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      }
+
+      return {
+        unlock: ensureCtx,
+        toggleMute,
+        isMuted: () => muted,
+
+        // Triumphant Fanfare
+        fanfare() {
+          ensureCtx();
+          if (muted || !ctx) return;
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((n, i) => {
+            playTone(n, 'triangle', now + i * 0.11, i === 3 ? 0.55 : 0.18, 0.22);
+            playTone(n * 0.5, 'sawtooth', now + i * 0.11, i === 3 ? 0.55 : 0.18, 0.06);
+          });
+        },
+
+        // Airhorn (MLG-style satirical blast)
+        airhorn() {
+          ensureCtx();
+          if (muted || !ctx) return;
+          const now = ctx.currentTime;
+          [0, 0.16, 0.32].forEach((offset, idx) => {
+            const dur = idx === 2 ? 0.45 : 0.13;
+            playTone(466.16, 'sawtooth', now + offset, dur, 0.16);
+            playTone(470, 'sawtooth', now + offset, dur, 0.14);
+            playTone(233.08, 'square', now + offset, dur, 0.1);
+          });
+        },
+
+        // Sad Trombone (Womp Womp Womp Wooooomp)
+        sadTrombone() {
+          ensureCtx();
+          if (muted || !ctx) return;
+          const now = ctx.currentTime;
+          playTone(293.66, 'sawtooth', now, 0.28, 0.18, 285);
+          playTone(277.18, 'sawtooth', now + 0.32, 0.28, 0.18, 268);
+          playTone(261.63, 'sawtooth', now + 0.64, 0.28, 0.18, 250);
+          playTone(246.94, 'sawtooth', now + 0.96, 0.85, 0.2, 195);
+        },
+
+        // Buzzer Fail
+        buzzer() {
+          ensureCtx();
+          if (muted || !ctx) return;
+          const now = ctx.currentTime;
+          playTone(130, 'sawtooth', now, 0.45, 0.22);
+          playTone(138, 'square', now, 0.45, 0.15);
+        },
+
+        // Slide Whistle
+        slideWhistle() {
+          ensureCtx();
+          if (muted || !ctx) return;
+          const now = ctx.currentTime;
+          playTone(550, 'sine', now, 0.35, 0.2, 1450);
+          playTone(1450, 'sine', now + 0.36, 0.4, 0.2, 400);
+        },
+
+        // Boing!
+        boing() {
+          ensureCtx();
+          if (muted || !ctx) return;
+          const now = ctx.currentTime;
+          playTone(180, 'sine', now, 0.12, 0.25, 520);
+          playTone(520, 'sine', now + 0.12, 0.15, 0.2, 260);
+          playTone(260, 'sine', now + 0.27, 0.2, 0.15, 420);
+        },
+
+        // Crowd Cheer (filtered white noise swell)
+        cheer() {
+          ensureCtx();
+          if (muted || !ctx) return;
+          const now = ctx.currentTime;
+          const bufferSize = ctx.sampleRate * 1.2;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1000, now);
+          filter.Q.setValueAtTime(0.8, now);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+        }
+      };
+    })();
+
+    /* =========================================================================
+       2. CONFETTI, FIREWORKS & PARTICLE EMOJIS
+       ========================================================================= */
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    function spawnConfetti(count = 110) {
+      const colors = ['#22c55e', '#facc15', '#3b82f6', '#ec4899', '#a855f7', '#fb923c'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 260,
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -Math.random() * 16 - 5,
+          size: Math.random() * 9 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.3,
+          gravity: 0.42,
+          life: 1.0,
+          decay: Math.random() * 0.012 + 0.008
+        });
+      }
+      if (!animId) runFxLoop();
+    }
+
+    function runFxLoop() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.vRot;
+        p.life -= p.decay;
+
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rotation);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        fxCtx.restore();
+      });
+
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(runFxLoop);
+      } else {
+        animId = null;
+      }
+    }
+
+    function spawnFloatingEmojis(emojiList, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-emoji';
+        el.textContent = emojiList[Math.floor(Math.random() * emojiList.length)];
+        el.style.left = (15 + Math.random() * 70) + 'vw';
+        el.style.top = (45 + Math.random() * 35) + 'vh';
+        el.style.animationDelay = (Math.random() * 0.35) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+    }
+
+    function showBanner(text, type = 'good') {
+      const container = document.getElementById('bannerContainer');
+      const banner = document.getElementById('bannerText');
+      banner.textContent = text;
+      banner.className = 'font-comic font-bold text-3xl sm:text-5xl md:text-6xl px-6 sm:px-10 py-4 rounded-3xl border-4 border-indigo-950 shadow-[8px_8px_0px_#1e1b4b] text-center uppercase tracking-wide banner-animate ';
+      if (type === 'good') {
+        banner.className += 'bg-emerald-300 text-indigo-950';
+      } else if (type === 'mid') {
+        banner.className += 'bg-amber-300 text-indigo-950';
+      } else {
+        banner.className += 'bg-rose-500 text-white';
+      }
+      container.classList.remove('hidden');
+      setTimeout(() => {
+        container.classList.add('hidden');
+      }, 1480);
+    }
+
+    function triggerBadEffects(catastrophic = false) {
+      const app = document.getElementById('appRoot');
+      app.classList.remove('shake-active');
+      void app.offsetWidth;
+      app.classList.add('shake-active');
+
+      const scenarioCard = document.getElementById('scenarioCard');
+      scenarioCard.classList.remove('neon-bad');
+      void scenarioCard.offsetWidth;
+      scenarioCard.classList.add('neon-bad');
+
+      if (catastrophic) {
+        const crt = document.getElementById('crtOverlay');
+        crt.classList.remove('glitch-active');
+        void crt.offsetWidth;
+        crt.classList.add('glitch-active');
+      }
+    }
+
+    function triggerGoodEffects() {
+      const scenarioCard = document.getElementById('scenarioCard');
+      scenarioCard.classList.remove('neon-good');
+      void scenarioCard.offsetWidth;
+      scenarioCard.classList.add('neon-good');
+      spawnConfetti(110);
+    }
+
+    /* =========================================================================
+       3. DYNAMIC INLINE SVG CARTOON ILLUSTRATION GENERATOR
+       ========================================================================= */
+    function renderKidSVG(trajectory) {
+      // trajectory: 'prodigy' | 'average' | 'disaster'
+      if (trajectory === 'prodigy') {
+        return `
+          <svg viewBox="0 0 240 240" class="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+            <!-- Golden Aura -->
+            <circle cx="120" cy="120" r="105" fill="#dcfce7" stroke="#1e1b4b" stroke-width="5"/>
+            <path d="M120 12 L126 28 L142 28 L129 38 L134 54 L120 44 L106 54 L111 38 L98 28 L114 28 Z" fill="#facc15" stroke="#1e1b4b" stroke-width="2.5"/>
+            <!-- Business Suit -->
+            <path d="M62 215 C62 162, 178 162, 178 215 Z" fill="#1e293b" stroke="#1e1b4b" stroke-width="4.5"/>
+            <polygon points="120,164 102,215 138,215" fill="#ffffff"/>
+            <polygon points="120,166 112,188 120,210 128,188" fill="#22c55e" stroke="#1e1b4b" stroke-width="2"/>
+            <!-- Head -->
+            <circle cx="120" cy="108" r="54" fill="#fde68a" stroke="#1e1b4b" stroke-width="4.5"/>
+            <!-- Fancy Hair -->
+            <path d="M68 95 C72 48, 168 48, 172 95 C155 72, 130 68, 120 76 C108 66, 85 72, 68 95 Z" fill="#78350f" stroke="#1e1b4b" stroke-width="4"/>
+            <!-- Smart Sunglasses / Glasses -->
+            <rect x="82" y="96" width="32" height="20" rx="6" fill="#0f172a" stroke="#1e1b4b" stroke-width="3.5"/>
+            <rect x="126" y="96" width="32" height="20" rx="6" fill="#0f172a" stroke="#1e1b4b" stroke-width="3.5"/>
+            <line x1="114" y1="104" x2="126" y2="104" stroke="#1e1b4b" stroke-width="4"/>
+            <line x1="88" y1="101" x2="96" y2="110" stroke="#4ade80" stroke-width="2.5"/>
+            <line x1="132" y1="101" x2="140" y2="110" stroke="#4ade80" stroke-width="2.5"/>
+            <!-- Confident Smile -->
+            <path d="M98 134 Q120 154 142 134" fill="none" stroke="#1e1b4b" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Sparkles -->
+            <text x="178" y="80" font-size="24">💎</text>
+            <text x="36" y="86" font-size="22">🚀</text>
+          </svg>`;
+      }
+
+      if (trajectory === 'disaster') {
+        return `
+          <svg viewBox="0 0 240 240" class="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+            <!-- Chaos Background -->
+            <circle cx="120" cy="120" r="105" fill="#ffe4e6" stroke="#1e1b4b" stroke-width="5"/>
+            <!-- Stained Hoodie -->
+            <path d="M58 216 C58 158, 182 158, 182 216 Z" fill="#9f1239" stroke="#1e1b4b" stroke-width="4.5"/>
+            <circle cx="96" cy="196" r="9" fill="#facc15" opacity="0.85"/>
+            <circle cx="148" cy="188" r="6" fill="#fb923c" opacity="0.85"/>
+            <!-- Head -->
+            <circle cx="120" cy="108" r="54" fill="#fde68a" stroke="#1e1b4b" stroke-width="4.5"/>
+            <!-- Messy Bed Hair -->
+            <path d="M64 102 L72 62 L92 78 L112 46 L128 74 L152 52 L168 86 L176 106 C158 84, 86 84, 64 102 Z" fill="#451a03" stroke="#1e1b4b" stroke-width="4"/>
+            <!-- Dizzy Spiral Eyes -->
+            <circle cx="98" cy="108" r="11" fill="#ffffff" stroke="#1e1b4b" stroke-width="3.5"/>
+            <circle cx="95" cy="111" r="4" fill="#1e1b4b"/>
+            <circle cx="142" cy="108" r="11" fill="#ffffff" stroke="#1e1b4b" stroke-width="3.5"/>
+            <circle cx="145" cy="104" r="4" fill="#1e1b4b"/>
+            <!-- Drooling / Panicked Mouth -->
+            <path d="M98 140 Q120 124 142 140" fill="none" stroke="#1e1b4b" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M132 136 Q136 154 128 158 Q123 154 126 138" fill="#38bdf8" stroke="#1e1b4b" stroke-width="2"/>
+            <!-- Chaos Emojis -->
+            <text x="174" y="78" font-size="24">🔥</text>
+            <text x="36" y="84" font-size="24">🥔</text>
+          </svg>`;
+      }
+
+      // Average Kid
+      return `
+        <svg viewBox="0 0 240 240" class="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="120" cy="120" r="105" fill="#fef3c7" stroke="#1e1b4b" stroke-width="5"/>
+          <!-- Casual T-Shirt -->
+          <path d="M62 215 C62 162, 178 162, 178 215 Z" fill="#3b82f6" stroke="#1e1b4b" stroke-width="4.5"/>
+          <path d="M98 164 Q120 184 142 164" fill="#fde68a" stroke="#1e1b4b" stroke-width="3.5"/>
+          <!-- Head -->
+          <circle cx="120" cy="108" r="54" fill="#fde68a" stroke="#1e1b4b" stroke-width="4.5"/>
+          <!-- Normal Hair -->
+          <path d="M68 98 C72 52, 168 52, 172 98 C154 80, 86 80, 68 98 Z" fill="#92400e" stroke="#1e1b4b" stroke-width="4"/>
+          <!-- Eyes -->
+          <circle cx="98" cy="108" r="6.5" fill="#1e1b4b"/>
+          <circle cx="142" cy="108" r="6.5" fill="#1e1b4b"/>
+          <!-- Mildly Confused Smile -->
+          <line x1="100" y1="138" x2="140" y2="134" stroke="#1e1b4b" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Floating Props -->
+          <text x="176" y="84" font-size="22">🤷</text>
+          <text x="38" y="88" font-size="22">🧃</text>
+        </svg>`;
+    }
+
+    /* =========================================================================
+       4. 12 HILARIOUS PARENTING SCENARIOS (BABY -> YOUNG ADULT)
+       ========================================================================= */
+    const SCENARIOS = [
+      {
+        stage: "Age 1: Babyhood",
+        tag: "🍼 Baby Crisis",
+        title: "The 3:00 AM Banshee Scream",
+        prompt: "Your baby has achieved opera-singer decibel levels at 3:00 AM because their favorite rubber ducky fell two inches to the left.",
+        choices: [
+          {
+            label: "Calmly soothe them, hand back the duck, and whisper soothing lullabies.",
+            type: "good",
+            banner: "EMOTIONAL IQ +100!",
+            sfx: "fanfare",
+            emojis: ["💤", "🥰", "⭐"],
+            feedback: "Your baby feels secure, sleeps soundly, and dreams of healthy attachment styles.",
+            delta: { ceo: 10, sense: 12, esteem: 14, chaos: -5 },
+            log: "Mastered the 3 AM rubber duck hostage negotiation."
+          },
+          {
+            label: "Hand them a tiny espresso shot and an iPad playing stock market tutorials.",
+            type: "mid",
+            banner: "HUSTLE BABY?!",
+            sfx: "boing",
+            emojis: ["☕", "📈", "😵"],
+            feedback: "They stopped crying, learned what a candlestick chart is, and won't sleep until Tuesday.",
+            delta: { ceo: 15, sense: -10, esteem: 2, chaos: 18 },
+            log: "Caffeinated an infant to teach day-trading."
+          },
+          {
+            label: "Scream back even louder to establish household dominance.",
+            type: "bad",
+            banner: "THERAPY FUND +$500",
+            sfx: "sadTrombone",
+            emojis: ["😱", "📢", "💸"],
+            feedback: "The baby cried harder, the neighbors called the cops, and the dog packed a suitcase.",
+            delta: { ceo: -12, sense: -18, esteem: -18, chaos: 25 },
+            log: "Lost a screaming match to a 1-year-old."
+          }
+        ]
+      },
+      {
+        stage: "Age 3: Toddler",
+        tag: "🥦 Dinner Disaster",
+        title: "Broccoli vs. Floor Cheetos",
+        prompt: "Your toddler refuses to eat steamed broccoli and demands ONLY dusty Cheetos found under the sofa cushions.",
+        choices: [
+          {
+            label: "Turn the broccoli into 'tiny dinosaur trees' and eat one together with exaggerated crunching.",
+            type: "good",
+            banner: "MASTER CHEF PARENT!",
+            sfx: "cheer",
+            emojis: ["🥦", "🦖", "🏆"],
+            feedback: "BOOM! Your kid eats three whole trees and asks for 'pterodactyl carrots' next.",
+            delta: { ceo: 10, sense: 14, esteem: 10, chaos: -6 },
+            log: "Successfully marketed broccoli as dinosaur foliage."
+          },
+          {
+            label: "Hide the broccoli inside a chocolate milkshake and pray.",
+            type: "mid",
+            banner: "SNEAK LEVEL 99",
+            sfx: "slideWhistle",
+            emojis: ["🥤", "🤫", "🤢"],
+            feedback: "It worked once, but now your kid has major trust issues with desserts.",
+            delta: { ceo: 2, sense: 4, esteem: -2, chaos: 8 },
+            log: "Committed culinary deception with a broccoli milkshake."
+          },
+          {
+            label: "Say 'Fine! Floor Cheetos are a food group!' and eat one too.",
+            type: "bad",
+            banner: "CERTIFIED COUCH POTATO",
+            sfx: "buzzer",
+            emojis: ["🛋️", "🧀", "💀"],
+            feedback: "You both got mildly dusty and your toddler now treats the sofa as an all-you-can-eat buffet.",
+            delta: { ceo: -15, sense: -15, esteem: -5, chaos: 22 },
+            log: "Declared sofa lint and stale Cheetos a balanced meal."
+          }
+        ]
+      },
+      {
+        stage: "Age 5: Kindergarten",
+        tag: "🎨 Art Showdown",
+        title: "The Abstract Sharpie Mural",
+        prompt: "You walk into the living room to find a 6-foot permanent Sharpie masterpiece across your freshly painted white wall.",
+        choices: [
+          {
+            label: "Have them help clean it gently, then give them an easel and a roll of butcher paper.",
+            type: "good",
+            banner: "FUTURE DESIGN GENIUS!",
+            sfx: "fanfare",
+            emojis: ["🎨", "✨", "👏"],
+            feedback: "Boundaries set, creativity preserved! They paint their first 'modern art' piece on paper.",
+            delta: { ceo: 12, sense: 14, esteem: 12, chaos: -5 },
+            log: "Channelled vandalism into productive fine art."
+          },
+          {
+            label: "Frame the Sharpie wall, invite art critics over, and charge $20 admission.",
+            type: "mid",
+            banner: "STONKS ONLY UP!",
+            sfx: "airhorn",
+            emojis: ["🖼️", "💰", "🤪"],
+            feedback: "You made $60 before the landlord evicted you. Entrepreneurial spirit unlocked?",
+            delta: { ceo: 18, sense: -8, esteem: 10, chaos: 20 },
+            log: "Monetized property damage as an avant-garde gallery."
+          },
+          {
+            label: "Hand them two more Sharpies and say 'You missed the TV screen!'",
+            type: "bad",
+            banner: "EMOJI FAIL!",
+            sfx: "sadTrombone",
+            emojis: ["📺", "🖍️", "🔥"],
+            feedback: "The TV is now completely black. Your living room resembles a punk rock bathroom stall.",
+            delta: { ceo: -18, sense: -20, esteem: 0, chaos: 30 },
+            log: "Encouraged Sharpie vandalism on the living room TV."
+          }
+        ]
+      },
+      {
+        stage: "Age 7: Elementary",
+        tag: "📚 Homework Hell",
+        title: "The Great Multiplication Meltdown",
+        prompt: "Your 7-year-old is weeping dramatically over '3 x 4' and declares that math was invented to ruin their childhood.",
+        choices: [
+          {
+            label: "Use LEGO bricks or snacks to make multiplication visual, fun, and stress-free.",
+            type: "good",
+            banner: "CERTIFIED GENIUS!",
+            sfx: "cheer",
+            emojis: ["🧠", "🧱", "🎉"],
+            feedback: "Lightbulb moment! They solve 3 x 4 in seconds and ask for harder problems.",
+            delta: { ceo: 16, sense: 15, esteem: 14, chaos: -8 },
+            log: "Turned math tears into LEGO-powered brilliance."
+          },
+          {
+            label: "Do the entire worksheet for them while muttering angrily about the school system.",
+            type: "bad",
+            banner: "HELICOPTER ALARM!",
+            sfx: "buzzer",
+            emojis: ["🚁", "📝", "😬"],
+            feedback: "You got a B+ on 2nd grade math. Your kid learned nothing except how to outsource effort to you.",
+            delta: { ceo: -14, sense: -12, esteem: -10, chaos: 12 },
+            log: "Did your kid's 2nd-grade homework and only got a B+."
+          },
+          {
+            label: "Tell them 'Calculators exist, go play Minecraft for 6 hours.'",
+            type: "bad",
+            banner: "BRAIN.EXE CRASHED",
+            sfx: "sadTrombone",
+            emojis: ["🎮", "🥔", "💤"],
+            feedback: "They built a diamond mansion but still think 3 x 4 equals 'purple.'",
+            delta: { ceo: -16, sense: -18, esteem: -4, chaos: 20 },
+            log: "Replaced basic arithmetic with 6 hours of Minecraft."
+          }
+        ]
+      },
+      {
+        stage: "Age 9: Pre-Tween",
+        tag: "💰 Financial Literacy",
+        title: "The Lemonade Stand Empire",
+        prompt: "Your kid wants to buy a $90 limited-edition video game skin right now.",
+        choices: [
+          {
+            label: "Help them budget, set up a chore/lemonade plan, and teach saving vs. spending.",
+            type: "good",
+            banner: "FUTURE BILLIONAIRE!",
+            sfx: "airhorn",
+            emojis: ["🍋", "💵", "🚀"],
+            feedback: "They earned the money themselves, felt proud, and decided to save half instead!",
+            delta: { ceo: 20, sense: 14, esteem: 12, chaos: -4 },
+            log: "Launched a profitable kid-run lemonade syndicate."
+          },
+          {
+            label: "Hand over your credit card without looking so they'll leave you alone.",
+            type: "bad",
+            banner: "BANKRUPTCY SPEEDRUN",
+            sfx: "sadTrombone",
+            emojis: ["💳", "💸", "😭"],
+            feedback: "You now have $900 in surprise charges and your kid owns 47 virtual hats.",
+            delta: { ceo: -15, sense: -20, esteem: -5, chaos: 25 },
+            log: "Funded $900 of virtual video game hats without blinking."
+          }
+        ]
+      },
+      {
+        stage: "Age 11: Middle School",
+        tag: "📱 Tech Trouble",
+        title: "The Viral TikTok Dance Request",
+        prompt: "Your kid wants to film a viral prank video dumping flour on the sleeping mailman.",
+        choices: [
+          {
+            label: "Firmly veto pranking strangers, explain empathy & digital footprints, and film a silly harmless skit instead.",
+            type: "good",
+            banner: "WISDOM LEVEL 9000!",
+            sfx: "fanfare",
+            emojis: ["🤝", "📱", "🌟"],
+            feedback: "The mailman stays clean, and your harmless family dance gets a wholesome 200 likes.",
+            delta: { ceo: 10, sense: 18, esteem: 12, chaos: -10 },
+            log: "Prevented a neighborhood felony and taught digital empathy."
+          },
+          {
+            label: "Hold the camera, shout 'DO IT FOR THE CLOUT!', and throw an egg yourself.",
+            type: "bad",
+            banner: "FEDERAL OFFENSE?!",
+            sfx: "buzzer",
+            emojis: ["🚨", "🥚", "🤡"],
+            feedback: "You both got banned from TikTok AND lost mail delivery privileges for six months.",
+            delta: { ceo: -20, sense: -25, esteem: -12, chaos: 35 },
+            log: "Co-starred in an illegal flour prank against the mailman."
+          }
+        ]
+      },
+      {
+        stage: "Age 13: Early Teen",
+        tag: "🛏️ Biohazard Alert",
+        title: "The Bedroom Ecosystem",
+        prompt: "A mysterious smell is radiating from your teen's bedroom. Scientists have discovered two new species of mold inside a cereal bowl.",
+        choices: [
+          {
+            label: "Set a clear weekly chore routine and teach them how to actually do laundry and dishes.",
+            type: "good",
+            banner: "LIFE SKILLS UNLOCKED!",
+            sfx: "cheer",
+            emojis: ["🧼", "✨", "💪"],
+            feedback: "It took dramatic sighing, but the room is finally visible from space again!",
+            delta: { ceo: 12, sense: 16, esteem: 10, chaos: -15 },
+            log: "Reclaimed a teenager's room from sentient mold."
+          },
+          {
+            label: "Shove a hazmat suit under the door and seal it shut with duct tape.",
+            type: "bad",
+            banner: "BIOHAZARD CONTAINED",
+            sfx: "sadTrombone",
+            emojis: ["☣️", "🧻", "🤮"],
+            feedback: "The mold gained voting rights and now refuses to pay rent.",
+            delta: { ceo: -14, sense: -18, esteem: -8, chaos: 28 },
+            log: "Declared the teen's bedroom a federal Superfund site."
+          }
+        ]
+      },
+      {
+        stage: "Age 15: High School",
+        tag: "💔 Teen Drama",
+        title: "The First Breakup Crisis",
+        prompt: "Your teen gets dumped over text and declares they will live in a dark cave listening to sad violin music forever.",
+        choices: [
+          {
+            label: "Listen without judging, bring ice cream, and validate their feelings while gently keeping perspective.",
+            type: "good",
+            banner: "GOLD MEDAL PARENT!",
+            sfx: "fanfare",
+            emojis: ["🍦", "❤️", "🌈"],
+            feedback: "They feel deeply supported, bounce back resiliently, and actually talk to you again!",
+            delta: { ceo: 8, sense: 14, esteem: 20, chaos: -6 },
+            log: "Nailed the first heartbreak with empathy and ice cream."
+          },
+          {
+            label: "Text the ex yourself from your kid's phone using 14 angry skull emojis.",
+            type: "bad",
+            banner: "MAXIMUM CRINGE!",
+            sfx: "airhorn",
+            emojis: ["💀", "🔥", "🤦"],
+            feedback: "The entire high school saw the screenshot. Your kid moved to Antarctica out of embarrassment.",
+            delta: { ceo: -15, sense: -22, esteem: -24, chaos: 30 },
+            log: "Started a teen text war using 14 angry skull emojis."
+          }
+        ]
+      },
+      {
+        stage: "Age 16: Driving",
+        tag: "🚗 Road Rage",
+        title: "Teaching Them To Parallel Park",
+        prompt: "Your 16-year-old is attempting to parallel park between two very expensive luxury cars.",
+        choices: [
+          {
+            label: "Stay calm, use clear hand signals, practice in an empty lot with cones first.",
+            type: "good",
+            banner: "SAFE DRIVER ALERT!",
+            sfx: "cheer",
+            emojis: ["🚗", "🏁", "👏"],
+            feedback: "Smooth as butter! Zero bumpers harmed and your blood pressure stayed below 200.",
+            delta: { ceo: 10, sense: 18, esteem: 14, chaos: -8 },
+            log: "Survived teen driving lessons without needing a cardiologist."
+          },
+          {
+            label: "Yell 'BRAKE! NO, GAS! WATCH OUT!' while gripping the dashboard and crying.",
+            type: "bad",
+            banner: "INSURANCE +$400/MO",
+            sfx: "buzzer",
+            emojis: ["💥", "😭", "🚑"],
+            feedback: "They panicked, clipped a trash can, and now refuse to drive anything faster than a bicycle.",
+            delta: { ceo: -10, sense: -14, esteem: -16, chaos: 26 },
+            log: "Caused a trash-can collision via dashboard screaming."
+          }
+        ]
+      },
+      {
+        stage: "Age 17: Future Plans",
+        tag: "🎓 Big Choice",
+        title: "College, Trade School, or...?",
+        prompt: "Your teen announces their bold career plan right before graduation.",
+        choices: [
+          {
+            label: "Help them research ROI, scholarships, trades, and internships aligned with their actual strengths.",
+            type: "good",
+            banner: "STRATEGIC MASTERMIND!",
+            sfx: "fanfare",
+            emojis: ["🎓", "📊", "🚀"],
+            feedback: "They graduate with a clear plan, minimal debt, and actual employable skills!",
+            delta: { ceo: 22, sense: 18, esteem: 14, chaos: -6 },
+            log: "Coached a rock-solid post-high-school launch plan."
+          },
+          {
+            label: "Sell the family car to invest in their 'professional rock-paper-scissors' dream.",
+            type: "bad",
+            banner: "FINANCIAL RUIN!",
+            sfx: "sadTrombone",
+            emojis: ["✊", "✋", "✂️"],
+            feedback: "They lost in round one to a 6-year-old and you now ride the bus together.",
+            delta: { ceo: -24, sense: -22, esteem: -6, chaos: 30 },
+            log: "Liquidated assets for a Rock-Paper-Scissors career."
+          }
+        ]
+      },
+      {
+        stage: "Age 18: First Job",
+        tag: "💼 Work Ethic",
+        title: "The 8:00 AM Alarm Tragedy",
+        prompt: "Your 18-year-old slept through three alarms and begs you to call their boss saying they have 'temporary leg blindness.'",
+        choices: [
+          {
+            label: "Refuse to lie for them. Make them call their boss, own up to it, and set two louder alarms tonight.",
+            type: "good",
+            banner: "ADULTING UNLOCKED!",
+            sfx: "cheer",
+            emojis: ["⏰", "💼", "👑"],
+            feedback: "Their boss respected the honesty, kept them on staff, and they learned real accountability!",
+            delta: { ceo: 18, sense: 18, esteem: 10, chaos: -8 },
+            log: "Refused to fake an illness and taught real accountability."
+          },
+          {
+            label: "Call the boss with a fake British accent and demand they give your child a promotion instead.",
+            type: "bad",
+            banner: "FIRED IN 4K!",
+            sfx: "buzzer",
+            emojis: ["☎️", "🇬🇧", "🤡"],
+            feedback: "The boss recognized your voice immediately. Fired on the spot—and you're both banned from the bakery.",
+            delta: { ceo: -20, sense: -20, esteem: -14, chaos: 28 },
+            log: "Got your kid fired using a terrible fake British accent."
+          }
+        ]
+      },
+      {
+        stage: "Age 20: Launch Day",
+        tag: "🏠 Move Out?",
+        title: "The Basement Lease Negotiation",
+        prompt: "It's time for your young adult to launch into the real world. How do you handle the final transition?",
+        choices: [
+          {
+            label: "Celebrate their independence, gift a basic tool kit, and remind them they're always loved (with boundaries!).",
+            type: "good",
+            banner: "MISSION ACCOMPLISHED!",
+            sfx: "fanfare",
+            emojis: ["🎉", "🏠", "🏆"],
+            feedback: "They step into adulthood confident, capable, and ready to crush life!",
+            delta: { ceo: 18, sense: 16, esteem: 18, chaos: -10 },
+            log: "Launched a fully functional, confident human into society."
+          },
+          {
+            label: "Buy a bigger couch, hand them a lifetime supply of ramen, and cancel their Wi-Fi never.",
+            type: "bad",
+            banner: "BASEMENT LEGEND!",
+            sfx: "sadTrombone",
+            emojis: ["🛋️", "🍜", "🎮"],
+            feedback: "Congratulations! You now have a 35-year-old roommate who asks where the spoons live.",
+            delta: { ceo: -22, sense: -18, esteem: -12, chaos: 25 },
+            log: "Officially created a permanent basement roommate."
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       5. GAME STATE & CORE CONTROLLER
+       ========================================================================= */
+    const state = {
+      kidName: 'Barnaby',
+      index: 0,
+      ceo: 50,
+      sense: 50,
+      esteem: 50,
+      chaos: 15,
+      highlights: [],
+      blunders: [],
+      answered: false
+    };
+
+    function clamp(val, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, Math.round(val)));
+    }
+
+    function getTrajectory() {
+      const score = (state.ceo + state.sense + state.esteem - state.chaos * 0.6) / 2.4;
+      if (score >= 66) return 'prodigy';
+      if (score <= 38) return 'disaster';
+      return 'average';
+    }
+
+    function updateMetersAndAvatar() {
+      document.getElementById('valCeo').textContent = state.ceo;
+      document.getElementById('barCeo').style.width = state.ceo + '%';
+
+      document.getElementById('valSense').textContent = state.sense;
+      document.getElementById('barSense').style.width = state.sense + '%';
+
+      document.getElementById('valEsteem').textContent = state.esteem;
+      document.getElementById('barEsteem').style.width = state.esteem + '%';
+
+      document.getElementById('valChaos').textContent = state.chaos;
+      document.getElementById('barChaos').style.width = state.chaos + '%';
+
+      const traj = getTrajectory();
+      document.getElementById('svgAvatarContainer').innerHTML = renderKidSVG(traj);
+
+      const badge = document.getElementById('trajectoryBadge');
+      if (traj === 'prodigy') {
+        badge.textContent = 'Status: Prodigy Kid 🚀';
+        badge.className = 'font-comic font-bold text-xs sm:text-sm bg-emerald-200 border-2 border-indigo-950 px-3 py-0.5 rounded-full';
+      } else if (traj === 'disaster') {
+        badge.textContent = 'Status: Total Disaster 🔥';
+        badge.className = 'font-comic font-bold text-xs sm:text-sm bg-rose-300 border-2 border-indigo-950 px-3 py-0.5 rounded-full';
+      } else {
+        badge.textContent = 'Status: Average Kid 😐';
+        badge.className = 'font-comic font-bold text-xs sm:text-sm bg-amber-200 border-2 border-indigo-950 px-3 py-0.5 rounded-full';
+      }
+    }
+
+    function loadScenario() {
+      state.answered = false;
+      const sc = SCENARIOS[state.index];
+
+      document.getElementById('stageCurrent').textContent = state.index + 1;
+      document.getElementById('stageTotal').textContent = SCENARIOS.length;
+      document.getElementById('ageStageLabel').textContent = sc.stage;
+      document.getElementById('scenarioTag').textContent = sc.tag;
+      document.getElementById('scenarioTitle').textContent = sc.title;
+      document.getElementById('scenarioPrompt').textContent = sc.prompt;
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      feedbackBox.classList.add('hidden');
+
+      const container = document.getElementById('choicesContainer');
+      container.innerHTML = '';
+
+      sc.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'comic-btn w-full text-left p-3.5 sm:p-4 bg-white hover:bg-yellow-50 font-semibold text-sm sm:text-base text-indigo-950 flex items-start gap-3 cursor-pointer';
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-indigo-100 border-2 border-indigo-950 flex items-center justify-center font-comic font-bold text-sm">
+            ${String.fromCharCode(65 + idx)}
+          </span>
+          <span class="leading-snug">${choice.label}</span>
+        `;
+        btn.addEventListener('click', () => handleChoice(choice, btn));
+        container.appendChild(btn);
+      });
+
+      updateMetersAndAvatar();
+    }
+
+    function handleChoice(choice, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      // Disable all buttons and highlight chosen
+      const allBtns = document.querySelectorAll('#choicesContainer button');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        b.classList.add('opacity-60', 'cursor-not-allowed');
+      });
+      clickedBtn.classList.remove('opacity-60');
+      if (choice.type === 'good') {
+        clickedBtn.classList.add('bg-emerald-100');
+      } else if (choice.type === 'mid') {
+        clickedBtn.classList.add('bg-amber-100');
+      } else {
+        clickedBtn.classList.add('bg-rose-100');
+      }
+
+      // Apply stat deltas
+      state.ceo = clamp(state.ceo + choice.delta.ceo);
+      state.sense = clamp(state.sense + choice.delta.sense);
+      state.esteem = clamp(state.esteem + choice.delta.esteem);
+      state.chaos = clamp(state.chaos + choice.delta.chaos);
+
+      // Log highlights vs blunders
+      if (choice.type === 'good') {
+        state.highlights.push(choice.log);
+      } else if (choice.type === 'bad') {
+        state.blunders.push(choice.log);
+      }
+
+      // Trigger SFX
+      if (SoundFX[choice.sfx]) SoundFX[choice.sfx]();
+
+      // Trigger Visual FX
+      showBanner(choice.banner, choice.type);
+      spawnFloatingEmojis(choice.emojis, choice.type === 'good' ? 14 : 10);
+
+      if (choice.type === 'good') {
+        triggerGoodEffects();
+      } else if (choice.type === 'bad') {
+        triggerBadEffects(true);
+      } else {
+        triggerBadEffects(false);
+      }
+
+      // Update UI
+      updateMetersAndAvatar();
+
+      // Show Feedback Box
+      const fBox = document.getElementById('feedbackBox');
+      fBox.classList.remove('hidden', 'bg-emerald-50', 'bg-amber-50', 'bg-rose-50');
+      if (choice.type === 'good') {
+        fBox.classList.add('bg-emerald-50');
+        document.getElementById('feedbackIcon').textContent = '🎉';
+        document.getElementById('feedbackHeading').textContent = 'Stellar Parenting Move!';
+      } else if (choice.type === 'mid') {
+        fBox.classList.add('bg-amber-50');
+        document.getElementById('feedbackIcon').textContent = '🤪';
+        document.getElementById('feedbackHeading').textContent = 'Questionable Strategy!';
+      } else {
+        fBox.classList.add('bg-rose-50');
+        document.getElementById('feedbackIcon').textContent = '💥';
+        document.getElementById('feedbackHeading').textContent = 'Catastrophic Blunder!';
+      }
+
+      document.getElementById('feedbackText').textContent = choice.feedback;
+
+      const deltaRow = document.getElementById('feedbackDeltas');
+      deltaRow.innerHTML = '';
+      const map = [
+        ['CEO', choice.delta.ceo, 'bg-emerald-200'],
+        ['Sense', choice.delta.sense, 'bg-sky-200'],
+        ['Esteem', choice.delta.esteem, 'bg-amber-200'],
+        ['Chaos', choice.delta.chaos, 'bg-rose-200']
+      ];
+      map.forEach(([label, val, cls]) => {
+        if (val === 0) return;
+        const sign = val > 0 ? '+' : '';
+        const span = document.createElement('span');
+        span.className = `${cls} border border-indigo-950 rounded-full px-2.5 py-0.5`;
+        span.textContent = `${label} ${sign}${val}`;
+        deltaRow.appendChild(span);
+      });
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = state.index === SCENARIOS.length - 1 ? '🎓 See Final Results!' : 'Next Crisis ➡️';
+    }
+
+    function showEndScreen() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('stageBadge').classList.add('hidden');
+      document.getElementById('endScreen').classList.remove('hidden');
+
+      const traj = getTrajectory();
+      document.getElementById('endSvgContainer').innerHTML = renderKidSVG(traj);
+
+      document.getElementById('endCeo').textContent = state.ceo;
+      document.getElementById('endSense').textContent = state.sense;
+      document.getElementById('endEsteem').textContent = state.esteem;
+      document.getElementById('endChaos').textContent = state.chaos;
+
+      const careerEl = document.getElementById('endCareerTitle');
+      const summaryEl = document.getElementById('endSummaryText');
+      const gradeEl = document.getElementById('endBadgeGrade');
+
+      if (traj === 'prodigy') {
+        SoundFX.fanfare();
+        spawnConfetti(160);
+        careerEl.textContent = 'Billionaire Rocket Surgeon';
+        careerEl.className = 'font-comic font-bold text-3xl sm:text-5xl text-emerald-600 my-3 leading-tight';
+        summaryEl.textContent = `${state.kidName} cured boredom, built a solar-powered taco empire, and bought you a yacht as a thank-you gift!`;
+        gradeEl.textContent = 'Parenting Grade: A++ (Hall of Fame)';
+      } else if (traj === 'disaster') {
+        SoundFX.sadTrombone();
+        careerEl.textContent = 'Professional Mattress Tester (Basement Branch)';
+        careerEl.className = 'font-comic font-bold text-3xl sm:text-5xl text-rose-600 my-3 leading-tight';
+        summaryEl.textContent = `${state.kidName} now reviews microwave burritos from your basement and still asks you to call their dentist.`;
+        gradeEl.textContent = 'Parenting Grade: F-- (Needs Therapy)';
+      } else {
+        SoundFX.cheer();
+        careerEl.textContent = 'Mildly Successful Spreadsheet Specialist';
+        careerEl.className = 'font-comic font-bold text-3xl sm:text-5xl text-amber-600 my-3 leading-tight';
+        summaryEl.textContent = `${state.kidName} pays their taxes on time, owns one healthy houseplant, and only calls you when their car makes a weird noise.`;
+        gradeEl.textContent = 'Parenting Grade: B- (Honestly Pretty Good)';
+      }
+
+      const hList = document.getElementById('highlightsList');
+      hList.innerHTML = '';
+      if (state.highlights.length === 0) {
+        hList.innerHTML = '<li>You kept them alive! (Barely.)</li>';
+      } else {
+        state.highlights.slice(0, 5).forEach(h => {
+          const li = document.createElement('li');
+          li.textContent = h;
+          hList.appendChild(li);
+        });
+      }
+
+      const bList = document.getElementById('blundersList');
+      bList.innerHTML = '';
+      if (state.blunders.length === 0) {
+        bList.innerHTML = '<li>Zero catastrophic blunders! Suspiciously responsible.</li>';
+      } else {
+        state.blunders.slice(0, 5).forEach(b => {
+          const li = document.createElement('li');
+          li.textContent = b;
+          bList.appendChild(li);
+        });
+      }
+    }
+
+    /* =========================================================================
+       6. EVENT LISTENERS & INITIALIZATION
+       ========================================================================= */
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      const isMuted = SoundFX.toggleMute();
+      document.getElementById('muteIcon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('muteLabel').textContent = isMuted ? 'SFX OFF' : 'SFX ON';
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      SoundFX.unlock();
+      SoundFX.boing();
+      const rawName = document.getElementById('kidNameInput').value.trim();
+      state.kidName = rawName || 'Barnaby';
+      state.index = 0;
+      state.ceo = 50;
+      state.sense = 50;
+      state.esteem = 50;
+      state.chaos = 15;
+      state.highlights = [];
+      state.blunders = [];
+
+      document.getElementById('kidNameBadge').textContent = `Kid: ${state.kidName}`;
+      document.getElementById('introScreen').classList.add('hidden');
+      document.getElementById('endScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      document.getElementById('stageBadge').classList.remove('hidden');
+
+      loadScenario();
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (state.index < SCENARIOS.length - 1) {
+        state.index++;
+        loadScenario();
+      } else {
+        showEndScreen();
+      }
+    });
+
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      SoundFX.boing();
+      document.getElementById('endScreen').classList.add('hidden');
+      document.getElementById('introScreen').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

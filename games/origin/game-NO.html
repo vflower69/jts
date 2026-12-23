@@ -1,0 +1,1880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>NO</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; overflow: hidden; overscroll-behavior: none;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #17130e; color: #221a10;
+    display: flex; flex-direction: column;
+    height: 100dvh;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { min-height: 2.25rem; font-family: inherit; cursor: pointer; }
+  button:focus-visible, canvas:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    flex: 0 0 auto; display: flex; align-items: center; gap: .55rem;
+    padding: .4rem .6rem; background: #fff6e3;
+    border-bottom: 4px solid #221a10; z-index: 5; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: .45rem; min-width: 0; }
+  .brand .no {
+    font-family: "Arial Black", Impact, system-ui, sans-serif;
+    font-size: 1.9rem; line-height: 1; color: #d92323; letter-spacing: -.02em;
+    transform: rotate(-3deg); display: inline-block;
+    text-shadow: 2px 2px 0 #221a10;
+  }
+  .brand .tag { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6b5a3e; white-space: nowrap; }
+  .stat { text-align: center; min-width: 3.4rem; }
+  .stat .k { font-size: .58rem; font-weight: 900; letter-spacing: .14em; color: #8a7550; }
+  .stat .v { font-family: "Arial Black", Impact, system-ui, sans-serif; font-size: 1.05rem; line-height: 1.05; }
+  #comboV { color: #d92323; }
+  #meterWrap { flex: 1 1 9rem; min-width: 7.5rem; }
+  #meterWrap .k { font-size: .58rem; font-weight: 900; letter-spacing: .14em; color: #8a7550; display: flex; justify-content: space-between; }
+  #meterOuter { height: .95rem; border: 3px solid #221a10; border-radius: 999px; background: #fff; overflow: hidden; margin-top: 2px; }
+  #meterFill { height: 100%; width: 100%; border-radius: 999px; background: repeating-linear-gradient(-45deg, #2fa84f 0 12px, #35c25c 12px 24px); transition: width .35s ease, background .35s; }
+  #meterFill.low { background: repeating-linear-gradient(-45deg, #d92323 0 12px, #f04438 12px 24px); animation: meterPulse .5s infinite alternate; }
+  @keyframes meterPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+  .hudBtns { display: flex; gap: .35rem; margin-left: auto; }
+  .hudBtns button {
+    width: 2.5rem; height: 2.5rem; border-radius: .7rem; border: 3px solid #221a10;
+    background: #fff; font-size: 1.05rem; font-weight: 900; box-shadow: 2px 2px 0 #221a10;
+    display: grid; place-items: center; padding: 0;
+  }
+  .hudBtns button:active { transform: translate(2px,2px); box-shadow: 0 0 0 #221a10; }
+
+  /* ---------- Stage ---------- */
+  #stageWrap { position: relative; flex: 1 1 auto; min-height: 0; background: #fff6e3; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: none; }
+  #caption {
+    position: absolute; top: .5rem; left: 50%; transform: translateX(-50%) rotate(-1deg);
+    max-width: min(92%, 34rem); text-align: center; pointer-events: none; z-index: 3;
+    background: #221a10; color: #fff6e3; font-weight: 800; font-size: clamp(.78rem, 2.4vw, .98rem);
+    padding: .38rem .85rem; border-radius: 999px; box-shadow: 3px 3px 0 rgba(34,26,16,.35);
+    opacity: 0; transition: opacity .25s;
+  }
+  #caption.show { opacity: 1; }
+  #banner {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 4;
+    opacity: 0; text-align: center; padding: 1rem;
+  }
+  #banner .inner {
+    font-family: "Arial Black", Impact, system-ui, sans-serif; color: #d92323;
+    font-size: clamp(1.35rem, 6vw, 4.2rem); max-width: 94vw; overflow-wrap: break-word; line-height: 1.02; letter-spacing: -.01em;
+    text-shadow: 3px 3px 0 #221a10, -1px -1px 0 #fff6e3;
+    transform: rotate(-3deg) scale(.7);
+  }
+  #banner.show { opacity: 1; }
+  #banner.show .inner { animation: bannerIn .45s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes bannerIn { to { transform: rotate(-3deg) scale(1); } }
+  #effects { position: absolute; left: .5rem; bottom: .5rem; z-index: 3; display: flex; flex-direction: column; gap: .3rem; pointer-events: none; }
+  .fxChip {
+    background: #0e7c86; color: #fff; font-weight: 900; font-size: .72rem; letter-spacing: .05em;
+    padding: .3rem .6rem; border-radius: 999px; border: 2px solid #221a10; box-shadow: 2px 2px 0 #221a10;
+  }
+  #coolChip {
+    position: absolute; right: .5rem; bottom: .5rem; z-index: 3; pointer-events: none;
+    font-weight: 900; font-size: .72rem; letter-spacing: .06em; padding: .32rem .65rem;
+    border-radius: 999px; border: 2px solid #221a10; background: #2fa84f; color: #fff; box-shadow: 2px 2px 0 #221a10;
+  }
+  #coolChip.wait { background: #fff; color: #8a7550; }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 6; display: grid; place-items: center;
+    padding: .6rem; background: rgba(23,19,14,.28);
+  }
+  .overlay[hidden] { display: none; }
+  .card {
+    background: #fffdf6; border: 4px solid #221a10; border-radius: 1.2rem;
+    box-shadow: 8px 8px 0 #221a10; max-width: 34rem; width: 100%;
+    max-height: 100%; overflow-y: auto; padding: 1rem 1.2rem 1.15rem; text-align: center;
+    transform: rotate(-.6deg);
+  }
+  .bigNo {
+    font-family: "Arial Black", Impact, system-ui, sans-serif; color: #d92323;
+    font-size: clamp(4.2rem, 17vw, 7.5rem); line-height: .92; letter-spacing: -.03em;
+    text-shadow: 5px 5px 0 #221a10; transform: rotate(-3deg);
+  }
+  .tagline { font-weight: 900; letter-spacing: .12em; text-transform: uppercase; font-size: clamp(.72rem, 2.6vw, .9rem); margin: .35rem 0 .7rem; }
+  .teach { display: flex; gap: .6rem; justify-content: center; margin: .4rem 0 .8rem; }
+  .teachBox { flex: 1; border: 3px solid #221a10; border-radius: .9rem; padding: .55rem .5rem; font-weight: 800; font-size: .86rem; line-height: 1.3; }
+  .teachBox.bad { background: #ffe3e0; transform: rotate(-1.2deg); }
+  .teachBox.good { background: #fff0bf; transform: rotate(1.2deg); }
+  .teachBox .demo { display: block; font-family: "Arial Black", Impact, sans-serif; font-size: 1.25rem; margin-bottom: .15rem; }
+  .teachBox.bad .demo { color: #d92323; }
+  .teachBox.good .demo { color: #b97e00; }
+  .howto { font-size: .86rem; color: #54432a; font-weight: 600; line-height: 1.45; margin: 0 0 .9rem; }
+  .bigBtn {
+    font-family: "Arial Black", Impact, system-ui, sans-serif; font-size: 1.35rem;
+    background: #d92323; color: #fff; border: 4px solid #221a10; border-radius: 1rem;
+    padding: .65rem 2rem; box-shadow: 5px 5px 0 #221a10; letter-spacing: .02em;
+    transform: rotate(-1.2deg);
+  }
+  .bigBtn:active { transform: translate(4px,4px); box-shadow: 1px 1px 0 #221a10; }
+  .tinyNote { font-size: .72rem; color: #8a7550; font-weight: 700; margin-top: .6rem; }
+  h2.overTitle { font-family: "Arial Black", Impact, sans-serif; font-size: clamp(1.9rem, 8vw, 3rem); margin: 0; color: #d92323; text-shadow: 3px 3px 0 #221a10; transform: rotate(-2deg); line-height: 1; }
+  .rank { font-family: "Arial Black", Impact, sans-serif; font-size: clamp(1.05rem, 4.5vw, 1.45rem); margin: .55rem 0 .2rem; }
+  .overLine { font-weight: 700; color: #54432a; font-size: .9rem; margin: 0 0 .8rem; }
+  .statsGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: 1rem; }
+  .statBox { border: 3px solid #221a10; border-radius: .8rem; padding: .45rem .3rem; background: #fff6e3; }
+  .statBox .v { font-family: "Arial Black", Impact, sans-serif; font-size: 1.25rem; line-height: 1.1; }
+  .statBox .k { font-size: .6rem; font-weight: 900; letter-spacing: .1em; color: #8a7550; text-transform: uppercase; }
+  #pauseCard .card { max-width: 22rem; }
+
+  #hintBar {
+    flex: 0 0 auto; background: #221a10; color: #fff6e3; text-align: center;
+    font-size: .74rem; font-weight: 700; padding: .34rem .6rem; letter-spacing: .02em;
+  }
+  #hintBar b { color: #f5b301; }
+
+  /* Phone portrait: compact HUD */
+  @media (max-width: 640px) {
+    .brand .tag { display: none; }
+    .brand .no { font-size: 1.45rem; }
+    .stat { min-width: 2.9rem; }
+    .stat .v { font-size: .95rem; }
+    #bestStat { display: none; }
+    #hud { gap: .4rem; padding: .32rem .45rem; }
+    #meterWrap { order: 5; flex-basis: 100%; }
+    .hudBtns button { width: 2.35rem; height: 2.35rem; }
+  }
+  /* Short screens (phone landscape): slim everything, stage wins */
+  @media (max-height: 520px) {
+    #hintBar { display: none; }
+    #hud { padding: .22rem .5rem; border-bottom-width: 3px; flex-wrap: nowrap; }
+    .brand .no { font-size: 1.3rem; }
+    .brand .tag { display: none; }
+    .stat .v { font-size: .9rem; }
+    .stat { min-width: 2.8rem; }
+    #bestStat { display: none; }
+    #meterWrap { order: 0; flex-basis: auto; }
+    .hudBtns button { width: 2.25rem; height: 2.25rem; }
+    .card { padding: .6rem 1rem .75rem; }
+    .bigNo { font-size: clamp(2.6rem, 13vh, 4rem); }
+    .tagline { margin: .15rem 0 .4rem; }
+    .teach { margin: .2rem 0 .45rem; }
+    .teachBox { font-size: .78rem; padding: .35rem .4rem; }
+    .teachBox .demo { font-size: 1rem; }
+    .howto { font-size: .78rem; margin-bottom: .55rem; }
+    .bigBtn { font-size: 1.1rem; padding: .45rem 1.6rem; }
+    .tinyNote { display: none; }
+    .statsGrid { margin-bottom: .6rem; }
+    #caption { top: .35rem; font-size: .78rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #meterFill.low { animation: none; }
+    #banner.show .inner { animation: none; transform: rotate(-3deg) scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<header id="hud">
+  <div class="brand"><span class="no">NO</span><span class="tag">The only certainty is NO</span></div>
+  <div class="stat"><div class="k">SCORE</div><div class="v" id="scoreV">0</div></div>
+  <div class="stat" id="bestStat"><div class="k">BEST</div><div class="v" id="bestV">0</div></div>
+  <div class="stat"><div class="k">LEVEL</div><div class="v" id="levelV">1</div></div>
+  <div class="stat"><div class="k">COMBO</div><div class="v" id="comboV">×1</div></div>
+  <div id="meterWrap">
+    <div class="k"><span>YOUR WEEKEND</span><span id="meterPct">100%</span></div>
+    <div id="meterOuter"><div id="meterFill"></div></div>
+  </div>
+  <div class="hudBtns">
+    <button id="pauseBtn" aria-label="Pause or resume">⏸</button>
+    <button id="muteBtn" aria-label="Mute or unmute sounds">🔊</button>
+    <button id="restartBtn" aria-label="Restart game">↻</button>
+  </div>
+</header>
+
+<main id="stageWrap">
+  <canvas id="game" tabindex="0" aria-label="NO game stage. Move the stamp with mouse, touch, arrow keys or WASD. Click, tap, or press Space to stamp."></canvas>
+  <div id="caption" aria-live="polite"></div>
+  <div id="banner"><div class="inner" id="bannerText"></div></div>
+  <div id="effects"></div>
+  <div id="coolChip">STAMP READY</div>
+
+  <div class="overlay" id="startCard">
+    <div class="card" id="startInner">
+      <div class="bigNo">NO</div>
+      <div class="tagline">The only certainty is NO.</div>
+      <div class="teach">
+        <div class="teachBox bad"><span class="demo">STAMP IT ✋</span>Requests are coming for your weekend. Slam them with the NO stamp.</div>
+        <div class="teachBox good"><span class="demo">SPARE IT ★</span>Golden cards are naps, snacks, approved PTO &amp; payraises. Let them through. Do NOT stamp the nap.</div>
+      </div>
+      <p class="howto"><b>Move</b> mouse / finger / WASD &nbsp;·&nbsp; <b>Stamp</b> click / tap / Space<br>
+      Stamp the requests. Spare the naps. Survive Monday.</p>
+      <button class="bigBtn" id="startBtn">START SAYING NO</button>
+      <div class="tinyNote">Sound on for maximum nope. (Tap anywhere on this card to start.)</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pauseCard" hidden>
+    <div class="card">
+      <h2 class="overTitle">PAUSED.</h2>
+      <p class="overLine">Even NO needs a breather. The requests are holding. Politely. For now.</p>
+      <button class="bigBtn" id="resumeBtn">RESUME NO</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overCard" hidden>
+    <div class="card">
+      <h2 class="overTitle">WEEKEND: GONE.</h2>
+      <div class="rank" id="rankV">Certified Boundary Setter</div>
+      <p class="overLine" id="overLine">Your Sunday has been rescheduled to never.</p>
+      <div class="statsGrid">
+        <div class="statBox"><div class="v" id="stScore">0</div><div class="k">Score</div></div>
+        <div class="statBox"><div class="v" id="stDenied">0</div><div class="k">Requests Denied</div></div>
+        <div class="statBox"><div class="v" id="stTime">0s</div><div class="k">Weekend Defended</div></div>
+        <div class="statBox"><div class="v" id="stMeetings">0</div><div class="k">Meetings Avoided</div></div>
+        <div class="statBox"><div class="v" id="stNaps">0</div><div class="k">Naps Tragically Refused</div></div>
+        <div class="statBox"><div class="v">NO</div><div class="k">Certainty</div></div>
+      </div>
+      <button class="bigBtn" id="againBtn">NO. AGAIN.</button>
+      <div class="tinyNote">The requests have already sent a follow-up email.</div>
+    </div>
+  </div>
+</main>
+
+<footer id="hintBar">🖱️ Move: mouse / finger / <b>WASD</b> &nbsp;·&nbsp; 🔴 Stamp: click / tap / <b>Space</b> &nbsp;·&nbsp; ★ Spare the gold cards &nbsp;·&nbsp; <b>P</b> pause</footer>
+
+<script>
+(function () {
+  "use strict";
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var wrap = document.getElementById("stageWrap");
+  var $ = function (id) { return document.getElementById(id); };
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- content pools ---------------- */
+  // [label, icon, special]  special: speed | split | shield | queue | zigzag | wobble | ""
+  var BAD = [
+    ["Quick question?", "?", "speed"],
+    ["Meeting that could be an email", "✉", ""],
+    ["Reply-all?", "↩", "zigzag"],
+    ["Free trial* (*not free)", "$", "wobble"],
+    ["Extended warranty?", "⚙", ""],
+    ["Can I borrow your charger forever?", "⚡", "wobble"],
+    ["Group chat: 47 unread", "💬", "split"],
+    ["Per my last email…", "✉", "shield"],
+    ["Mandatory fun", "🎉", "zigzag"],
+    ["Software update at bedtime", "↻", ""],
+    ["Your password expires in 5 minutes", "🔒", "speed"],
+    ["Karaoke solo?", "♪", "wobble"],
+    ["One more episode? (2 a.m.)", "▶", "queue"],
+    ["Terms & Conditions (900 pages)", "§", ""],
+    ["Low battery at 1%", "▭", "speed"],
+    ["Calendar invite: Sunday 6 a.m.", "◷", "queue"],
+    ["Free money (definitely real)", "$", "zigzag"],
+    ["Just five more minutes of work", "◷", "queue"],
+    ["Can you look at this spreadsheet?", "▦", ""],
+    ["Package delivered (to a bush)", "▣", "wobble"],
+    ["Action required: do nothing", "!", ""],
+    ["Urgent: an un-urgent thing", "!", "speed"],
+    ["Someone liked your post from 2019", "♥", "wobble"],
+    ["Printer needs attention (again)", "⎙", ""],
+    ["Wi-Fi password for 40 guests?", "≋", "zigzag"],
+    ["You have been volunteered for karaoke", "♪", ""],
+    ["Deadline moved to yesterday", "◷", "speed"],
+    ["Quick sync? (47 slides)", "▦", "queue"],
+    ["Your car’s extended warranty… again", "⚙", "wobble"],
+    ["Meeting about the meeting", "✉", "shield"],
+    ["Mommy says do homework", "✎", "queue"],
+    ["Wife says do chores", "🧹", "wobble"]
+  ];
+  var GOLD = [
+    ["Nap?", "☾"], ["Free snacks", "★"], ["Day off", "☀"], ["Hug", "♥"],
+    ["Found money in old jeans", "$"], ["Perfect parking spot", "P"],
+    ["Cake for no reason", "♛"], ["A compliment, out of nowhere", "♥"],
+    ["Your song comes on", "♪"], ["Sunset, zero notifications", "☀"],
+    ["Boss approved your PTO", "✓"], ["You get a payraise", "$"],
+    ["Company approved your vacation", "✈"]
+  ];
+  // The three workplace golden cards: slightly bigger rewards, own gag lines.
+  var GOLD_SPECIAL = {
+    "Boss approved your PTO": {
+      short: "YOUR PTO?!", pts: 300, meter: 16,
+      spared: ["PTO approved. Out-of-office reply: emotionally unavailable.",
+        "PTO secured. Your calendar just did a little dance."],
+      stamped: ["You denied your own PTO. HR is confused and impressed.",
+        "PTO, stamped by its own owner. A bold career move."]
+    },
+    "You get a payraise": {
+      short: "A PAYRAISE?!", pts: 350, meter: 12,
+      spared: ["Payraise secured. The weekend just upgraded its snacks.",
+        "Payraise banked. Fancy cheese is back on the menu."],
+      stamped: ["You said NO to a payraise. Accounting has framed this moment.",
+        "Payraise denied — by you. The spreadsheet is speechless."]
+    },
+    "Company approved your vacation": {
+      short: "YOUR VACATION?!", pts: 300, meter: 16,
+      spared: ["Vacation approved. The beach has been notified.",
+        "Vacation secured. Somewhere, a deckchair reserves itself."],
+      stamped: ["Vacation denied — by you. The palm trees are disappointed.",
+        "You stamped your own vacation. The suitcase quietly unpacks itself."]
+    }
+  };
+  var POWERS = [
+    ["MEGA NO", "◎", "Bigger stamp!"],
+    ["RAPID NO", "⚡", "No cooldown!"],
+    ["INBOX ZERO", "✉", "Clears everything!"],
+    ["COFFEE", "☕", "Slow motion!"]
+  ];
+  var STAMP_LINES = [
+    "NO. And also: no.", "Denied with love.", "That request has been un-requested.",
+    "Stamped. Sealed. Nope.", "Boundary: enforced.", "Your weekend sends its regards.",
+    "Absolutely not, but politely.", "Nope. Next!", "Rejected at record speed.",
+    "The stamp has spoken.", "No, with confetti.", "Declined. Beautifully."
+  ];
+  var NEAR_LINES = [
+    "SO CLOSE. The weekend felt that one.", "Phew. Sunday lives!",
+    "That one nearly had your Saturday.", "Clutch NO! The calendar applauds."
+  ];
+  var IDLE_LINES = [
+    "The requests are regrouping…", "Somewhere, a meeting is being scheduled.",
+    "Your weekend is doing great. Suspiciously great.", "A group chat is typing…",
+    "Silence. The most suspicious sound of all."
+  ];
+  var STEAL_LINES = [
+    "Your Sunday has been rescheduled to never.",
+    "That just cost you a perfectly good afternoon.",
+    "Your weekend has filed a complaint.",
+    "Somewhere, a nap just evaporated.",
+    "Your Saturday now has an agenda. Tragic.",
+    "The calendar winces in bold."
+  ];
+  var GOLD_OK = [
+    "A nap, safely delivered. Civilisation holds.", "Snacks secured. Morale: enormous.",
+    "Golden! Your weekend grows stronger.", "Yes-worthy and welcomed. Rare. Beautiful."
+  ];
+  var GOLD_BAD = [
+    "You said NO to a nap. History will judge you.",
+    "You stamped the snacks. The snacks!",
+    "That was a hug. A HUG. Tragedy in one stamp.",
+    "Golden card, denied. The crowd gasps."
+  ];
+  var LEVEL_NAMES = ["GENTLE REQUESTS", "MONDAY ENERGY", "INBOX WEATHER WARNING",
+    "REPLY-ALL SEASON", "CALENDAR CHAOS", "THE GROUP CHAT AWAKENS", "FINAL FORM: SUNDAY 6 A.M."];
+  var BOSS_STAMPS = ["NO.", "STILL NO.", "ABSOLUTELY NO.", "NO WITH ATTACHMENTS.", "FINAL NO (v7_FINAL)."];
+  var TASK_LINES = {
+    "Mommy says do homework": {
+      stamp: ["Homework denied. The dog is relieved.",
+        "Homework denied. The backpack remains unbothered.",
+        "Pencil down. Weekend up."],
+      steal: ["Homework wins. Weekend postponed.",
+        "Homework got through! Somewhere, a calculator sighs.",
+        "The homework has landed. Sunday is now a study hall."]
+    },
+    "Wife says do chores": {
+      stamp: ["Chores denied. The socks remain undefeated.",
+        "Chores denied. The laundry achieves sentience, peacefully.",
+        "Broom: benched. Weekend: undefeated."],
+      steal: ["Chores win. The vacuum has entered the chat.",
+        "Chores got through! The dishes have formed a union.",
+        "The chores have landed. Saturday now smells of lemon cleaner."]
+    }
+  };
+  var COMBO_LINES = { 5: "5 in a row! The stamp is warming up.", 10: "10 streak! Certified menace to meetings.",
+    15: "15! Requests fear your name.", 20: "20!! Legend of the long weekend.", 30: "30!!! The calendar bows." };
+
+  /* ---------------- state ---------------- */
+  var W = 800, H = 600, DPR = 1;
+  var state = "menu"; // menu | playing | paused | over
+  var entities = [], particles = [], floaters = [], imprints = [];
+  var stamp = { x: 400, y: 300, cool: 0, slam: 0, denied: 0 };
+  var keys = {};
+  var score = 0, best = 0, meter = 100, streak = 0, streakTimer = 0, bestStreak = 0;
+  var elapsed = 0, level = 1, shake = 0, orbMood = "happy", orbCelebrate = 0, orbHurt = 0;
+  var spawnT = 0, goldT = 7, powerT = 13, bossT = 26, captionT = 0, idleT = 6, warnT = 0;
+  var fx = { mega: 0, rapid: 0, coffee: 0 };
+  var stats = { denied: 0, naps: 0, meetings: 0, goldOk: 0 };
+  var badDeck = [], goldDeck = [], powerDeck = [];
+  var muted = false, audioCtx = null, master = null, noiseBuf = null;
+  var lastTs = 0, menuT = 0;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function minDim() { return Math.min(W, H); }
+  function orbR() { return clamp(minDim() * 0.135, 42, 80); }
+  function stampRadius() { return clamp(minDim() * 0.18, 74, 140) * (fx.mega > 0 ? 1.65 : 1); }
+  function comboMult() { return clamp(1 + Math.floor(streak / 5), 1, 5); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawFrom(deckName, pool) {
+    var deck = deckName === "bad" ? badDeck : deckName === "gold" ? goldDeck : powerDeck;
+    if (!deck.length) { deck = shuffle(pool.slice()); if (deckName === "bad") badDeck = deck; else if (deckName === "gold") goldDeck = deck; else powerDeck = deck; }
+    return deck.pop();
+  }
+
+  /* ---------------- audio: comedy synth engine (starts after Start) ----------------
+     Happy = bright major-key, rising, sparkly, layered (gold cards = ecstasy).
+     Upset = minor-key, descending, deflating, abysmal (weekend hit = doom).
+     Everything is synthesized; a compressor keeps the layers from clipping. */
+  var MASTER_VOL = 0.55;
+  var lastDoomAt = 0;
+  var MAJ = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880,
+             1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093]; // C major, climbing
+  function initAudio() {
+    if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      master = audioCtx.createGain(); master.gain.value = muted ? 0 : MASTER_VOL;
+      var comp = null;
+      if (audioCtx.createDynamicsCompressor) {
+        comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 6;
+        comp.attack.value = 0.004; comp.release.value = 0.18;
+        master.connect(comp); comp.connect(audioCtx.destination);
+      } else master.connect(audioCtx.destination);
+      var len = audioCtx.sampleRate * 1;
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { audioCtx = null; }
+  }
+  // tone(freq, dur, type, vol, slideTo, delay, opts)
+  // opts: bend [[tOffset, freq]...], vib (cents), vibRate, detune, attack, hold,
+  //       lp / bp / hp (filter Hz), lpTo (filter sweep target), q
+  function tone(freq, dur, type, vol, slideTo, delay, opts) {
+    if (!audioCtx || muted) return;
+    opts = opts || {};
+    try {
+      var t = audioCtx.currentTime + (delay || 0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(Math.max(20, freq), t);
+      if (opts.bend) opts.bend.forEach(function (b) {
+        o.frequency.exponentialRampToValueAtTime(Math.max(20, b[1]), t + b[0]);
+      });
+      else if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+      if (opts.detune) o.detune.value = opts.detune;
+      if (opts.vib) {
+        var lfo = audioCtx.createOscillator(), lg = audioCtx.createGain();
+        lfo.frequency.value = opts.vibRate || 6;
+        lg.gain.setValueAtTime(0, t);
+        lg.gain.linearRampToValueAtTime(opts.vib, t + Math.min(0.16, dur * 0.45));
+        lfo.connect(lg); lg.connect(o.detune);
+        lfo.start(t); lfo.stop(t + dur + 0.05);
+      }
+      var peak = vol || 0.2, atk = opts.attack || 0.006;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + atk);
+      if (opts.hold) g.gain.setValueAtTime(peak, t + Math.max(atk + 0.01, dur - 0.09));
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      var head = o;
+      if (opts.lp || opts.bp || opts.hp) {
+        var f = audioCtx.createBiquadFilter();
+        f.type = opts.bp ? "bandpass" : opts.hp ? "highpass" : "lowpass";
+        f.frequency.setValueAtTime(opts.bp || opts.hp || opts.lp, t);
+        if (opts.lpTo) f.frequency.exponentialRampToValueAtTime(Math.max(30, opts.lpTo), t + dur);
+        f.Q.value = opts.q || 0.8;
+        o.connect(f); head = f;
+      }
+      head.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+  // noise(dur, vol, filterType, f0, f1, delay, opts{attack, hold, q})
+  function noise(dur, vol, filterType, f0, f1, delay, opts) {
+    if (!audioCtx || muted || !noiseBuf) return;
+    opts = opts || {};
+    try {
+      var t = audioCtx.currentTime + (delay || 0);
+      var src = audioCtx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      src.playbackRate.value = rand(0.85, 1.15);
+      var f = audioCtx.createBiquadFilter(); f.type = filterType || "lowpass";
+      f.frequency.setValueAtTime(f0 || 800, t);
+      if (f1) f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+      f.Q.value = opts.q || 0.8;
+      var g = audioCtx.createGain(), peak = vol || 0.2, atk = opts.attack || 0.006;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + atk);
+      if (opts.hold) g.gain.setValueAtTime(peak, t + Math.max(atk + 0.01, dur - 0.1));
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t); src.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+
+  /* ----- little instruments ----- */
+  function xyl(f, delay, vol) { // xylophone / glockenspiel ping
+    tone(f, 0.3, "sine", vol || 0.15, null, delay);
+    tone(f * 3.92, 0.09, "sine", (vol || 0.15) * 0.22, null, delay);
+  }
+  function bell(f, delay, vol, dur) {
+    tone(f, dur || 0.7, "sine", vol || 0.14, null, delay);
+    tone(f * 2.76, (dur || 0.7) * 0.6, "sine", (vol || 0.14) * 0.4, null, delay);
+    tone(f * 5.4, 0.18, "sine", (vol || 0.14) * 0.15, null, delay);
+  }
+  function kaz(f, dur, delay, vol, slideTo) { // kazoo: buzzy saw through a honk filter
+    tone(f, dur, "sawtooth", vol || 0.1, slideTo, delay, { bp: f * 2.3, q: 1.1, vib: 22, vibRate: 9, hold: true });
+    tone(f, dur, "sawtooth", (vol || 0.1) * 0.55, slideTo, delay, { bp: f * 3.1, q: 1.4, detune: 9, vib: 26, vibRate: 10, hold: true });
+  }
+  function tuba(f, dur, delay, vol) { // oom… pah…
+    tone(f, dur, "triangle", vol || 0.16, f * 0.97, delay, { lp: 520, attack: 0.03, hold: true });
+    tone(f / 2, dur, "sine", (vol || 0.16) * 0.8, f * 0.485, delay, { attack: 0.03, hold: true });
+  }
+  function boing(f, delay, vol) { // springy cartoon boing
+    tone(f * 0.62, 0.38, "sine", vol || 0.2, null, delay,
+      { bend: [[0.07, f * 1.55], [0.17, f * 0.82], [0.3, f * 1.04], [0.38, f]] });
+    tone(f * 1.24, 0.2, "triangle", (vol || 0.2) * 0.3, null, delay,
+      { bend: [[0.07, f * 2.6], [0.2, f * 2]] });
+  }
+  function whistle(f0, f1, dur, delay, vol) { // slide whistle
+    tone(f0, dur, "sine", vol || 0.09, f1, delay, { vib: 32, vibRate: 11, attack: 0.03, hold: true });
+  }
+  function popSnd(delay, vol, f) {
+    tone(f || rand(520, 920), 0.08, "sine", vol || 0.14, (f || 700) * 0.38, delay);
+    noise(0.04, (vol || 0.14) * 0.5, "highpass", 2400, null, delay);
+  }
+  function squeak(delay, vol) {
+    tone(rand(850, 1050), 0.14, "sine", vol || 0.07, null, delay,
+      { bend: [[0.06, rand(1500, 1900)], [0.14, rand(900, 1150)]] });
+  }
+  function claps(n, delay, vol) {
+    for (var i = 0; i < n; i++)
+      noise(0.055, (vol || 0.1) * rand(0.6, 1.15), "bandpass", rand(1300, 1900), null,
+        (delay || 0) + i * rand(0.045, 0.085) + rand(0, 0.03), { q: 1.1 });
+  }
+  function pops(n, delay, vol) {
+    for (var i = 0; i < n; i++) popSnd((delay || 0) + i * rand(0.05, 0.1), (vol || 0.12) * rand(0.7, 1.1));
+  }
+  function sparkle(delay, mult, vol) { // glittering pentatonic rain
+    var penta = [1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32];
+    for (var i = 0; i < 7; i++)
+      xyl(penta[Math.min(i + (Math.random() < 0.3 ? 1 : 0), penta.length - 1)] * (mult || 1),
+        (delay || 0) + i * 0.055, (vol || 0.09) * (1 - i * 0.07));
+  }
+  function arpUp(delay, mult, vol, steps) { // rising major arpeggio
+    var n = steps || 5;
+    for (var i = 0; i < n; i++)
+      tone(MAJ[5 + i] * (mult || 1), 0.24, "triangle", vol || 0.13, null, (delay || 0) + i * 0.07);
+  }
+  function kazFanfare(delay, mult, big) { // ta-ta-ta-TAAA on kazoo, with harmony
+    var notes = [523.25, 659.25, 783.99, 1046.5], d = delay || 0, m = mult || 1;
+    notes.forEach(function (f, i) {
+      var last = i === notes.length - 1;
+      kaz(f * m, last ? (big ? 0.85 : 0.55) : 0.17, d + i * 0.115, big ? 0.13 : 0.1);
+      if (last) kaz(f * 0.75 * m, big ? 0.85 : 0.55, d + i * 0.115, 0.06); // harmony third below
+    });
+    xyl(1567.98 * m, d + 0.35, 0.1);
+  }
+  function coin(delay, vol) {
+    tone(1567.98, 0.07, "square", (vol || 0.08) * 0.7, null, delay, { hp: 900 });
+    tone(2093, 0.22, "square", (vol || 0.08) * 0.7, null, (delay || 0) + 0.07, { hp: 900 });
+  }
+  function chaChing(delay) { // cash register + coin cascade
+    noise(0.09, 0.16, "highpass", 3200, null, delay);
+    bell(1318.51, (delay || 0) + 0.03, 0.16, 0.55);
+    for (var i = 0; i < 6; i++) coin((delay || 0) + 0.12 + i * 0.075, 0.075);
+    pops(4, (delay || 0) + 0.2, 0.08);
+  }
+  function choir(delay, vol) { // synth "ahhh" major chord swell
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f) {
+      tone(f, 1.15, "triangle", (vol || 0.09), null, delay, { attack: 0.22, hold: true, vib: 18, vibRate: 5.2, lp: 2600 });
+      tone(f, 1.15, "sine", (vol || 0.09) * 0.8, null, delay, { attack: 0.26, hold: true, detune: 7, vib: 20, vibRate: 4.7 });
+    });
+  }
+  function sigh(delay, vol, happy) { // contented (or relieved) breath
+    noise(0.55, vol || 0.09, "bandpass", happy ? 850 : 720, happy ? 520 : 360, delay, { q: 1.8, attack: 0.14 });
+  }
+  function bird(delay) { // dawn chorus, tiny edition
+    for (var i = 0; i < 3; i++) {
+      var base = rand(2300, 2900), d = (delay || 0) + i * rand(0.16, 0.24);
+      tone(base, 0.13, "sine", 0.055, null, d, { bend: [[0.05, base * 1.35], [0.13, base * 1.1]] });
+    }
+  }
+  function munch(delay) {
+    for (var i = 0; i < 3; i++) {
+      noise(0.07, 0.14, "lowpass", 620, 240, (delay || 0) + i * 0.14);
+      popSnd((delay || 0) + i * 0.14 + 0.05, 0.07, rand(300, 420));
+    }
+  }
+  function scratchSnd(delay) { // record scratch
+    noise(0.42, 0.2, "bandpass", 2600, 320, delay, { q: 2.2 });
+    noise(0.34, 0.16, "bandpass", 380, 2800, (delay || 0) + 0.16, { q: 2.2 });
+    tone(880, 0.4, "sawtooth", 0.05, 190, delay, { bp: 1600, q: 2 });
+  }
+  function deflate(delay, dur, vol) { // balloon giving up on life
+    var d = dur || 0.85;
+    tone(920, d, "sawtooth", vol || 0.085, null, delay,
+      { bend: [[d * 0.35, 540], [d * 0.7, 260], [d, 118]], bp: 1900, lpTo: 320, q: 2.4, vib: 95, vibRate: 13 });
+    noise(d, (vol || 0.085) * 0.8, "bandpass", 2100, 340, delay, { q: 2 });
+  }
+  function tromboneWah(f, dur, delay, vol, sag) { // one mournful wahhh
+    var o = { lp: 880, vib: 26, vibRate: 5, hold: true, attack: 0.035,
+              bend: [[dur * 0.22, f], [dur, f * (sag || 0.94)]] };
+    tone(f * 1.07, dur, "sawtooth", vol || 0.13, null, delay, o);
+    tone(f * 1.07, dur, "sawtooth", (vol || 0.13) * 0.7, null, delay,
+      { lp: 760, detune: -11, vib: 30, vibRate: 4.6, hold: true, attack: 0.04,
+        bend: [[dur * 0.22, f], [dur, f * (sag || 0.94) * 0.995]] });
+  }
+  function sadTrombone(delay, scale, vol, slow) { // wah, wah, wah, wahhhhh
+    var notes = [233.08, 220, 207.65, 196], step = slow ? 0.34 : 0.23, d = delay || 0;
+    notes.forEach(function (f, i) {
+      var last = i === notes.length - 1;
+      tromboneWah(f * (scale || 1) * rand(0.995, 1.005), last ? (slow ? 1.0 : 0.62) : step + 0.06,
+        d + i * step, vol || 0.13, last ? 0.88 : 0.955);
+    });
+    return d + 3 * step + (slow ? 1.0 : 0.62); // when it finally stops hurting
+  }
+  function thunder(delay, vol) {
+    noise(1.15, vol || 0.2, "lowpass", 240, 55, delay, { attack: 0.09 });
+    tone(58, 1.0, "sine", (vol || 0.2) * 0.75, 34, delay, { attack: 0.06 });
+  }
+  function rain(delay, dur, vol) { // sad little patter tail
+    var n = Math.round((dur || 0.9) * 26);
+    for (var i = 0; i < n; i++)
+      noise(0.03, (vol || 0.05) * rand(0.5, 1.2), "highpass", rand(2600, 4200), null,
+        (delay || 0) + Math.random() * (dur || 0.9));
+  }
+  function splat(delay, vol) { // wet weekend damage
+    noise(0.2, vol || 0.24, "lowpass", 1500, 170, delay);
+    tone(165, 0.26, "sine", (vol || 0.24) * 0.9, 44, delay);
+    popSnd((delay || 0) + 0.05, 0.1, 240);
+  }
+  function funeralKazoo(delay, scale) { // minor-key kazoo march of regret
+    var notes = [220, 220, 261.63, 246.94, 220], d = delay || 0;
+    notes.forEach(function (f, i) {
+      kaz(f * (scale || 1), i === notes.length - 1 ? 0.8 : 0.3, d + i * 0.32, 0.085,
+        i === notes.length - 1 ? f * (scale || 1) * 0.92 : null);
+    });
+  }
+
+  var SFX = {
+    /* ---------- HAPPY ---------- */
+    start: function () { arpUp(0, 1, 0.13, 6); kaz(523.25, 0.16, 0.3, 0.1); kaz(783.99, 0.34, 0.46, 0.11); popSnd(0.46, 0.12); },
+    stamp: function () { // cartoon THUD + paper slap
+      tone(rand(118, 142), 0.17, "sine", 0.5, 38);
+      noise(0.09, 0.26, "bandpass", 950, 260, 0, { q: 0.9 });
+      noise(0.05, 0.12, "highpass", 2800, null, 0.01);
+    },
+    combo: function (n) { // boing climbs a major scale: combos play a happy tune
+      var idx = Math.min(3 + n, MAJ.length - 3);
+      boing(MAJ[idx] * rand(0.99, 1.01), 0, 0.17);
+      xyl(MAJ[idx + 2], 0.05, 0.09);
+      var r = Math.random(); // random garnish so repeats stay funny
+      if (r < 0.16) squeak(0.09, 0.06);
+      else if (r < 0.3) popSnd(0.1, 0.1);
+      else if (r < 0.4) whistle(700, 1500, 0.18, 0.08, 0.05);
+    },
+    multi: function (n) { // MULTI-NO: chord + confetti pops + claps
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { xyl(f, i * 0.03, 0.14); });
+      pops(5 + n, 0.08, 0.11); claps(8, 0.1, 0.1); sparkle(0.15, 1, 0.08);
+    },
+    applause: function () { claps(15, 0, 0.11); if (Math.random() < 0.6) whistle(1600, 2400, 0.3, 0.25, 0.045); },
+    kazoo: function () { kazFanfare(0, 1); },
+    levelUp: function () { kazFanfare(0, 1); arpUp(0.1, 1.12, 0.11, 5); boing(659.25, 0.42, 0.14); },
+    fanfare: function () { // boss defeated: the biggest happy noise in the game
+      kazFanfare(0, 1, true); choir(0.15, 0.085); arpUp(0.05, 1, 0.12, 7);
+      sparkle(0.3, 1.06, 0.1); claps(20, 0.2, 0.12);
+      for (var i = 0; i < 5; i++) { // fireworks
+        var d = 0.35 + i * rand(0.16, 0.26);
+        noise(0.16, 0.15, "lowpass", 900, 140, d);
+        pops(4, d + 0.05, 0.07);
+      }
+      boing(783.99, 0.55, 0.15);
+    },
+    power: function (label) {
+      if (label === "MEGA NO") {
+        tone(74, 0.6, "sine", 0.55, 33); boing(196, 0.05, 0.24);
+        noise(0.3, 0.14, "lowpass", 500, 110); kaz(392, 0.4, 0.18, 0.1);
+      } else if (label === "RAPID NO") {
+        for (var i = 0; i < 9; i++) popSnd(i * 0.055, 0.13, 520 + i * 90); // machine-gun pops
+        arpUp(0.45, 1.2, 0.1, 4);
+      } else if (label === "INBOX ZERO") {
+        choir(0, 0.1); kazFanfare(0.1, 1.06); sparkle(0.25, 1.1, 0.1); claps(12, 0.3, 0.1);
+      } else { // COFFEE: percolator bubbles, then ZOOM
+        for (var j = 0; j < 8; j++)
+          tone(rand(180, 420) + j * 46, 0.09, "sine", 0.11, rand(600, 900) + j * 60, j * 0.07);
+        arpUp(0.55, 1.25, 0.12, 6); whistle(900, 2100, 0.3, 0.6, 0.06);
+      }
+    },
+    gold: function (label) { // sparing gold = the happiest moment in the game
+      var mult = 1 + Math.min(streak, 20) * 0.012; // streaks sound more ecstatic
+      arpUp(0, mult, 0.12, 6); sparkle(0.14, mult, 0.09); claps(8, 0.18, 0.09);
+      if (/PTO/.test(label)) { // office-chair squeak of joy + kazoo fanfare
+        squeak(0, 0.09); squeak(0.16, 0.07);
+        kazFanfare(0.1, mult); pops(6, 0.35, 0.1); claps(10, 0.4, 0.1);
+      } else if (/payraise/.test(label)) { // cha-CHING + coin cascade + xylophone run
+        chaChing(0.02);
+        [783.99, 880, 1046.5, 1174.66, 1318.51].forEach(function (f, i) { xyl(f * mult, 0.3 + i * 0.07, 0.12); });
+      } else if (/vacation/.test(label)) { // steel-drum plinks, seagull, plane whoosh
+        [659.25, 783.99, 880, 1046.5, 880, 1318.51].forEach(function (f, i) {
+          xyl(f * mult, i * 0.11, 0.13);
+          tone(f * 2.01 * mult, 0.16, "sine", 0.04, null, i * 0.11, { detune: 6 });
+        });
+        whistle(1750, 1150, 0.42, 0.3, 0.055); // seagull-ish
+        noise(0.85, 0.07, "bandpass", 500, 1900, 0.15, { q: 1.6, attack: 0.3 }); // whoosh
+        bird(0.55);
+      } else if (/Nap/.test(label)) { // harp glissando, contented sigh, snore-pop
+        [523.25, 587.33, 659.25, 783.99, 880, 1046.5].forEach(function (f, i) {
+          tone(f * mult, 0.5, "triangle", 0.1, null, i * 0.075, { attack: 0.01 });
+        });
+        sigh(0.45, 0.1, true);
+        tone(82, 0.42, "sawtooth", 0.07, 74, 0.75, { lp: 320, vib: 60, vibRate: 7, hold: true }); // snore
+        popSnd(1.2, 0.09, 380);
+      } else if (/snacks|Cake/.test(label)) { // happy munching + soda fizz
+        munch(0.05); munch(0.55);
+        noise(0.6, 0.06, "highpass", 4200, 6000, 0.25, { attack: 0.06 }); // fizz
+        popSnd(0.9, 0.12); xyl(1318.51 * mult, 0.95, 0.1);
+      } else if (/Day off|Sunset/.test(label)) { // birdsong + warm chord swell
+        bird(0.05); bird(0.5);
+        [392, 523.25, 659.25].forEach(function (f) {
+          tone(f * mult, 0.95, "triangle", 0.1, null, 0.15, { attack: 0.2, hold: true, vib: 14, vibRate: 5 });
+        });
+        sigh(0.5, 0.07, true);
+      } else if (/Hug|compliment/.test(label)) {
+        choir(0.05, 0.07); boing(523.25 * mult, 0.2, 0.13); sigh(0.45, 0.08, true); sparkle(0.5, mult, 0.07);
+      } else if (/Found money|parking/.test(label)) {
+        chaChing(0.05); kaz(783.99 * mult, 0.3, 0.45, 0.09);
+      } else if (/song/.test(label)) { // your song comes on: kazoo riff
+        [659.25, 783.99, 880, 783.99, 1046.5].forEach(function (f, i) { kaz(f * mult, 0.16, i * 0.13, 0.1); });
+        claps(10, 0.2, 0.09);
+      } else { // any other golden card: full kazoo treatment
+        kazFanfare(0.08, mult); pops(5, 0.4, 0.1);
+      }
+    },
+    phew: function () { // near-miss saved at the last moment: relief!
+      whistle(650, 1450, 0.16, 0, 0.05);
+      boing(587.33, 0.14, 0.15); sigh(0.3, 0.09, true); xyl(1046.5, 0.32, 0.09);
+    },
+    hope: function () { xyl(1046.5, 0, 0.09); xyl(1318.51, 0.12, 0.09); }, // "NO. AGAIN."
+    boom: function () { tone(72, 0.9, "sine", 0.5, 30); noise(0.7, 0.15, "lowpass", 300, 60); },
+
+    /* ---------- UPSET: very sad and abysmal ---------- */
+    doom: function (label, dmg, meterAfter) { // a task just hit the weekend
+      var now = performance.now();
+      var scale = meterAfter < 18 ? 0.8 : meterAfter < 35 ? 0.9 : 1; // lower meter = lower, sadder
+      if (now - lastDoomAt < 350) { // coalesce pileups into ONE bigger abysmal sting
+        splat(0, 0.3); tromboneWah(174.61 * scale, 0.7, 0.05, 0.15, 0.86);
+        thunder(0.08, 0.22); deflate(0.1, 0.7, 0.07);
+        return;
+      }
+      lastDoomAt = now;
+      splat(0, 0.26);
+      // per-task garnish of misery, then the signature collapse
+      if (/homework/.test(label)) { // sad school bell + pencil scribble
+        bell(1567.98, 0, 0.1, 0.5); bell(1396.91, 0.22, 0.09, 0.6);
+        for (var i = 0; i < 6; i++) noise(0.05, 0.07, "highpass", 3400, null, 0.1 + i * 0.07);
+      } else if (/chores/.test(label)) { // vacuum winding down + dish clatter
+        tone(96, 0.85, "sawtooth", 0.11, 52, 0, { lp: 700, lpTo: 220, vib: 40, vibRate: 17, hold: true });
+        noise(0.85, 0.06, "bandpass", 900, 300, 0, { q: 1.4 });
+        for (var j = 0; j < 4; j++) bell(rand(2100, 2900), 0.35 + j * rand(0.07, 0.13), 0.05, 0.22);
+      } else if (/meeting|Calendar|Deadline|sync|spreadsheet|email/i.test(label)) {
+        bell(1046.5, 0, 0.12, 0.8); // doom calendar ding
+        [0.12, 0.3, 0.52, 0.82].forEach(function (d) { // clock ticking… slowing… stopping
+          tone(1900, 0.035, "square", 0.045, null, d, { hp: 1200 });
+        });
+      } else if (/Group chat|Reply-all|ping|unread/i.test(label)) {
+        for (var k = 0; k < 6; k++) xyl(1318.51, k * (0.11 - k * 0.012), 0.09); // ding pileup
+        whistle(1500, 320, 0.55, 0.42, 0.07); // …collapsing
+      } else if (/Quick question|Urgent|five more minutes/i.test(label)) {
+        xyl(1567.98, 0, 0.13); xyl(2093, 0.07, 0.12); // chipper ding!
+        tone(88, 0.3, "sine", 0.4, 40, 0.16); // instantly crushed
+      } else if (/password|battery|update|Printer|Wi-Fi|Terms|trial|warranty/i.test(label)) {
+        [880, 739.99, 622.25].forEach(function (f, i) { // sad electronics giving up
+          tone(f, 0.16, "square", 0.055, f * 0.94, i * 0.15, { lp: 2400 });
+        });
+      } else {
+        deflate(0, 0.5, 0.06);
+      }
+      // the abysmal signature: trombone + deflate + tuba + thunder + rain
+      sadTrombone(0.2, scale, 0.135, meterAfter < 35);
+      deflate(0.3, 0.95, 0.075);
+      tuba(110 * scale, 0.34, 0.22, 0.15); // oom…
+      tuba(82.41 * scale, 0.5, 0.6, 0.15); // …pah (minor, obviously)
+      thunder(0.35, 0.18);
+      rain(0.85, 0.95, 0.045);
+      if (meterAfter < 18 && meterAfter > 0) funeralKazoo(1.15, scale); // near-empty: ceremony
+    },
+    tragedy: function () { // stamped a golden card: happiness, audibly dying
+      scratchSnd(0);
+      [659.25, 783.99, 1046.5].forEach(function (f, i) { // fanfare starts…
+        tone(f, 0.34, "triangle", 0.13, null, 0.18 + i * 0.1,
+          { bend: [[0.12, f * 1.02], [0.34, f * 0.58]] }); // …and collapses
+      });
+      deflate(0.45, 0.9, 0.08);
+      sadTrombone(0.62, 0.94, 0.13);
+      claps(1, 1.5, 0.08); // one slow, disappointed clap
+    },
+    bossArrive: function () { // dramatic minor boom + alarm kazoo
+      tone(98, 0.85, "sine", 0.5, 46); thunder(0, 0.16);
+      tuba(110, 0.6, 0.05, 0.16); tuba(130.81, 0.6, 0.05, 0.12); // minor chord of dread
+      for (var i = 0; i < 3; i++) { kaz(659.25, 0.14, 0.25 + i * 0.3, 0.09); kaz(523.25, 0.14, 0.4 + i * 0.3, 0.09); }
+    },
+    gameOver: function () { // the full abysmal ceremony (~2.5s)
+      thunder(0, 0.24); splat(0.05, 0.2);
+      funeralKazoo(0.15, 0.94);
+      sadTrombone(0.5, 0.85, 0.14, true);
+      tuba(87.31, 0.5, 0.4, 0.16); tuba(65.41, 0.9, 1.0, 0.17);
+      deflate(1.15, 1.25, 0.09); // balloon finale
+      kaz(392, 0.75, 1.7, 0.09, 311.13); // single sad party horn, sagging
+      rain(0.5, 1.9, 0.05);
+      claps(1, 2.35, 0.07); // …clap. (For effort.)
+    },
+    whiff: function () { // stamped the void
+      whistle(920, 290, 0.34, 0, 0.07);
+      tone(96, 0.16, "sine", 0.22, 48, 0.3);
+      popSnd(0.34, 0.06, 300);
+    },
+    nope: function () { // shielded / boss shrugs it off: cartoon nope-nope
+      var p = rand(0.92, 1.18);
+      tone(523.25 * p, 0.1, "square", 0.07, 349.23 * p, 0, { lp: 2600 });
+      tone(349.23 * p, 0.15, "square", 0.07, 233.08 * p, 0.09, { lp: 2600 });
+      boing(220 * p, 0.2, 0.08);
+    },
+    denied: function () { kaz(329.63, 0.13, 0, 0.08); kaz(261.63, 0.2, 0.13, 0.08, 246.94); }, // kazoo "nuh-uh"
+    warn: function () { tuba(98, 0.34, 0, 0.11); tuba(92.5, 0.42, 0.34, 0.11); }, // gloomy tuba pulse
+    tension: function () { whistle(620, 1480, 0.24, 0, 0.055); }, // it's sprinting!
+    scratch: function () { scratchSnd(0); },
+    buzzer: function () { tone(138, 0.35, "sawtooth", 0.14, 128); tone(145, 0.35, "sawtooth", 0.1, 134); }
+  };
+
+  /* ---------------- HUD / captions / banners ---------------- */
+  var captionEl = $("caption"), bannerEl = $("banner"), bannerText = $("bannerText");
+  var captionTimer = null, bannerTimer = null, lastCaptionAt = 0;
+  function caption(text, force) {
+    var now = performance.now();
+    if (!force && now - lastCaptionAt < 1400) return;
+    lastCaptionAt = now;
+    captionEl.textContent = text;
+    captionEl.classList.add("show");
+    clearTimeout(captionTimer);
+    captionTimer = setTimeout(function () { captionEl.classList.remove("show"); }, 2600);
+  }
+  function banner(text, boom) {
+    bannerText.textContent = text;
+    bannerEl.classList.remove("show");
+    void bannerEl.offsetWidth;
+    bannerEl.classList.add("show");
+    if (boom) SFX.boom();
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { bannerEl.classList.remove("show"); }, 1700);
+  }
+  var hudCache = {};
+  function setText(id, value) {
+    if (hudCache[id] !== value) { hudCache[id] = value; $(id).textContent = value; }
+  }
+  function updateHUD() {
+    setText("scoreV", String(score));
+    setText("bestV", String(Math.max(best, score)));
+    setText("levelV", String(level));
+    setText("comboV", "×" + comboMult() + (streak > 1 ? " (" + streak + ")" : ""));
+    var m = clamp(Math.round(meter), 0, 100);
+    setText("meterPct", m + "%");
+    if (hudCache.meter !== m) {
+      hudCache.meter = m;
+      var fill = $("meterFill");
+      fill.style.width = m + "%";
+      fill.classList.toggle("low", meter < 35);
+    }
+    var chipText, chipClass = "";
+    if (state !== "playing") chipText = state === "menu" ? "STAMP READY" : "—";
+    else if (stamp.cool <= 0) chipText = fx.rapid > 0 ? "RAPID NO!" : "STAMP READY";
+    else { chipText = "RECHARGING…"; chipClass = "wait"; }
+    var chipVis = (state === "playing" || state === "paused") ? "visible" : "hidden";
+    if (hudCache.chip !== chipText + chipClass + chipVis) {
+      hudCache.chip = chipText + chipClass + chipVis;
+      var chip = $("coolChip");
+      chip.textContent = chipText; chip.className = chipClass;
+      chip.style.visibility = chipVis;
+    }
+    var fxHtml = "";
+    if (fx.mega > 0) fxHtml += '<div class="fxChip">◎ MEGA NO ' + Math.ceil(fx.mega) + "s</div>";
+    if (fx.rapid > 0) fxHtml += '<div class="fxChip">⚡ RAPID NO ' + Math.ceil(fx.rapid) + "s</div>";
+    if (fx.coffee > 0) fxHtml += '<div class="fxChip">☕ SLOW-MO ' + Math.ceil(fx.coffee) + "s</div>";
+    if (hudCache.fx !== fxHtml) { hudCache.fx = fxHtml; $("effects").innerHTML = fxHtml; }
+  }
+
+  /* ---------------- spawning ---------------- */
+  // Floating-card label font: exactly twice the previous size.
+  // (Previously: normal clamp(base*0.108, 11.5, 16) with base=clamp(minDim*0.30,104,152);
+  //  boss clamp(oldW*0.062, 15, 22) with oldW=clamp(W*0.56,230,360).)
+  function cardFontSize(kind) {
+    if (kind === "boss") {
+      var oldW = clamp(W * 0.56, 230, 360);
+      return 2 * clamp(oldW * 0.062, 15, 22);
+    }
+    var base = clamp(minDim() * 0.30, 104, 152);
+    return 2 * clamp(base * 0.108, 11.5, 16);
+  }
+  function badgeRadiusFor(kind, fs) {
+    return kind === "boss" ? clamp(fs * 0.78, 22, 34) : clamp(fs * 0.78, 18, 28);
+  }
+  // Card grows to fit its doubled label (short labels stay compact,
+  // long labels get a wider/taller card) instead of shrinking the font.
+  function cardSize(kind, label, sub) {
+    label = label || "";
+    var fs = cardFontSize(kind);
+    var badgeR = badgeRadiusFor(kind, fs);
+    var weight = (kind === "boss" || kind === "power" ? "900 " : "800 ");
+    var font = weight + fs + "px system-ui, sans-serif";
+    var minW, maxW, targetLines;
+    if (kind === "boss") {
+      minW = clamp(W * 0.68, 260, 420); maxW = clamp(W * 0.88, minW, 560);
+      targetLines = 3;
+    } else if (kind === "ping") {
+      minW = 150; maxW = 250; targetLines = 2;
+    } else {
+      minW = clamp(minDim() * 0.44, 165, 235);
+      maxW = clamp(W * 0.76, minW, 390);
+      targetLines = label.length <= 13 ? 1 : label.length <= 30 ? 2 : 3;
+    }
+    var chosenW = maxW, chosenLines = null;
+    for (var w = minW; w <= maxW; w += 10) {
+      var lines = wrapText(label, w - badgeR * 2 - 30, font);
+      if (lines.length <= targetLines) { chosenW = w; chosenLines = lines; break; }
+    }
+    if (!chosenLines) chosenLines = wrapText(label, maxW - badgeR * 2 - 30, font);
+    var lh = fs * 1.16;
+    var textH = chosenLines.length * lh + (sub ? lh * 0.92 : 0);
+    var h = Math.max(badgeR * 2 + 24, textH + 26);
+    return { w: chosenW, h: h };
+  }
+  function edgePos() {
+    var side = Math.floor(rand(0, 4)), m = 130;
+    if (side === 0) return { x: rand(0, W), y: -m };
+    if (side === 1) return { x: W + m, y: rand(0, H) };
+    if (side === 2) return { x: rand(0, W), y: H + m };
+    return { x: -m, y: rand(0, H) };
+  }
+  function makeEntity(kind, data, pos) {
+    var sz = cardSize(kind === "bad" && data[2] === "ping" ? "ping" : kind, data[0], kind === "power" ? data[2] : "");
+    var speedScale = clamp(minDim() / 620, 0.72, 1.25);
+    var baseSpeed = rand(30, 46) * speedScale * (1 + (level - 1) * 0.13);
+    var behavior = data[2] && kind === "bad" ? data[2] : (kind === "bad" ? pick(["wobble", "zigzag", "straight", "queue"]) : "straight");
+    if (behavior === "speed") baseSpeed = rand(74, 92) * speedScale * (1 + (level - 1) * 0.1);
+    if (behavior === "queue") baseSpeed = rand(20, 28) * speedScale;
+    if (kind === "boss") baseSpeed = 18 * speedScale;
+    if (kind === "gold") baseSpeed = rand(28, 38) * speedScale;
+    if (kind === "power") baseSpeed = rand(36, 46) * speedScale;
+    if (behavior === "ping") baseSpeed = rand(52, 70) * speedScale;
+    return {
+      kind: kind, label: data[0], icon: data[1], sub: data[2] && kind === "power" ? data[2] : "",
+      special: kind === "bad" ? (data[2] || "") : "",
+      behavior: behavior, x: pos.x, y: pos.y, w: sz.w, h: sz.h,
+      speed: baseSpeed, t: rand(0, 10), phase: rand(0, Math.PI * 2),
+      rot: rand(-0.09, 0.09), hp: kind === "boss" ? 5 : (data[2] === "shield" ? 2 : 1),
+      maxHp: kind === "boss" ? 5 : (data[2] === "shield" ? 2 : 1),
+      born: elapsed, hitFlash: 0, sprinted: false, warned: false, dead: false, scale: 0
+    };
+  }
+  function spawnBad() { entities.push(makeEntity("bad", drawFrom("bad", BAD), edgePos())); }
+  function spawnGold() { entities.push(makeEntity("gold", drawFrom("gold", GOLD), edgePos())); }
+  function spawnPower() { entities.push(makeEntity("power", drawFrom("power", POWERS), edgePos())); }
+  function spawnBoss() {
+    entities.push(makeEntity("boss", ["THE MEETING THAT COULD HAVE BEEN AN EMAIL", "✉", ""], edgePos()));
+    banner("⚠ BOSS: THE MEETING ⚠");
+    caption("It has an agenda. It has 47 slides. Stamp it five times.", true);
+    SFX.bossArrive();
+  }
+  function spawnPings(from) {
+    ["ping!", "47 unread → 48"].forEach(function (label, i) {
+      var p = makeEntity("bad", [label, "💬", "ping"], { x: from.x + (i ? 34 : -34), y: from.y + rand(-16, 16) });
+      entities.push(p);
+    });
+  }
+
+  /* ---------------- effects ---------------- */
+  function burst(x, y, colors, n, power) {
+    if (reduced) n = Math.ceil(n / 3);
+    for (var i = 0; i < n; i++) {
+      var a = rand(0, Math.PI * 2), sp = rand(40, power || 240);
+      particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
+        w: rand(4, 11), h: rand(3, 7), rot: rand(0, 6.28), vr: rand(-9, 9),
+        life: rand(0.5, 1.1), maxLife: 1.1, color: pick(colors) });
+    }
+  }
+  function floater(x, y, text, color, big) {
+    floaters.push({ x: x, y: y, text: text, color: color || "#221a10", life: 1.15, big: !!big });
+  }
+  function imprint(x, y, text, scale) {
+    imprints.push({ x: x, y: y, text: text, rot: rand(-0.32, 0.32), life: 1.25, scale: scale || 1 });
+  }
+
+  /* ---------------- gameplay ---------------- */
+  function addScore(n, x, y, label) {
+    score += n;
+    if (x !== undefined) floater(x, y, (label || ("+" + n)), "#d92323", n >= 300);
+    updateHUD();
+  }
+  function killBad(e, silent) {
+    e.dead = true;
+    stats.denied++;
+    if (/meeting/i.test(e.label)) stats.meetings++;
+    streak++; streakTimer = 4; bestStreak = Math.max(bestStreak, streak);
+    var pts = Math.round((e.kind === "boss" ? 600 : e.special === "ping" ? 60 : 100) * comboMult());
+    addScore(pts, e.x, e.y - e.h / 2, "+" + pts);
+    burst(e.x, e.y, ["#ffffff", "#ffd9d4", "#d92323", "#f5b301"], e.kind === "boss" ? 46 : 16, e.kind === "boss" ? 340 : 230);
+    if (COMBO_LINES[streak]) { caption(COMBO_LINES[streak], true); SFX.applause(); }
+    SFX.combo(Math.min(streak, 8));
+    if (e.special === "split") { spawnPings(e); caption("It split into more pings. Of course it did.", true); }
+    if (e.kind === "boss") {
+      caption("MEETING: CANCELLED. An email has been sent instead.", true);
+      banner("MEETING CANCELLED!");
+      SFX.fanfare();
+      meter = clamp(meter + 8, 0, 100);
+    }
+    if (!silent && TASK_LINES[e.label]) caption(pick(TASK_LINES[e.label].stamp), true);
+    else if (!silent && Math.random() < 0.4) caption(pick(STAMP_LINES));
+  }
+  function stampGold(e) {
+    e.dead = true;
+    stats.naps++;
+    streak = 0;
+    meter = clamp(meter - 6, 0, 100);
+    score = Math.max(0, score - 150);
+    var special = GOLD_SPECIAL[e.label];
+    floater(e.x, e.y - e.h / 2, "−150  " + (special ? special.short : "THE NAP!"), "#b97e00", true);
+    burst(e.x, e.y, ["#f5b301", "#ffe9a8", "#8a7550"], 20, 200);
+    caption(special ? pick(special.stamped) : pick(GOLD_BAD), true);
+    SFX.tragedy();
+    orbHurt = 1;
+    updateHUD();
+    checkGameOver();
+  }
+  function collectPower(e) {
+    e.dead = true;
+    burst(e.x, e.y, ["#0e7c86", "#7fe3ea", "#ffffff", "#f5b301"], 26, 280);
+    SFX.power(e.label);
+    if (e.label === "MEGA NO") { fx.mega = 8; caption("MEGA NO! The stamp has been to the gym.", true); }
+    else if (e.label === "RAPID NO") { fx.rapid = 6; stamp.cool = 0; caption("RAPID NO! No cooldown. No mercy. (Polite mercy.)", true); }
+    else if (e.label === "COFFEE") { fx.coffee = 5; caption("Coffee acquired. Time itself slows down to admire you.", true); }
+    else if (e.label === "INBOX ZERO") {
+      caption("INBOX ZERO!!! Stamp rain incoming!", true);
+      banner("INBOX ZERO!");
+      var victims = entities.filter(function (o) { return o.kind === "bad" && !o.dead; });
+      victims.forEach(function (o, i) {
+        setTimeout(function () { if (state === "playing" && !o.dead) { imprint(o.x, o.y, "NO.", 0.9); SFX.stamp(); killBad(o, true); } }, reduced ? 0 : i * 90);
+      });
+      meter = clamp(meter + 6, 0, 100);
+    }
+    floater(e.x, e.y - e.h / 2, e.label + "!", "#0e7c86", true);
+    updateHUD();
+  }
+  function doStamp() {
+    if (state !== "playing") return;
+    if (stamp.cool > 0) {
+      stamp.denied = 0.25; SFX.denied();
+      caption("The stamp is recharging its NO.", true);
+      return;
+    }
+    stamp.cool = fx.rapid > 0 ? 0 : 0.55;
+    stamp.slam = 1;
+    shake = reduced ? 2 : 9;
+    SFX.stamp();
+    var r = stampRadius();
+    imprint(stamp.x, stamp.y, "NO.", clamp(r / 95, 0.8, 1.7));
+    burst(stamp.x, stamp.y, ["#d92323", "#ff8a7a", "#ffffff"], 12, 190);
+    var hits = entities.filter(function (e) {
+      if (e.dead) return false;
+      var dx = e.x - stamp.x, dy = e.y - stamp.y;
+      return Math.sqrt(dx * dx + dy * dy) < r + Math.min(e.w, e.h) * 0.38;
+    });
+    if (!hits.length) {
+      streak = 0;
+      caption(pick(["Stamped: the void. The void says thanks.", "A mighty NO, delivered to nobody.", "The floor has been denied."]), true);
+      SFX.whiff();
+      updateHUD();
+      return;
+    }
+    var badHits = 0, nearSave = false;
+    hits.forEach(function (e) {
+      if (e.kind === "gold") { stampGold(e); return; }
+      if (e.kind === "power") { collectPower(e); return; }
+      badHits++;
+      var distC = Math.hypot(e.x - W / 2, e.y - H / 2);
+      if (distC < orbR() + 130 && e.hp <= 1) { caption(pick(NEAR_LINES), true); nearSave = true; }
+      e.hp--; e.hitFlash = 0.25;
+      if (e.kind === "boss") {
+        var idx = clamp(5 - e.hp - 1, 0, 4);
+        imprint(e.x + rand(-30, 30), e.y + rand(-14, 14), BOSS_STAMPS[idx], idx === 4 ? 1.15 : 0.95);
+        caption("“" + BOSS_STAMPS[idx] + "” — the meeting trembles. " + e.hp + " stamp(s) to go.", true);
+        if (e.hp > 0) { e.speed *= 0.82; SFX.nope(); }
+      } else if (e.hp > 0) {
+        caption("Shielded by “per my last email.” One more stamp!", true);
+        SFX.nope();
+      }
+      if (e.hp <= 0) killBad(e);
+    });
+    if (badHits >= 3) {
+      var bonus = badHits * 50;
+      addScore(bonus, stamp.x, stamp.y - r * 0.7, "MULTI-NO ×" + badHits + " +" + bonus);
+      caption("MULTI-NO ×" + badHits + "! The stamp does bulk discounts.", true);
+      SFX.multi(badHits);
+    } else if (badHits > 0) {
+      SFX.nope();
+    }
+    if (nearSave) setTimeout(function () { SFX.phew(); }, 160); // last-moment relief
+    entities = entities.filter(function (e) { return !e.dead; });
+    updateHUD();
+  }
+  function reachCenter(e) {
+    e.dead = true;
+    if (e.kind === "gold") {
+      stats.goldOk++;
+      var special = GOLD_SPECIAL[e.label];
+      var pts = special ? special.pts : 250;
+      meter = clamp(meter + (special ? special.meter : 12), 0, 100);
+      addScore(pts, W / 2, H / 2 - orbR() - 18, "+" + pts + " ★");
+      burst(W / 2, H / 2, ["#f5b301", "#ffe9a8", "#ffffff", "#2fa84f"], 30, 260);
+      caption(special ? pick(special.spared) : pick(GOLD_OK), true);
+      orbCelebrate = 1.4;
+      SFX.gold(e.label);
+    } else if (e.kind === "power") {
+      caption(e.label === "COFFEE" ? "The coffee went cold. A small, quiet tragedy." : e.label + " drifted away unused.", true);
+      burst(W / 2, H / 2, ["#cfc4ae"], 8, 120);
+    } else {
+      var dmg = e.kind === "boss" ? 30 : e.special === "ping" ? 4 : e.special === "shield" ? 13 : rand(8, 12);
+      meter = clamp(meter - dmg, 0, 100);
+      streak = 0;
+      orbHurt = 1;
+      shake = reduced ? 3 : 13;
+      floater(W / 2, H / 2 - orbR() - 18, "−" + Math.round(dmg) + "% WEEKEND", "#d92323", true);
+      burst(W / 2, H / 2, ["#d92323", "#221a10", "#ffffff"], 22, 260);
+      if (TASK_LINES[e.label]) caption(pick(TASK_LINES[e.label].steal), true);
+      else caption("“" + e.label + "” got through! " + pick(STEAL_LINES), true);
+      SFX.doom(e.label, dmg, meter);
+      if (meter < 35 && meter > 0) setTimeout(function () { caption("⚠ Weekend critical! Spare a golden card to refill!", true); SFX.warn(); }, 1500);
+    }
+    updateHUD();
+    checkGameOver();
+  }
+  function checkGameOver() {
+    if (meter > 0 || state !== "playing") return;
+    state = "over";
+    best = Math.max(best, score);
+    var rank = score >= 12000 ? "Weekend Successfully Defended 👑" :
+      score >= 7000 ? "Grandmaster of NO" :
+      score >= 3500 ? "Professional No-Sayer" :
+      score >= 1500 ? "Certified Boundary Setter" : "Weekend Intern (Brave Effort)";
+    $("rankV").textContent = rank;
+    $("overLine").textContent = stats.naps > 0
+      ? "You denied " + stats.denied + " requests and tragically refused " + stats.naps + " golden moment(s). The weekend salutes you anyway."
+      : "You denied " + stats.denied + " requests and never once stamped a nap. Flawless boundaries.";
+    $("stScore").textContent = score;
+    $("stDenied").textContent = stats.denied;
+    $("stTime").textContent = Math.round(elapsed) + "s";
+    $("stMeetings").textContent = stats.meetings;
+    $("stNaps").textContent = stats.naps;
+    $("overCard").hidden = false;
+    banner("THE ONLY CERTAINTY IS NO.");
+    SFX.gameOver();
+    updateHUD();
+  }
+
+  function resetGame() {
+    entities = []; particles = []; floaters = []; imprints = [];
+    score = 0; meter = 100; streak = 0; bestStreak = 0; elapsed = 0; level = 1;
+    spawnT = 0.4; goldT = rand(6, 9); powerT = rand(12, 16); bossT = 26;
+    fx = { mega: 0, rapid: 0, coffee: 0 };
+    stats = { denied: 0, naps: 0, meetings: 0, goldOk: 0 };
+    badDeck = []; goldDeck = []; powerDeck = [];
+    stamp.cool = 0; stamp.slam = 0;
+    stamp.x = W / 2; stamp.y = H / 2 + orbR() + 90;
+    orbCelebrate = 0; orbHurt = 0;
+    // opening trio so the first second is already playable;
+    // one of the new household tasks leads, the other is queued near the top of the deck
+    badDeck = shuffle(BAD.slice());
+    var homework = BAD[BAD.length - 2], chores = BAD[BAD.length - 1];
+    var firstTask = Math.random() < 0.5 ? homework : chores;
+    var secondTask = firstTask === homework ? chores : homework;
+    badDeck = badDeck.filter(function (d) { return d !== firstTask && d !== secondTask; });
+    badDeck.splice(Math.max(0, badDeck.length - Math.floor(rand(2, 6))), 0, secondTask);
+    // Golden rotation: the three new workplace cards are queued inside the
+    // first four golden spawns (first golden card is always one of them),
+    // so they show up within a typical round instead of being ultra-rare.
+    // Overall golden frequency is unchanged.
+    var newGold = GOLD.slice(GOLD.length - 3);
+    var oldGold = shuffle(GOLD.slice(0, GOLD.length - 3));
+    var goldQueue = shuffle(newGold.concat([oldGold.pop()]));
+    if (!GOLD_SPECIAL[goldQueue[0][0]]) {
+      for (var gi = 1; gi < goldQueue.length; gi++) {
+        if (GOLD_SPECIAL[goldQueue[gi][0]]) {
+          var gt = goldQueue[0]; goldQueue[0] = goldQueue[gi]; goldQueue[gi] = gt; break;
+        }
+      }
+    }
+    goldDeck = oldGold.concat(goldQueue.reverse()); // deck is drawn from the end
+    entities.push(makeEntity("bad", firstTask, edgePos()));
+    spawnBad(); spawnBad();
+    updateHUD();
+  }
+  function startGame() {
+    initAudio();
+    resetGame();
+    state = "playing";
+    $("startCard").hidden = true;
+    $("overCard").hidden = true;
+    $("pauseCard").hidden = true;
+    $("pauseBtn").textContent = "⏸";
+    banner("THE ONLY CERTAINTY IS NO.");
+    SFX.start();
+    caption("Stamp the requests. Spare naps, PTO & payraises. Go!", true);
+    canvas.focus({ preventScroll: true });
+    updateHUD();
+  }
+  function togglePause() {
+    if (state === "playing") {
+      state = "paused"; $("pauseCard").hidden = false; $("pauseBtn").textContent = "▶";
+      if (audioCtx && audioCtx.suspend) audioCtx.suspend(); // scheduled stings freeze too
+    } else if (state === "paused") {
+      state = "playing"; $("pauseCard").hidden = true; $("pauseBtn").textContent = "⏸";
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      canvas.focus({ preventScroll: true });
+    }
+    updateHUD();
+  }
+
+  /* ---------------- update ---------------- */
+  function update(dt) {
+    menuT += dt;
+    // particles / floaters / imprints always animate (menu looks alive too)
+    particles.forEach(function (p) {
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 520 * dt; p.rot += p.vr * dt;
+    });
+    particles = particles.filter(function (p) { return p.life > 0; });
+    floaters.forEach(function (f) { f.life -= dt; f.y -= 46 * dt; });
+    floaters = floaters.filter(function (f) { return f.life > 0; });
+    imprints.forEach(function (i) { i.life -= dt; });
+    imprints = imprints.filter(function (i) { return i.life > 0; });
+    shake = Math.max(0, shake - dt * 46);
+    stamp.slam = Math.max(0, stamp.slam - dt * 5);
+    stamp.denied = Math.max(0, stamp.denied - dt);
+    orbCelebrate = Math.max(0, orbCelebrate - dt);
+    orbHurt = Math.max(0, orbHurt - dt * 1.6);
+
+    if (state !== "playing") return;
+    elapsed += dt;
+    stamp.cool = Math.max(0, stamp.cool - dt);
+    ["mega", "rapid", "coffee"].forEach(function (k) { fx[k] = Math.max(0, fx[k] - dt); });
+    if (streakTimer > 0) { streakTimer -= dt; if (streakTimer <= 0 && streak > 0) { streak = 0; updateHUD(); } }
+
+    var newLevel = 1 + Math.floor(elapsed / 20);
+    if (newLevel !== level) {
+      level = newLevel;
+      banner("LEVEL " + level + ": " + LEVEL_NAMES[Math.min(level - 1, LEVEL_NAMES.length - 1)]);
+      caption(level % 2 === 0 ? "THE ONLY CERTAINTY IS NO." : "More requests. Same stamp. You’ve got this.", true);
+      SFX.levelUp();
+      updateHUD();
+    }
+
+    // keyboard stamp movement
+    var kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+    var ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
+    if (kx || ky) {
+      var m = Math.hypot(kx, ky), sp = 560 * dt;
+      stamp.x = clamp(stamp.x + kx / m * sp, 10, W - 10);
+      stamp.y = clamp(stamp.y + ky / m * sp, 10, H - 10);
+    }
+
+    // spawns
+    var badCount = entities.filter(function (e) { return e.kind === "bad" || e.kind === "boss"; }).length;
+    var cap = (W < 520 || H < 420) ? 6 : 9;
+    spawnT -= dt;
+    if (spawnT <= 0) {
+      if (badCount < cap) spawnBad();
+      spawnT = Math.max(1.05, 2.6 - level * 0.22) * rand(0.75, 1.25);
+    }
+    goldT -= dt; if (goldT <= 0) { spawnGold(); goldT = rand(9, 14); }
+    powerT -= dt; if (powerT <= 0) { spawnPower(); powerT = rand(14, 20); }
+    bossT -= dt; if (bossT <= 0) { spawnBoss(); bossT = rand(32, 40); }
+    idleT -= dt;
+    if (idleT <= 0) { if (badCount <= 2) caption(pick(IDLE_LINES)); idleT = rand(7, 11); }
+
+    // entities
+    var timeScale = fx.coffee > 0 ? 0.42 : 1;
+    var cx = W / 2, cy = H / 2;
+    var nearest = 1e9;
+    entities.forEach(function (e) {
+      e.t += dt * timeScale;
+      e.scale = Math.min(1, e.scale + dt * 4);
+      e.hitFlash = Math.max(0, e.hitFlash - dt);
+      var dx = cx - e.x, dy = cy - e.y;
+      var dist = Math.hypot(dx, dy) || 1;
+      if (e.kind === "bad" || e.kind === "boss") nearest = Math.min(nearest, dist);
+      var ux = dx / dist, uy = dy / dist;
+      var sp = e.speed;
+      if (e.behavior === "queue" && dist < minDim() * 0.52) {
+        sp = e.speed * 4.4;
+        if (!e.sprinted) { e.sprinted = true; floater(e.x, e.y - e.h / 2, "“quick” my foot!", "#d92323"); SFX.tension(); }
+      }
+      var px = -uy, py = ux, perp = 0;
+      if (e.behavior === "wobble") perp = Math.sin(e.t * 3.2 + e.phase) * 46;
+      if (e.behavior === "zigzag") perp = Math.sin(e.t * 6.5 + e.phase) * 95;
+      e.x += (ux * sp + px * perp) * dt * timeScale;
+      e.y += (uy * sp + py * perp) * dt * timeScale;
+      if ((e.kind === "bad" || e.kind === "boss") && dist < orbR() + 105 && !e.warned) {
+        e.warned = true; SFX.warn();
+      }
+      // power-ups: touching with the stamp collects them too
+      if (e.kind === "power" && Math.hypot(e.x - stamp.x, e.y - stamp.y) < stampRadius() * 0.55) {
+        collectPower(e);
+        return;
+      }
+      if (dist < orbR() * 0.8) reachCenter(e);
+    });
+    entities = entities.filter(function (e) { return !e.dead; });
+    orbMood = orbCelebrate > 0 ? "celebrate" : orbHurt > 0.3 ? "hurt" :
+      nearest < orbR() + 120 ? "panic" : streak >= 10 ? "cool" : "happy";
+    if (Math.floor(elapsed * 4) !== Math.floor((elapsed - dt) * 4)) updateHUD();
+  }
+
+  /* ---------------- drawing ---------------- */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function wrapText(text, maxW, font) {
+    ctx.font = font;
+    var words = text.split(" "), lines = [], line = "";
+    words.forEach(function (word) {
+      var test = line ? line + " " + word : word;
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function drawBackground() {
+    ctx.fillStyle = fx.coffee > 0 && state === "playing" ? "#f3e7ff" : "#fff6e3";
+    ctx.fillRect(0, 0, W, H);
+    // halftone dots
+    ctx.fillStyle = "rgba(217,35,35,0.10)";
+    var gap = 34;
+    for (var x = gap / 2; x < W; x += gap)
+      for (var y = gap / 2; y < H; y += gap) {
+        ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.29); ctx.fill();
+      }
+    // giant watermark NO.
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-0.12);
+    ctx.font = "900 " + Math.round(minDim() * 0.85) + "px 'Arial Black', Impact, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(34,26,16,0.055)";
+    ctx.fillText("NO", 0, 0);
+    ctx.restore();
+    // arena rings
+    ctx.save();
+    ctx.strokeStyle = "rgba(34,26,16,0.35)"; ctx.lineWidth = 3; ctx.setLineDash([10, 9]);
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, orbR() + 46, 0, 6.29); ctx.stroke();
+    ctx.strokeStyle = "rgba(217,35,35,0.30)";
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, orbR() + 108, 0, 6.29); ctx.stroke();
+    ctx.restore();
+  }
+  function drawOrb() {
+    var cx = W / 2, cy = H / 2, r = orbR();
+    var bob = Math.sin(menuT * 2.2) * 3;
+    var squash = orbHurt > 0.3 ? 1 - orbHurt * 0.12 : orbCelebrate > 0 ? 1 + Math.sin(menuT * 14) * 0.05 : 1;
+    ctx.save();
+    ctx.translate(cx, cy + bob);
+    ctx.scale(2 - squash > 1.12 ? 1.12 : 1 / squash, squash);
+    // glow
+    var glow = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 2.1);
+    glow.addColorStop(0, meter < 35 && state === "playing" ? "rgba(217,35,35,0.35)" : "rgba(245,179,1,0.38)");
+    glow.addColorStop(1, "rgba(245,179,1,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 0, r * 2.1, 0, 6.29); ctx.fill();
+    // calendar body
+    ctx.shadowColor = "rgba(34,26,16,0.35)"; ctx.shadowBlur = 0; ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 6;
+    rr(-r, -r * 0.92, r * 2, r * 1.84, r * 0.28);
+    ctx.fillStyle = "#fffdf6"; ctx.fill();
+    ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = 4; ctx.strokeStyle = "#221a10"; ctx.stroke();
+    // red header
+    ctx.save();
+    rr(-r, -r * 0.92, r * 2, r * 1.84, r * 0.28); ctx.clip();
+    ctx.fillStyle = "#d92323"; ctx.fillRect(-r, -r * 0.92, r * 2, r * 0.52);
+    ctx.restore();
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 " + Math.round(r * 0.34) + "px 'Arial Black', Impact, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("SAT–SUN", 0, -r * 0.66);
+    // binder rings
+    [-0.55, 0, 0.55].forEach(function (fx2) {
+      ctx.beginPath(); ctx.arc(fx2 * r, -r * 0.92, r * 0.11, 0, 6.29);
+      ctx.fillStyle = "#f5b301"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#221a10"; ctx.stroke();
+    });
+    // face
+    var eyeY = r * 0.08, eyeX = r * 0.34;
+    ctx.strokeStyle = "#221a10"; ctx.fillStyle = "#221a10"; ctx.lineWidth = Math.max(3, r * 0.07); ctx.lineCap = "round";
+    if (orbMood === "cool") {
+      ctx.fillStyle = "#221a10";
+      rr(-r * 0.62, eyeY - r * 0.18, r * 0.52, r * 0.34, r * 0.1); ctx.fill();
+      rr(r * 0.1, eyeY - r * 0.18, r * 0.52, r * 0.34, r * 0.1); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-r * 0.62, eyeY - r * 0.1); ctx.lineTo(r * 0.62, eyeY - r * 0.1); ctx.stroke();
+    } else if (orbMood === "panic" || orbMood === "hurt") {
+      [-eyeX, eyeX].forEach(function (ex) {
+        ctx.beginPath(); ctx.arc(ex, eyeY, r * 0.17, 0, 6.29);
+        ctx.fillStyle = "#fff"; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ex + rand(-2, 2), eyeY + rand(-2, 2), r * 0.06, 0, 6.29);
+        ctx.fillStyle = "#221a10"; ctx.fill();
+      });
+      // sweat drop
+      ctx.fillStyle = "#3aa7d9";
+      ctx.beginPath();
+      ctx.moveTo(r * 0.72, -r * 0.25);
+      ctx.quadraticCurveTo(r * 0.92, r * 0.05, r * 0.72, r * 0.12);
+      ctx.quadraticCurveTo(r * 0.52, r * 0.05, r * 0.72, -r * 0.25);
+      ctx.fill();
+    } else {
+      [-eyeX, eyeX].forEach(function (ex) {
+        ctx.beginPath();
+        if (orbMood === "celebrate") ctx.arc(ex, eyeY + r * 0.06, r * 0.14, Math.PI * 1.08, Math.PI * 1.92);
+        else ctx.arc(ex, eyeY, r * 0.075, 0, 6.29);
+        if (orbMood === "celebrate") ctx.stroke(); else ctx.fill();
+      });
+      // rosy cheeks
+      ctx.fillStyle = "rgba(255,122,122,0.55)";
+      [-r * 0.58, r * 0.58].forEach(function (ex) {
+        ctx.beginPath(); ctx.arc(ex, r * 0.34, r * 0.13, 0, 6.29); ctx.fill();
+      });
+    }
+    // mouth
+    ctx.strokeStyle = "#221a10"; ctx.lineWidth = Math.max(3, r * 0.07);
+    ctx.beginPath();
+    if (orbMood === "panic") { ctx.arc(0, r * 0.48, r * 0.14, 0, 6.29); ctx.fillStyle = "#221a10"; ctx.fill(); }
+    else if (orbMood === "hurt") { ctx.arc(0, r * 0.66, r * 0.2, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+    else if (orbMood === "celebrate") { ctx.arc(0, r * 0.34, r * 0.26, Math.PI * 0.08, Math.PI * 0.92); ctx.stroke(); }
+    else if (orbMood === "cool") { ctx.moveTo(-r * 0.16, r * 0.46); ctx.quadraticCurveTo(r * 0.1, r * 0.56, r * 0.3, r * 0.4); ctx.stroke(); }
+    else { ctx.arc(0, r * 0.3, r * 0.24, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); }
+    ctx.restore();
+    // meter ring
+    ctx.save();
+    ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(34,26,16,0.15)";
+    ctx.beginPath(); ctx.arc(cx, cy + bob, r + 14, 0, 6.29); ctx.stroke();
+    ctx.strokeStyle = meter < 35 ? "#d92323" : meter < 60 ? "#f5b301" : "#2fa84f";
+    ctx.beginPath();
+    ctx.arc(cx, cy + bob, r + 14, -Math.PI / 2, -Math.PI / 2 + (meter / 100) * Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    // label pill
+    ctx.save();
+    ctx.font = "900 " + clamp(r * 0.3, 11, 16) + "px system-ui, sans-serif";
+    var label = "★ YOUR WEEKEND ★";
+    var tw = ctx.measureText(label).width + 22;
+    rr(cx - tw / 2, cy + r + 24, tw, 24, 12);
+    ctx.fillStyle = "#221a10"; ctx.fill();
+    ctx.fillStyle = "#fff6e3"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, cx, cy + r + 37);
+    ctx.restore();
+  }
+  function drawCard(e) {
+    var distC = Math.hypot(e.x - W / 2, e.y - H / 2);
+    var danger = (e.kind === "bad" || e.kind === "boss") && distC < orbR() + 115 && state === "playing";
+    var wob = danger ? Math.sin(menuT * 30 + e.phase) * 2.2 : Math.sin(e.t * 3 + e.phase) * 1.4;
+    ctx.save();
+    ctx.translate(e.x + wob, e.y);
+    ctx.rotate(e.rot + Math.sin(e.t * 2 + e.phase) * 0.03);
+    var s = e.scale * (e.hitFlash > 0 ? 1.12 : 1);
+    ctx.scale(s, s);
+    var w = e.w, h = e.h;
+    // shadow
+    rr(-w / 2 + 5, -h / 2 + 6, w, h, 14);
+    ctx.fillStyle = "rgba(34,26,16,0.28)"; ctx.fill();
+    // body
+    rr(-w / 2, -h / 2, w, h, 14);
+    if (e.kind === "gold") ctx.fillStyle = "#ffe27a";
+    else if (e.kind === "power") ctx.fillStyle = "#bdf3f7";
+    else if (e.kind === "boss") ctx.fillStyle = "#221a10";
+    else ctx.fillStyle = e.hitFlash > 0 ? "#ffd9d4" : "#fffdf6";
+    ctx.fill();
+    ctx.lineWidth = danger ? 5 : 3.5;
+    ctx.strokeStyle = danger ? "#d92323" : e.kind === "gold" ? "#b97e00" : e.kind === "power" ? "#0e7c86" : "#221a10";
+    ctx.stroke();
+    if (e.special === "shield" && e.hp > 1) {
+      ctx.setLineDash([7, 6]); ctx.lineWidth = 3; ctx.strokeStyle = "#3a6fd9";
+      rr(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 18); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // icon badge
+    var fs = cardFontSize(e.kind);
+    var badgeR = badgeRadiusFor(e.kind, fs);
+    ctx.beginPath(); ctx.arc(-w / 2 + badgeR + 8, 0, badgeR, 0, 6.29);
+    ctx.fillStyle = e.kind === "gold" ? "#f5b301" : e.kind === "power" ? "#0e7c86" : e.kind === "boss" ? "#d92323" : "#ffe3e0";
+    ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#221a10"; ctx.stroke();
+    var badgeX = -w / 2 + badgeR + 8;
+    if (e.label === "Boss approved your PTO") {
+      // drawn icon: calendar with a big approved check
+      ctx.save(); ctx.translate(badgeX, 0);
+      rr(-badgeR * 0.62, -badgeR * 0.55, badgeR * 1.24, badgeR * 1.1, 4);
+      ctx.fillStyle = "#fffdf6"; ctx.fill();
+      ctx.save();
+      rr(-badgeR * 0.62, -badgeR * 0.55, badgeR * 1.24, badgeR * 1.1, 4); ctx.clip();
+      ctx.fillStyle = "#d92323";
+      ctx.fillRect(-badgeR * 0.62, -badgeR * 0.55, badgeR * 1.24, badgeR * 0.34);
+      ctx.restore();
+      rr(-badgeR * 0.62, -badgeR * 0.55, badgeR * 1.24, badgeR * 1.1, 4);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      [-0.34, 0.34].forEach(function (ox) {
+        ctx.beginPath(); ctx.arc(badgeR * ox, -badgeR * 0.55, badgeR * 0.11, 0, 6.29);
+        ctx.fillStyle = "#f5b301"; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+      });
+      ctx.strokeStyle = "#2fa84f"; ctx.lineWidth = Math.max(3.5, badgeR * 0.24);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(-badgeR * 0.34, badgeR * 0.14);
+      ctx.lineTo(-badgeR * 0.1, badgeR * 0.4);
+      ctx.lineTo(badgeR * 0.4, -badgeR * 0.08);
+      ctx.stroke();
+      ctx.restore();
+    } else if (e.label === "You get a payraise") {
+      // drawn icon: money bag with an upward arrow
+      ctx.save(); ctx.translate(badgeX, 0);
+      rr(-badgeR * 0.34, -badgeR * 0.7, badgeR * 0.44, badgeR * 0.26, 3);
+      ctx.fillStyle = "#1e7a38"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(-badgeR * 0.12, badgeR * 0.16, badgeR * 0.5, badgeR * 0.58, 0, 0, 6.29);
+      ctx.fillStyle = "#2fa84f"; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 " + Math.round(badgeR * 0.72) + "px system-ui, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("$", -badgeR * 0.12, badgeR * 0.18);
+      ctx.strokeStyle = "#d92323"; ctx.lineWidth = Math.max(3.5, badgeR * 0.18);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(badgeR * 0.3, badgeR * 0.58);
+      ctx.lineTo(badgeR * 0.6, -badgeR * 0.34);
+      ctx.moveTo(badgeR * 0.32, -badgeR * 0.4);
+      ctx.lineTo(badgeR * 0.62, -badgeR * 0.38);
+      ctx.lineTo(badgeR * 0.64, -badgeR * 0.08);
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(-badgeR * 0.58, badgeR * 0.62, badgeR * 0.17, 0, 6.29);
+      ctx.fillStyle = "#ffe27a"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      ctx.restore();
+    } else if (e.label === "Company approved your vacation") {
+      // drawn icon: plane over a palm tree
+      ctx.save(); ctx.translate(badgeX, 0);
+      ctx.beginPath(); ctx.arc(-badgeR * 0.52, -badgeR * 0.52, badgeR * 0.2, 0, 6.29);
+      ctx.fillStyle = "#ff9f1c"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = Math.max(3, badgeR * 0.15); ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-badgeR * 0.42, badgeR * 0.74);
+      ctx.quadraticCurveTo(-badgeR * 0.3, badgeR * 0.12, -badgeR * 0.48, -badgeR * 0.2);
+      ctx.stroke();
+      ctx.strokeStyle = "#1e7a38"; ctx.lineWidth = Math.max(2.5, badgeR * 0.12);
+      [[-0.88, -0.34], [-0.82, 0.02], [-0.2, -0.44], [-0.08, -0.08]].forEach(function (tip) {
+        ctx.beginPath();
+        ctx.moveTo(-badgeR * 0.48, -badgeR * 0.2);
+        ctx.quadraticCurveTo(badgeR * (tip[0] + 0.48) / 2 - badgeR * 0.1, badgeR * (tip[1] - 0.34),
+          badgeR * tip[0], badgeR * tip[1]);
+        ctx.stroke();
+      });
+      ctx.save(); ctx.translate(badgeR * 0.3, -badgeR * 0.24); ctx.rotate(-0.42);
+      ctx.beginPath();
+      ctx.moveTo(-badgeR * 0.34, -badgeR * 0.04);
+      ctx.lineTo(-badgeR * 0.62, -badgeR * 0.36);
+      ctx.lineTo(-badgeR * 0.16, -badgeR * 0.16);
+      ctx.closePath();
+      ctx.fillStyle = "#d92323"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, badgeR * 0.58, badgeR * 0.19, 0, 0, 6.29);
+      ctx.fillStyle = "#fffdf6"; ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-badgeR * 0.02, badgeR * 0.06);
+      ctx.lineTo(badgeR * 0.2, badgeR * 0.44);
+      ctx.lineTo(-badgeR * 0.3, badgeR * 0.3);
+      ctx.closePath();
+      ctx.fillStyle = "#3aa7d9"; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#221a10";
+      [0.08, 0.26, 0.42].forEach(function (ox) {
+        ctx.beginPath(); ctx.arc(badgeR * ox, -badgeR * 0.03, badgeR * 0.045, 0, 6.29); ctx.fill();
+      });
+      ctx.restore();
+      ctx.beginPath();
+      ctx.ellipse(badgeR * 0.42, badgeR * 0.58, badgeR * 0.34, badgeR * 0.15, 0, 0, 6.29);
+      ctx.fillStyle = "#fffdf6"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      ctx.restore();
+    } else if (e.label === "Mommy says do homework") {
+      // drawn icon: homework book + pencil
+      ctx.save(); ctx.translate(badgeX, 0);
+      rr(-badgeR * 0.58, -badgeR * 0.46, badgeR * 1.16, badgeR * 0.92, 3);
+      ctx.fillStyle = "#3a6fd9"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      rr(-badgeR * 0.42, -badgeR * 0.34, badgeR * 0.84, badgeR * 0.68, 2);
+      ctx.fillStyle = "#fffdf6"; ctx.fill();
+      ctx.strokeStyle = "#8a7550"; ctx.lineWidth = 2; ctx.lineCap = "round";
+      [-0.16, 0.02, 0.2].forEach(function (oy) {
+        ctx.beginPath(); ctx.moveTo(-badgeR * 0.3, badgeR * oy); ctx.lineTo(badgeR * 0.3, badgeR * oy); ctx.stroke();
+      });
+      ctx.strokeStyle = "#f5b301"; ctx.lineWidth = Math.max(3, badgeR * 0.2);
+      ctx.beginPath(); ctx.moveTo(badgeR * 0.18, badgeR * 0.52); ctx.lineTo(badgeR * 0.62, -badgeR * 0.3); ctx.stroke();
+      ctx.strokeStyle = "#221a10"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(badgeR * 0.62, -badgeR * 0.3); ctx.lineTo(badgeR * 0.72, -badgeR * 0.48); ctx.stroke();
+      ctx.restore();
+    } else if (e.label === "Wife says do chores") {
+      // drawn icon: broom
+      ctx.save(); ctx.translate(badgeX, 0); ctx.rotate(0.5);
+      ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = Math.max(3.5, badgeR * 0.22); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, -badgeR * 0.72); ctx.lineTo(0, badgeR * 0.08); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-badgeR * 0.16, badgeR * 0.08);
+      ctx.lineTo(badgeR * 0.16, badgeR * 0.08);
+      ctx.lineTo(badgeR * 0.52, badgeR * 0.74);
+      ctx.lineTo(badgeR * 0.2, badgeR * 0.62);
+      ctx.lineTo(0, badgeR * 0.78);
+      ctx.lineTo(-badgeR * 0.2, badgeR * 0.62);
+      ctx.lineTo(-badgeR * 0.52, badgeR * 0.74);
+      ctx.closePath();
+      ctx.fillStyle = "#f5b301"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      ctx.strokeStyle = "#b97e00"; ctx.lineWidth = 2;
+      [-0.24, 0, 0.24].forEach(function (ox) {
+        ctx.beginPath(); ctx.moveTo(badgeR * ox * 0.4, badgeR * 0.16); ctx.lineTo(badgeR * ox, badgeR * 0.66); ctx.stroke();
+      });
+      ctx.restore();
+    } else {
+      ctx.fillStyle = e.kind === "power" || e.kind === "boss" ? "#fff" : "#221a10";
+      ctx.font = "900 " + Math.round(badgeR * 1.05) + "px system-ui, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(e.icon, badgeX, 1);
+    }
+    // label
+    var textX = -w / 2 + badgeR * 2 + 16;
+    var textW = w - badgeR * 2 - 26;
+    var weight = (e.kind === "boss" || e.kind === "power" ? "900 " : "800 ");
+    var font = weight + fs + "px system-ui, sans-serif";
+    var lines = wrapText(e.label, textW, font);
+    if (e.sub) lines.push(e.sub);
+    ctx.font = font;
+    ctx.fillStyle = e.kind === "boss" ? "#fff6e3" : "#221a10";
+    ctx.textAlign = "left";
+    var lh = fs * 1.16, startY = -(lines.length - 1) * lh / 2;
+    lines.forEach(function (line, i) {
+      if (e.sub && i === lines.length - 1) {
+        ctx.font = "700 " + Math.round(fs * 0.82) + "px system-ui, sans-serif";
+        ctx.fillStyle = "#0e7c86";
+      }
+      ctx.fillText(line, textX, startY + i * lh);
+    });
+    // sparkles on gold
+    if (e.kind === "gold") {
+      ctx.fillStyle = "#b97e00";
+      for (var i = 0; i < 3; i++) {
+        var sx = Math.sin(menuT * 4 + e.phase + i * 2.1) * w * 0.42;
+        var sy = -h / 2 - 6 + Math.cos(menuT * 5 + i * 1.7) * 5;
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(menuT * 3 + i);
+        ctx.fillRect(-1.6, -7, 3.2, 14); ctx.fillRect(-7, -1.6, 14, 3.2);
+        ctx.restore();
+      }
+    }
+    // hp pips
+    if (e.maxHp > 1) {
+      for (var p = 0; p < e.maxHp; p++) {
+        ctx.beginPath();
+        ctx.arc(-((e.maxHp - 1) * 11) / 2 + p * 22, -h / 2 - 13, 7, 0, 6.29);
+        ctx.fillStyle = p < e.hp ? "#d92323" : "rgba(34,26,16,0.2)";
+        ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#221a10"; ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function drawStamp() {
+    if (state === "menu") return;
+    var r = stampRadius();
+    var deniedShake = stamp.denied > 0 ? Math.sin(menuT * 70) * 4 : 0;
+    ctx.save();
+    ctx.translate(stamp.x + deniedShake, stamp.y);
+    // aim ring
+    ctx.setLineDash([9, 8]);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = stamp.cool <= 0 ? "rgba(217,35,35,0.85)" : "rgba(138,117,80,0.6)";
+    ctx.beginPath(); ctx.arc(0, 0, r, menuT * 0.7, menuT * 0.7 + 6.29); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(217,35,35,0.07)";
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.fill();
+    // cooldown sweep
+    if (stamp.cool > 0 && fx.rapid <= 0) {
+      ctx.lineWidth = 6; ctx.strokeStyle = "#f5b301"; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + (1 - stamp.cool / 0.55) * Math.PI * 2);
+      ctx.stroke();
+    }
+    // crosshair ticks
+    ctx.strokeStyle = "#d92323"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+    [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (d) {
+      ctx.beginPath();
+      ctx.moveTo(d[0] * 12, d[1] * 12);
+      ctx.lineTo(d[0] * 22, d[1] * 22);
+      ctx.stroke();
+    });
+    // the stamp itself: hovers, slams down
+    var lift = stamp.slam > 0 ? (1 - stamp.slam) * 46 : 30 + Math.sin(menuT * 3.4) * 4;
+    var sc = stamp.slam > 0 ? 1 + stamp.slam * 0.25 : 1;
+    ctx.translate(r * 0.34, -lift);
+    ctx.rotate(-0.22);
+    ctx.scale(sc, sc);
+    // handle
+    ctx.fillStyle = "#8a5a2b";
+    rr(-9, -52, 18, 30, 8); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#221a10"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -56, 13, 0, 6.29);
+    ctx.fillStyle = "#a96f35"; ctx.fill(); ctx.stroke();
+    // stamp block
+    rr(-44, -26, 88, 34, 7);
+    ctx.fillStyle = "#d92323"; ctx.fill();
+    ctx.lineWidth = 3.5; ctx.strokeStyle = "#221a10"; ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 21px 'Arial Black', Impact, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("NO.", 0, -8);
+    ctx.restore();
+  }
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+    drawBackground();
+    // imprints under cards
+    imprints.forEach(function (i) {
+      ctx.save();
+      ctx.translate(i.x, i.y); ctx.rotate(i.rot);
+      ctx.globalAlpha = clamp(i.life / 1.25, 0, 1) * 0.92;
+      var fs = 44 * i.scale;
+      ctx.font = "900 " + fs + "px 'Arial Black', Impact, sans-serif";
+      var tw = ctx.measureText(i.text).width;
+      ctx.lineWidth = 5; ctx.strokeStyle = "#d92323";
+      rr(-tw / 2 - 14, -fs * 0.72, tw + 28, fs * 1.44, 10); ctx.stroke();
+      ctx.fillStyle = "#d92323"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(i.text, 0, 2);
+      ctx.restore();
+    });
+    drawOrb();
+    entities.slice().sort(function (a, b) { return a.y - b.y; }).forEach(drawCard);
+    // particles (paper shreds)
+    particles.forEach(function (p) {
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    drawStamp();
+    // floaters
+    floaters.forEach(function (f) {
+      ctx.save();
+      ctx.globalAlpha = clamp(f.life / 1.15, 0, 1);
+      ctx.font = "900 " + (f.big ? 26 : 18) + "px 'Arial Black', Impact, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 5; ctx.strokeStyle = "#fff6e3";
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+  function frame(ts) {
+    var dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+    lastTs = ts;
+    if (state !== "paused") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- sizing / rotation ---------------- */
+  function resize() {
+    var rect = wrap.getBoundingClientRect();
+    var oldW = W, oldH = H;
+    W = Math.max(280, rect.width); H = Math.max(280, rect.height);
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (oldW && oldH && (oldW !== W || oldH !== H)) {
+      var sx = W / oldW, sy = H / oldH;
+      entities.forEach(function (e) { e.x *= sx; e.y *= sy; var sz = cardSize(e.kind === "bad" && e.special === "ping" ? "ping" : e.kind, e.label, e.sub); e.w = sz.w; e.h = sz.h; });
+      particles.forEach(function (p) { p.x *= sx; p.y *= sy; });
+      floaters.forEach(function (f) { f.x *= sx; f.y *= sy; });
+      imprints.forEach(function (i) { i.x *= sx; i.y *= sy; });
+      stamp.x = clamp(stamp.x * sx, 10, W - 10);
+      stamp.y = clamp(stamp.y * sy, 10, H - 10);
+    }
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 60); setTimeout(resize, 300); });
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+
+  /* ---------------- input ---------------- */
+  function pointerPos(ev) {
+    var rect = canvas.getBoundingClientRect();
+    return { x: clamp(ev.clientX - rect.left, 0, W), y: clamp(ev.clientY - rect.top, 0, H) };
+  }
+  canvas.addEventListener("pointermove", function (ev) {
+    var p = pointerPos(ev); stamp.x = p.x; stamp.y = p.y;
+  });
+  canvas.addEventListener("pointerdown", function (ev) {
+    ev.preventDefault();
+    var p = pointerPos(ev); stamp.x = p.x; stamp.y = p.y;
+    if (state === "playing") doStamp();
+    canvas.focus({ preventScroll: true });
+  });
+  canvas.addEventListener("touchmove", function (ev) { ev.preventDefault(); }, { passive: false });
+  document.addEventListener("touchmove", function (ev) {
+    if (state === "playing") ev.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener("keydown", function (ev) {
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(ev.code) >= 0) ev.preventDefault();
+    keys[ev.code] = true;
+    if (ev.repeat) return;
+    if (ev.code === "Space") {
+      if (state === "playing") doStamp();
+      else if (state === "menu" || state === "over") startGame();
+    }
+    if (ev.code === "Enter" && (state === "menu" || state === "over")) startGame();
+    if (ev.code === "KeyP" || ev.code === "Escape") togglePause();
+    if (ev.code === "KeyR" && state !== "menu") startGame();
+    if (ev.code === "KeyM") toggleMute();
+  });
+  window.addEventListener("keyup", function (ev) { keys[ev.code] = false; });
+
+  function toggleMute() {
+    muted = !muted;
+    $("muteBtn").textContent = muted ? "🔇" : "🔊";
+    if (master) master.gain.value = muted ? 0 : MASTER_VOL;
+  }
+  $("startBtn").addEventListener("click", function (ev) { ev.stopPropagation(); startGame(); });
+  $("startInner").addEventListener("click", function () { if (state === "menu") startGame(); });
+  $("againBtn").addEventListener("click", startGame);
+  $("againBtn").addEventListener("pointerenter", function () { if (state === "over") SFX.hope(); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && state === "playing" && audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  });
+  $("resumeBtn").addEventListener("click", togglePause);
+  $("pauseBtn").addEventListener("click", function () { togglePause(); this.blur(); });
+  $("muteBtn").addEventListener("click", function () { toggleMute(); this.blur(); });
+  $("restartBtn").addEventListener("click", function () { if (state !== "menu") startGame(); this.blur(); });
+
+  /* ---------------- boot ---------------- */
+  resize();
+  stamp.x = W / 2; stamp.y = H / 2 + orbR() + 90;
+  // a few decorative menu cards drifting behind the start card
+  entities.push(makeEntity("bad", BAD[BAD.length - 2], { x: Math.max(140, W * 0.2), y: H * 0.16 }));
+  entities.push(makeEntity("gold", GOLD[0], { x: Math.min(W - 110, W * 0.84), y: H * 0.2 }));
+  entities.push(makeEntity("bad", BAD[BAD.length - 1], { x: Math.min(W - 140, W * 0.8), y: H * 0.84 }));
+  entities.forEach(function (e) { e.scale = 1; });
+  updateHUD();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

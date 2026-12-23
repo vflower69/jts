@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QUACK SORT! — Chaotic QuickSort Comedy Game</title>
+  <style>
+    :root {
+      --bg-1: #161032;
+      --bg-2: #24184e;
+      --bg-3: #0f172a;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-strong: rgba(255, 255, 255, 0.14);
+      --border: rgba(255, 255, 255, 0.18);
+      --text: #fff8eb;
+      --muted: #c7c0e8;
+      --yellow: #ffd166;
+      --pink: #ff5d8f;
+      --cyan: #4cc9f0;
+      --green: #38e58d;
+      --orange: #ff9f1c;
+      --red: #ff4d4d;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: "Trebuchet MS", "Comic Sans MS", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 93, 143, 0.22), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(76, 201, 240, 0.22), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(255, 209, 102, 0.18), transparent 40%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2) 55%, var(--bg-3));
+    }
+
+    body.shake {
+      animation: screenShake 0.32s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    body.big-shake {
+      animation: bigShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-6px, 3px) rotate(-0.8deg); }
+      40% { transform: translate(6px, -4px) rotate(0.8deg); }
+      60% { transform: translate(-5px, -2px) rotate(-0.5deg); }
+      80% { transform: translate(4px, 3px) rotate(0.5deg); }
+    }
+
+    @keyframes bigShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-11px, 5px) rotate(-1.5deg); }
+      30% { transform: translate(11px, -6px) rotate(1.5deg); }
+      45% { transform: translate(-9px, -4px) rotate(-1.2deg); }
+      60% { transform: translate(9px, 5px) rotate(1.2deg); }
+      75% { transform: translate(-5px, 2px) rotate(-0.6deg); }
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: clamp(8px, 2vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.5vw, 14px);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Confetti / Effects Canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(10px, 1.8vw, 16px) clamp(12px, 2vw, 20px);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-duck {
+      font-size: clamp(28px, 4.5vw, 44px);
+      display: inline-block;
+      animation: duckBob 2.2s ease-in-out infinite;
+      filter: drop-shadow(0 4px 10px rgba(255, 209, 102, 0.45));
+    }
+
+    @keyframes duckBob {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-6px) rotate(6deg); }
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(20px, 3.8vw, 34px);
+      line-height: 1;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ffd166, #ff5d8f, #4cc9f0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 12px rgba(255, 209, 102, 0.25);
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: clamp(11px, 1.5vw, 13px);
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button, select {
+      font-family: inherit;
+      font-weight: 800;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.94);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: clamp(8px, 1.2vw, 11px) clamp(12px, 1.8vw, 16px);
+      border-radius: 14px;
+      color: #161032;
+      background: linear-gradient(180deg, #ffe08a, #ffb703);
+      box-shadow: 0 4px 0 #b87a00, 0 8px 16px rgba(0, 0, 0, 0.25);
+      font-size: clamp(12px, 1.5vw, 14px);
+      min-height: 42px;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn-pink {
+      color: #fff;
+      background: linear-gradient(180deg, #ff7aa2, #ff3e78);
+      box-shadow: 0 4px 0 #b01748, 0 8px 16px rgba(255, 62, 120, 0.3);
+    }
+
+    .btn-cyan {
+      color: #082032;
+      background: linear-gradient(180deg, #7be0ff, #2ec4f1);
+      box-shadow: 0 4px 0 #0d7ea2, 0 8px 16px rgba(46, 196, 241, 0.25);
+    }
+
+    .btn-green {
+      color: #062817;
+      background: linear-gradient(180deg, #6cf5ac, #25d366);
+      box-shadow: 0 4px 0 #0e8a3e, 0 8px 16px rgba(37, 211, 102, 0.25);
+    }
+
+    .btn-dark {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-sound.muted {
+      background: linear-gradient(180deg, #94a3b8, #64748b);
+      color: #fff;
+      box-shadow: 0 4px 0 #334155;
+    }
+
+    /* Mode & Controls Bar */
+    .controls-panel {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(10px, 1.5vw, 14px);
+      backdrop-filter: blur(12px);
+    }
+
+    @media (max-width: 820px) {
+      .controls-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 5px;
+      border-radius: 14px;
+      gap: 5px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .tab {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: clamp(12px, 1.5vw, 14px);
+      color: var(--muted);
+      background: transparent;
+      min-height: 40px;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      color: #161032;
+      background: linear-gradient(180deg, #ffe08a, #ffd166);
+      box-shadow: 0 3px 10px rgba(255, 209, 102, 0.35);
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .control-row {
+        justify-content: flex-start;
+      }
+    }
+
+    .chip-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: clamp(11px, 1.4vw, 13px);
+      min-height: 42px;
+    }
+
+    .chip-group label {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .chip-group select {
+      background: #22164a;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: clamp(11px, 1.4vw, 13px);
+    }
+
+    .speed-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      accent-color: #ffd166;
+      width: clamp(80px, 12vw, 140px);
+      cursor: pointer;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .stats-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .stat-label {
+      font-size: clamp(10px, 1.2vw, 12px);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .stat-value {
+      font-size: clamp(16px, 2.4vw, 22px);
+      font-weight: 900;
+      color: var(--yellow);
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .stat-value.rank {
+      font-size: clamp(11px, 1.5vw, 14px);
+      color: var(--cyan);
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: clamp(290px, 46dvh, 460px);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 209, 102, 0.14), transparent 58%),
+        linear-gradient(180deg, rgba(16, 12, 36, 0.72), rgba(22, 16, 50, 0.88));
+      border: 3px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(16px, 2.5vw, 28px) clamp(8px, 2vw, 20px) clamp(14px, 2vw, 22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: var(--shadow), inset 0 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Disco Spotlight */
+    .spotlight {
+      position: absolute;
+      top: -20%;
+      width: 180px;
+      height: 140%;
+      pointer-events: none;
+      background: radial-gradient(ellipse at top, rgba(255, 209, 102, 0.32), rgba(255, 93, 143, 0.12) 45%, transparent 72%);
+      transform: translateX(-50%);
+      transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+      z-index: 1;
+      filter: blur(4px);
+    }
+
+    .spotlight.active {
+      opacity: 1;
+    }
+
+    .stage-top-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.18);
+      border: 2px solid rgba(255, 209, 102, 0.45);
+      color: #ffe8a3;
+      font-size: clamp(11px, 1.5vw, 13px);
+      font-weight: 800;
+    }
+
+    .play-hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(11px, 1.4vw, 13px);
+      color: #e6e1ff;
+    }
+
+    /* Array Arena */
+    .arena {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(4px, 1vw, 12px);
+      padding-top: 72px; /* Space for pivot crown & comic speech bubbles */
+      padding-bottom: 8px;
+      min-height: 220px;
+    }
+
+    .bar-slot {
+      position: relative;
+      flex: 1 1 0;
+      max-width: 92px;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .bar-slot.dimmed {
+      opacity: 0.32;
+      filter: grayscale(0.4);
+    }
+
+    .bar-card {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      border-radius: 16px 16px 10px 10px;
+      padding: 6px 2px 8px;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+      transform-origin: bottom center;
+      touch-action: manipulation;
+    }
+
+    .bar-card:hover {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .bar-card.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 4px #4cc9f0, 0 0 26px rgba(76, 201, 240, 0.85);
+      transform: translateY(-10px) scale(1.06);
+      z-index: 12;
+    }
+
+    .bar-card.pivot {
+      border-color: #ffd166;
+      box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.7), 0 0 28px rgba(255, 209, 102, 0.75);
+      z-index: 11;
+    }
+
+    .bar-card.comparing {
+      border-color: #ff5d8f;
+      animation: nervousWobble 0.28s infinite alternate ease-in-out;
+      box-shadow: 0 0 22px rgba(255, 93, 143, 0.8);
+      z-index: 10;
+    }
+
+    .bar-card.sorted {
+      border-color: #38e58d;
+      box-shadow: 0 0 18px rgba(56, 229, 141, 0.55);
+    }
+
+    .bar-card.swapping {
+      animation: squashStretch 0.38s ease;
+    }
+
+    .bar-card.wrong {
+      animation: wrongBuzz 0.35s ease;
+      border-color: #ff4d4d !important;
+      box-shadow: 0 0 25px rgba(255, 77, 77, 0.9) !important;
+    }
+
+    @keyframes nervousWobble {
+      0% { transform: rotate(-4deg) scale(1.02, 0.98); }
+      100% { transform: rotate(4deg) scale(0.98, 1.03); }
+    }
+
+    @keyframes squashStretch {
+      0% { transform: scale(1, 1); }
+      25% { transform: scale(1.22, 0.78) translateY(8px); }
+      55% { transform: scale(0.84, 1.2) translateY(-18px); }
+      80% { transform: scale(1.1, 0.92); }
+      100% { transform: scale(1, 1); }
+    }
+
+    @keyframes wrongBuzz {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-6deg); }
+      40% { transform: translateX(8px) rotate(6deg); }
+      60% { transform: translateX(-6px) rotate(-4deg); }
+      80% { transform: translateX(6px) rotate(4deg); }
+    }
+
+    /* Pivot Crown */
+    .crown {
+      position: absolute;
+      top: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(22px, 3vw, 32px);
+      filter: drop-shadow(0 4px 8px rgba(255, 209, 102, 0.75));
+      animation: crownDrop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, crownFloat 1.8s ease-in-out 0.45s infinite;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    @keyframes crownDrop {
+      0% { transform: translate(-50%, -48px) scale(0.4) rotate(-25deg); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes crownFloat {
+      0%, 100% { transform: translate(-50%, 0) rotate(-4deg); }
+      50% { transform: translate(-50%, -5px) rotate(4deg); }
+    }
+
+    /* Character Emoji & Eyes */
+    .char-emoji {
+      font-size: clamp(18px, 3vw, 32px);
+      line-height: 1;
+      margin-bottom: 4px;
+      transition: transform 0.2s ease;
+    }
+
+    .bar-card.comparing .char-emoji,
+    .bar-card.selected .char-emoji {
+      transform: scale(1.22);
+    }
+
+    .bar-value {
+      font-size: clamp(12px, 2vw, 19px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+      line-height: 1;
+    }
+
+    .bar-badge {
+      position: absolute;
+      bottom: -22px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .bar-badge.left-zone {
+      background: rgba(76, 201, 240, 0.35);
+      color: #a6ecff;
+    }
+
+    .bar-badge.right-zone {
+      background: rgba(255, 93, 143, 0.35);
+      color: #ffc2d4;
+    }
+
+    .bar-badge.pivot-zone {
+      background: rgba(255, 209, 102, 0.35);
+      color: #ffe8a3;
+    }
+
+    /* Speech Bubbles */
+    .speech-bubble {
+      position: absolute;
+      top: -66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      color: #161032;
+      font-size: clamp(10px, 1.3vw, 12px);
+      font-weight: 900;
+      padding: 5px 8px;
+      border-radius: 12px;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      z-index: 30;
+      pointer-events: none;
+      animation: popBubble 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0;
+      border-style: solid;
+      border-color: #ffffff transparent transparent;
+    }
+
+    @keyframes popBubble {
+      0% { transform: translate(-50%, 10px) scale(0.4); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+
+    /* Floating Comic Popups */
+    .comic-pop {
+      position: fixed;
+      font-size: clamp(20px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffd166;
+      text-shadow:
+        -2px -2px 0 #161032,
+         2px -2px 0 #161032,
+        -2px  2px 0 #161032,
+         2px  2px 0 #161032,
+         0 8px 18px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 60;
+      animation: comicFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes comicFly {
+      0% { transform: translate(-50%, -50%) scale(0.3) rotate(-14deg); opacity: 0; }
+      25% { transform: translate(-50%, -70%) scale(1.22) rotate(8deg); opacity: 1; }
+      100% { transform: translate(-50%, -145%) scale(0.95) rotate(-5deg); opacity: 0; }
+    }
+
+    /* Action Toolbar inside Stage for Play/Watch */
+    .stage-actions {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 26px;
+    }
+
+    /* Narrator Ticker */
+    .narrator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: clamp(12px, 1.6vw, 15px);
+      line-height: 1.3;
+      min-height: 48px;
+    }
+
+    .narrator-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .narrator-text {
+      color: #fff3c4;
+      font-weight: 700;
+    }
+
+    /* Victory Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 26, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, #2b1d5a, #171036);
+      border: 3px solid #ffd166;
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      animation: popModal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popModal {
+      0% { transform: scale(0.6) rotate(-5deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .modal h2 {
+      margin: 6px 0;
+      font-size: clamp(24px, 5vw, 32px);
+      color: #ffd166;
+    }
+
+    .modal p {
+      color: var(--muted);
+      margin: 6px 0 16px;
+      font-size: 14px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .modal-stat {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .modal-stat strong {
+      display: block;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .modal-stat span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Compact mobile tweaks */
+    @media (max-width: 520px) {
+      .arena {
+        gap: 3px;
+        padding-top: 64px;
+      }
+      .bar-card {
+        border-width: 2px;
+        border-radius: 10px 10px 6px 6px;
+        padding: 4px 1px 6px;
+      }
+      .bar-badge {
+        font-size: 9px;
+        padding: 1px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-duck">🦆</div>
+        <div>
+          <h1>QUACK SORT!</h1>
+          <p>Turbo Sorter: Chaotic QuickSort Comedy Show</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundToggleBtn" class="btn btn-sound" title="Toggle hilarious sound effects">
+          🔊 Sound: ON
+        </button>
+        <button id="shuffleBtn" class="btn btn-cyan" title="Shuffle a brand new cast of goofballs">
+          🔀 Shuffle
+        </button>
+      </div>
+    </header>
+
+    <!-- Controls Bar -->
+    <section class="controls-panel">
+      <div class="tabs" role="tablist">
+        <button id="tabPlay" class="tab active" role="tab" aria-selected="true">🎮 Play Mode</button>
+        <button id="tabWatch" class="tab" role="tab" aria-selected="false">📺 Watch Chaos</button>
+      </div>
+
+      <div class="control-row">
+        <div class="chip-group">
+          <label for="sizeSelect">Cast:</label>
+          <select id="sizeSelect">
+            <option value="6">Tiny (6)</option>
+            <option value="8" selected>Normal (8)</option>
+            <option value="12">Big (12)</option>
+            <option value="16">Chaotic (16)</option>
+          </select>
+        </div>
+
+        <div class="chip-group">
+          <label for="pivotSelect">Pivot:</label>
+          <select id="pivotSelect">
+            <option value="right" selected>Rightmost</option>
+            <option value="left">Leftmost</option>
+            <option value="middle">Middle</option>
+            <option value="random">Random</option>
+          </select>
+        </div>
+
+        <div id="speedGroup" class="chip-group speed-wrap" style="display:none;">
+          <label for="speedSlider">Speed:</label>
+          <input id="speedSlider" type="range" min="1" max="5" value="3" />
+          <span id="speedLabel">Turbo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Stats Bar -->
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Swaps</div>
+        <div id="statSwaps" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Comparisons</div>
+        <div id="statComparisons" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Score / Streak</div>
+        <div id="statScore" class="stat-value">0 (🔥0)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Depth</div>
+        <div id="statDepth" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Silly Rank</div>
+        <div id="statRank" class="stat-value rank">Novice Duck Herder</div>
+      </div>
+    </section>
+
+    <!-- Comedy Stage -->
+    <main class="stage" id="stage">
+      <div id="spotlight" class="spotlight"></div>
+
+      <div class="stage-top-bar">
+        <div id="phasePill" class="phase-pill">👑 Partitioning active squad</div>
+        <div id="playHintBar" class="play-hint-bar">
+          Tap two characters to swap them, or lock the pivot when ≤ Pivot are on the left!
+        </div>
+      </div>
+
+      <div id="arena" class="arena" aria-label="Sorting arena"></div>
+
+      <!-- Mode-specific action buttons -->
+      <div id="playActions" class="stage-actions">
+        <button id="lockPivotBtn" class="btn btn-green">✅ Lock Pivot Partition!</button>
+        <button id="hintBtn" class="btn btn-pink">💡 Funny Hint</button>
+      </div>
+
+      <div id="watchActions" class="stage-actions" style="display:none;">
+        <button id="watchPlayPauseBtn" class="btn btn-green">▶️ Auto-Sort!</button>
+        <button id="watchStepBtn" class="btn btn-cyan">⏭️ Step Forward</button>
+      </div>
+    </main>
+
+    <!-- Narrator Ticker -->
+    <footer class="narrator">
+      <span class="narrator-icon">🎙️</span>
+      <span id="narratorText" class="narrator-text">
+        Welcome to QUACK SORT! Put everyone smaller than the crowned Pivot on the LEFT, and bigger goofballs on the RIGHT!
+      </span>
+    </footer>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="victoryModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="font-size:54px;">🏆🦆🎉</div>
+      <h2>QUACKTASTIC!</h2>
+      <p id="victorySub">You tamed the chaos! Rank earned: Lord of the Quack Sort!</p>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <strong id="modalScore">0</strong>
+          <span>Score</span>
+        </div>
+        <div class="modal-stat">
+          <strong id="modalSwaps">0</strong>
+          <span>Swaps</span>
+        </div>
+        <div class="modal-stat">
+          <strong id="modalComps">0</strong>
+          <span>Comparisons</span>
+        </div>
+      </div>
+      <button id="playAgainBtn" class="btn btn-green" style="width:100%;">🔁 Sort Another Chaotic Squad!</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. COMEDY CAST, PHRASES & RANKS
+      // ============================================================
+      const CAST = [
+        { emoji: "🦆", name: "Duck", color: "linear-gradient(180deg, #ffe066, #f59f00)" },
+        { emoji: "🐐", name: "Goat", color: "linear-gradient(180deg, #ff9ebb, #e64980)" },
+        { emoji: "🍕", name: "Pizza", color: "linear-gradient(180deg, #ffb74d, #e8590c)" },
+        { emoji: "😾", name: "Cat", color: "linear-gradient(180deg, #b197fc, #7048e8)" },
+        { emoji: "🫠", name: "Slime", color: "linear-gradient(180deg, #63e6be, #0ca678)" },
+        { emoji: "🎩", name: "Hat", color: "linear-gradient(180deg, #74c0fc, #1c7ed6)" },
+        { emoji: "🦩", name: "Flamingo", color: "linear-gradient(180deg, #faa2c1, #d6336c)" },
+        { emoji: "🌮", name: "Taco", color: "linear-gradient(180deg, #ffd43b, #d9480f)" },
+        { emoji: "🐸", name: "Frog", color: "linear-gradient(180deg, #a9e34b, #5c940d)" },
+        { emoji: "🦖", name: "Dino", color: "linear-gradient(180deg, #66d9e8, #1098ad)" },
+        { emoji: "🥸", name: "Prof", color: "linear-gradient(180deg, #e599f7, #9c36b5)" },
+        { emoji: "🍩", name: "Donut", color: "linear-gradient(180deg, #ffc078, #f76707)" },
+        { emoji: "🦀", name: "Crab", color: "linear-gradient(180deg, #ff8787, #c92a2a)" },
+        { emoji: "🐔", name: "Chicken", color: "linear-gradient(180deg, #ffe8a1, #e67700)" },
+        { emoji: "🐙", name: "Octopus", color: "linear-gradient(180deg, #d0bfff, #6741d9)" },
+        { emoji: "🥑", name: "Avo", color: "linear-gradient(180deg, #c0eb75, #2b8a3e)" }
+      ];
+
+      const TRASH_TALK = [
+        "Whoa!", "Pick me!", "Too big!", "Move it!", "Noooo!",
+        "I'm the captain now!", "QUACK!", "Excuse me?!", "Outta my way!",
+        "I'm too fancy!", "Hold my feathers!", "YEEET!", "Not my hat!"
+      ];
+
+      const RANKS = [
+        { min: 0, title: "Novice Duck Herder" },
+        { min: 150, title: "Squeaky Intern" },
+        { min: 350, title: "Pivot Apprentice" },
+        { min: 650, title: "Chaos Wrangler" },
+        { min: 1000, title: "Pivot Wizard" },
+        { min: 1500, title: "Lord of the Quack Sort" }
+      ];
+
+      const SPEED_LABELS = {
+        1: "Snail Mode",
+        2: "Chill Duck",
+        3: "Turbo",
+        4: "Zoomies",
+        5: "HYPERSPEED"
+      };
+      const SPEED_MS = {
+        1: 950,
+        2: 600,
+        3: 340,
+        4: 170,
+        5: 75
+      };
+
+      // ============================================================
+      // 2. WEB AUDIO API HILARIOUS SOUND ENGINE
+      // ============================================================
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        quack() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(520 + Math.random() * 140, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.11);
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(900, now);
+          filter.Q.value = 3.5;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(filter).connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }
+
+        boing() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.19);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.27);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        }
+
+        slideWhistle(up = true) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(up ? 320 : 1200, now);
+          osc.frequency.exponentialRampToValueAtTime(up ? 1350 : 280, now + 0.28);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        }
+
+        wrongBuzzer() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = [190, 175, 130];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            const t = now + i * 0.11;
+            osc.frequency.setValueAtTime(freq, t);
+            osc.frequency.linearRampToValueAtTime(freq - 20, t + 0.1);
+            gain.gain.setValueAtTime(0.16, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.13);
+          });
+        }
+
+        fanfare() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "square";
+            const t = now + i * 0.09;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.3);
+          });
+        }
+
+        lockIn() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [440, 660, 880].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            const t = now + i * 0.06;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.16, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.19);
+          });
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      // ============================================================
+      // 3. CONFETTI / STARBURST CANVAS ENGINE
+      // ============================================================
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      let particles = [];
+
+      function resizeFx() {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeFx);
+      resizeFx();
+
+      function spawnConfetti(x, y, count = 28, emojiBurst = false) {
+        const colors = ["#ffd166", "#ff5d8f", "#4cc9f0", "#38e58d", "#ff9f1c", "#ffffff"];
+        const emojis = ["🦆", "⭐", "🎉", "✨", "👑", "🔥"];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 8;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.5,
+            size: emojiBurst ? 18 + Math.random() * 10 : 6 + Math.random() * 7,
+            color: colors[i % colors.length],
+            emoji: emojiBurst ? emojis[i % emojis.length] : null,
+            life: 1,
+            decay: 0.015 + Math.random() * 0.02,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.25
+          });
+        }
+      }
+
+      function tickFx() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.rot += p.vrot;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.life);
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          if (p.emoji) {
+            fxCtx.font = `${p.size}px serif`;
+            fxCtx.textAlign = "center";
+            fxCtx.textBaseline = "middle";
+            fxCtx.fillText(p.emoji, 0, 0);
+          } else {
+            fxCtx.fillStyle = p.color;
+            fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          }
+          fxCtx.restore();
+        }
+        requestAnimationFrame(tickFx);
+      }
+      requestAnimationFrame(tickFx);
+
+      function triggerShake(big = false) {
+        const cls = big ? "big-shake" : "shake";
+        document.body.classList.remove("shake", "big-shake");
+        void document.body.offsetWidth;
+        document.body.classList.add(cls);
+        setTimeout(() => document.body.classList.remove(cls), 460);
+      }
+
+      function comicPopup(text, x, y, color = "#ffd166") {
+        const el = document.createElement("div");
+        el.className = "comic-pop";
+        el.textContent = text;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.color = color;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 880);
+      }
+
+      // ============================================================
+      // 4. GAME STATE & DOM REFS
+      // ============================================================
+      const arena = document.getElementById("arena");
+      const spotlight = document.getElementById("spotlight");
+      const narratorText = document.getElementById("narratorText");
+      const phasePill = document.getElementById("phasePill");
+      const playHintBar = document.getElementById("playHintBar");
+      const statSwaps = document.getElementById("statSwaps");
+      const statComparisons = document.getElementById("statComparisons");
+      const statScore = document.getElementById("statScore");
+      const statDepth = document.getElementById("statDepth");
+      const statRank = document.getElementById("statRank");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const tabPlay = document.getElementById("tabPlay");
+      const tabWatch = document.getElementById("tabWatch");
+      const sizeSelect = document.getElementById("sizeSelect");
+      const pivotSelect = document.getElementById("pivotSelect");
+      const speedGroup = document.getElementById("speedGroup");
+      const speedSlider = document.getElementById("speedSlider");
+      const speedLabel = document.getElementById("speedLabel");
+      const playActions = document.getElementById("playActions");
+      const watchActions = document.getElementById("watchActions");
+      const lockPivotBtn = document.getElementById("lockPivotBtn");
+      const hintBtn = document.getElementById("hintBtn");
+      const watchPlayPauseBtn = document.getElementById("watchPlayPauseBtn");
+      const watchStepBtn = document.getElementById("watchStepBtn");
+      const victoryModal = document.getElementById("victoryModal");
+      const victorySub = document.getElementById("victorySub");
+      const modalScore = document.getElementById("modalScore");
+      const modalSwaps = document.getElementById("modalSwaps");
+      const modalComps = document.getElementById("modalComps");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+
+      let mode = "play"; // "play" | "watch"
+      let items = [];
+      let sortedSet = new Set();
+      let stack = []; // subarrays { low, high, depth }
+      let activeRange = null;
+      let pivotIndex = -1;
+      let selectedIndex = -1;
+      let comparingIndices = [];
+      let speechBubbles = {}; // index -> text
+      let swaps = 0;
+      let comparisons = 0;
+      let score = 0;
+      let streak = 0;
+      let currentDepth = 0;
+
+      // Watch Mode state
+      let watchQueue = [];
+      let watchTimer = null;
+      let watchPlaying = false;
+
+      // ============================================================
+      // 5. HELPERS
+      // ============================================================
+      function say(msg) {
+        narratorText.textContent = msg;
+      }
+
+      function getRankTitle() {
+        let rank = RANKS[0].title;
+        for (const r of RANKS) {
+          if (score >= r.min) rank = r.title;
+        }
+        return rank;
+      }
+
+      function updateStats() {
+        statSwaps.textContent = swaps;
+        statComparisons.textContent = comparisons;
+        statScore.textContent = `${score} (🔥${streak})`;
+        statDepth.textContent = currentDepth;
+        statRank.textContent = getRankTitle();
+      }
+
+      function pickPivotIndex(low, high) {
+        const strat = pivotSelect.value;
+        if (strat === "left") return low;
+        if (strat === "middle") return Math.floor((low + high) / 2);
+        if (strat === "random") return low + Math.floor(Math.random() * (high - low + 1));
+        return high;
+      }
+
+      function randomTrash() {
+        return TRASH_TALK[Math.floor(Math.random() * TRASH_TALK.length)];
+      }
+
+      function showBubble(idx, text, duration = 900) {
+        speechBubbles[idx] = text;
+        renderArena();
+        setTimeout(() => {
+          if (speechBubbles[idx] === text) {
+            delete speechBubbles[idx];
+            renderArena();
+          }
+        }, duration);
+      }
+
+      function getBarCenter(idx) {
+        const card = arena.querySelector(`[data-idx="${idx}"]`);
+        if (!card) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const r = card.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
+
+      function generateArray(count) {
+        const values = Array.from({ length: count }, (_, i) => i + 1);
+        for (let i = values.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [values[i], values[j]] = [values[j], values[i]];
+        }
+        // Avoid already sorted array
+        if (values.every((v, i) => v === i + 1) && values.length > 1) {
+          [values[0], values[1]] = [values[1], values[0]];
+        }
+        return values.map((val, idx) => {
+          const cast = CAST[(val - 1) % CAST.length];
+          return {
+            id: `${val}-${idx}-${Math.random()}`,
+            value: val,
+            emoji: cast.emoji,
+            name: cast.name,
+            color: cast.color
+          };
+        });
+      }
+
+      // ============================================================
+      // 6. INITIALIZATION & RESET
+      // ============================================================
+      function resetGame() {
+        stopWatch();
+        victoryModal.classList.remove("open");
+        const count = parseInt(sizeSelect.value, 10);
+        items = generateArray(count);
+        sortedSet = new Set();
+        swaps = 0;
+        comparisons = 0;
+        score = 0;
+        streak = 0;
+        currentDepth = 0;
+        selectedIndex = -1;
+        comparingIndices = [];
+        speechBubbles = {};
+
+        if (mode === "play") {
+          stack = [{ low: 0, high: items.length - 1, depth: 1 }];
+          nextPlayPartition();
+        } else {
+          activeRange = null;
+          pivotIndex = -1;
+          buildWatchSteps();
+          phasePill.textContent = "📺 Ready for Auto-Sort Chaos!";
+          playHintBar.textContent = "Hit Auto-Sort or Step Forward to watch Quick Sort lose its mind!";
+          say("Watch Mode armed! Adjust the Speed slider from Snail Mode to HYPERSPEED CHAOS.");
+          renderArena();
+        }
+        updateStats();
+      }
+
+      // ============================================================
+      // 7. RENDERING
+      // ============================================================
+      function renderArena(swappedPair = [], wrongIdx = -1) {
+        arena.innerHTML = "";
+        const maxVal = items.length || 1;
+        const arenaHeight = Math.max(150, Math.min(260, window.innerHeight * 0.34));
+
+        items.forEach((item, idx) => {
+          const slot = document.createElement("div");
+          slot.className = "bar-slot";
+          if (activeRange && (idx < activeRange.low || idx > activeRange.high) && !sortedSet.has(idx)) {
+            slot.classList.add("dimmed");
+          }
+
+          const card = document.createElement("div");
+          card.className = "bar-card";
+          card.dataset.idx = idx;
+          card.style.background = item.color;
+          const heightPct = 0.28 + (item.value / maxVal) * 0.72;
+          card.style.height = `${Math.round(heightPct * arenaHeight)}px`;
+
+          if (idx === pivotIndex) card.classList.add("pivot");
+          if (idx === selectedIndex) card.classList.add("selected");
+          if (comparingIndices.includes(idx)) card.classList.add("comparing");
+          if (sortedSet.has(idx)) card.classList.add("sorted");
+          if (swappedPair.includes(idx)) card.classList.add("swapping");
+          if (idx === wrongIdx) card.classList.add("wrong");
+
+          // Crown on Pivot
+          if (idx === pivotIndex && !sortedSet.has(idx)) {
+            const crown = document.createElement("div");
+            crown.className = "crown";
+            crown.textContent = "👑";
+            card.appendChild(crown);
+          }
+
+          // Comic speech bubble
+          if (speechBubbles[idx]) {
+            const bubble = document.createElement("div");
+            bubble.className = "speech-bubble";
+            bubble.textContent = speechBubbles[idx];
+            card.appendChild(bubble);
+          }
+
+          const emojiEl = document.createElement("div");
+          emojiEl.className = "char-emoji";
+          emojiEl.textContent = item.emoji;
+
+          const valEl = document.createElement("div");
+          valEl.className = "bar-value";
+          valEl.textContent = item.value;
+
+          card.appendChild(emojiEl);
+          card.appendChild(valEl);
+
+          // Tiny zone badge in Play Mode
+          if (mode === "play" && activeRange && pivotIndex !== -1 && idx >= activeRange.low && idx <= activeRange.high) {
+            const badge = document.createElement("div");
+            if (idx === pivotIndex) {
+              badge.className = "bar-badge pivot-zone";
+              badge.textContent = "PIVOT";
+            } else if (items[idx].value <= items[pivotIndex].value) {
+              badge.className = "bar-badge left-zone";
+              badge.textContent = "≤ P";
+            } else {
+              badge.className = "bar-badge right-zone";
+              badge.textContent = "> P";
+            }
+            card.appendChild(badge);
+          }
+
+          card.addEventListener("click", () => handleBarClick(idx));
+          slot.appendChild(card);
+          arena.appendChild(slot);
+        });
+
+        // Position disco spotlight over Pivot
+        requestAnimationFrame(() => {
+          if (pivotIndex !== -1 && items[pivotIndex]) {
+            const pCard = arena.querySelector(`[data-idx="${pivotIndex}"]`);
+            if (pCard) {
+              const stageRect = document.getElementById("stage").getBoundingClientRect();
+              const pRect = pCard.getBoundingClientRect();
+              spotlight.style.left = `${pRect.left - stageRect.left + pRect.width / 2}px`;
+              spotlight.classList.add("active");
+              return;
+            }
+          }
+          spotlight.classList.remove("active");
+        });
+      }
+
+      // ============================================================
+      // 8. PLAY MODE LOGIC
+      // ============================================================
+      function nextPlayPartition() {
+        while (stack.length > 0) {
+          const range = stack.pop();
+          if (range.low >= range.high) {
+            if (range.low === range.high) sortedSet.add(range.low);
+            continue;
+          }
+          activeRange = range;
+          currentDepth = range.depth;
+          pivotIndex = pickPivotIndex(range.low, range.high);
+          selectedIndex = -1;
+          sfx.slideWhistle(true);
+          phasePill.textContent = `👑 Partition [${range.low + 1}..${range.high + 1}] — Pivot = ${items[pivotIndex].emoji} ${items[pivotIndex].value}`;
+          playHintBar.textContent = `Tap two bars to swap! Put ≤ ${items[pivotIndex].value} on the LEFT and > ${items[pivotIndex].value} on the RIGHT, then tap Lock Pivot!`;
+          say(`Spotlight on ${items[pivotIndex].emoji} #${items[pivotIndex].value}! Herding everyone smaller to the left and bigger to the right.`);
+          showBubble(pivotIndex, "I'm the captain now!", 1300);
+          renderArena();
+          updateStats();
+          return;
+        }
+
+        // All sorted!
+        activeRange = null;
+        pivotIndex = -1;
+        for (let i = 0; i < items.length; i++) sortedSet.add(i);
+        renderArena();
+        celebrateVictory();
+      }
+
+      function handleBarClick(idx) {
+        if (mode !== "play" || !activeRange) return;
+        if (idx < activeRange.low || idx > activeRange.high) {
+          sfx.wrongBuzzer();
+          triggerShake(false);
+          say("Hey! That goofball is outside the active spotlight zone!");
+          renderArena([], idx);
+          return;
+        }
+
+        sfx.quack();
+        if (selectedIndex === -1) {
+          selectedIndex = idx;
+          showBubble(idx, randomTrash(), 900);
+          renderArena();
+          return;
+        }
+
+        if (selectedIndex === idx) {
+          selectedIndex = -1;
+          renderArena();
+          return;
+        }
+
+        // Perform swap
+        const a = selectedIndex;
+        const b = idx;
+        selectedIndex = -1;
+        comparisons++;
+        swaps++;
+
+        [items[a], items[b]] = [items[b], items[a]];
+        if (pivotIndex === a) pivotIndex = b;
+        else if (pivotIndex === b) pivotIndex = a;
+
+        sfx.boing();
+        triggerShake(false);
+        const pos = getBarCenter(b);
+        comicPopup(Math.random() > 0.5 ? "BOING!" : "YEET!", pos.x, pos.y - 30, "#4cc9f0");
+        score += 15;
+        streak++;
+        say(`Swapped ${items[a].emoji} #${items[a].value} and ${items[b].emoji} #${items[b].value}! Keep partitioning around #${items[pivotIndex].value}.`);
+        renderArena([a, b]);
+        updateStats();
+      }
+
+      function isPartitionValid() {
+        if (!activeRange || pivotIndex === -1) return false;
+        const pv = items[pivotIndex].value;
+        for (let i = activeRange.low; i < pivotIndex; i++) {
+          if (items[i].value > pv) return { ok: false, badIdx: i, reason: `${items[i].emoji} #${items[i].value} is BIGGER than Pivot #${pv} — move it to the RIGHT!` };
+        }
+        for (let i = pivotIndex + 1; i <= activeRange.high; i++) {
+          if (items[i].value < pv) return { ok: false, badIdx: i, reason: `${items[i].emoji} #${items[i].value} is SMALLER than Pivot #${pv} — move it to the LEFT!` };
+        }
+        return { ok: true };
+      }
+
+      lockPivotBtn.addEventListener("click", () => {
+        if (mode !== "play" || !activeRange) return;
+        const check = isPartitionValid();
+        if (!check.ok) {
+          sfx.wrongBuzzer();
+          triggerShake(true);
+          streak = 0;
+          score = Math.max(0, score - 10);
+          updateStats();
+          say(`OOPS! ${check.reason}`);
+          const pos = getBarCenter(check.badIdx);
+          comicPopup("OOPS!", pos.x, pos.y - 40, "#ff4d4d");
+          showBubble(check.badIdx, "Wrong side!", 1200);
+          renderArena([], check.badIdx);
+          return;
+        }
+
+        // Valid partition!
+        sfx.lockIn();
+        const pos = getBarCenter(pivotIndex);
+        spawnConfetti(pos.x, pos.y, 32, false);
+        comicPopup("PIVOT POWER!", pos.x, pos.y - 45, "#38e58d");
+        sortedSet.add(pivotIndex);
+        score += 100 + streak * 10;
+        streak++;
+
+        const { low, high, depth } = activeRange;
+        if (pivotIndex + 1 <= high) stack.push({ low: pivotIndex + 1, high, depth: depth + 1 });
+        if (low <= pivotIndex - 1) stack.push({ low, high: pivotIndex - 1, depth: depth + 1 });
+
+        updateStats();
+        nextPlayPartition();
+      });
+
+      hintBtn.addEventListener("click", () => {
+        if (mode !== "play" || !activeRange) return;
+        const check = isPartitionValid();
+        if (check.ok) {
+          sfx.quack();
+          say("Everything is already in the right zone! Smash that green Lock Pivot button!");
+          comicPopup("LOCK IT!", window.innerWidth / 2, window.innerHeight * 0.45, "#38e58d");
+        } else {
+          sfx.quack();
+          showBubble(check.badIdx, "Swap me!", 1300);
+          say(`Hint: ${check.reason}`);
+          renderArena([], check.badIdx);
+        }
+      });
+
+      function celebrateVictory() {
+        sfx.fanfare();
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        spawnConfetti(w * 0.25, h * 0.4, 55, true);
+        spawnConfetti(w * 0.75, h * 0.4, 55, true);
+        spawnConfetti(w * 0.5, h * 0.3, 65, false);
+        comicPopup("QUACKTASTIC!", w * 0.5, h * 0.38, "#ffd166");
+        phasePill.textContent = "🎉 FULLY SORTED! PURE GENIUS!";
+        say("Standing ovation! Every single duck, goat, and pizza is in perfect sorted harmony!");
+
+        modalScore.textContent = score;
+        modalSwaps.textContent = swaps;
+        modalComps.textContent = comparisons;
+        victorySub.textContent = `Rank earned: ${getRankTitle()}!`;
+        victoryModal.classList.add("open");
+      }
+
+      // ============================================================
+      // 9. WATCH MODE (STEP-BY-STEP AUTO-SORT CHAOS)
+      // ============================================================
+      function buildWatchSteps() {
+        watchQueue = [];
+        const arr = items.map(x => ({ ...x }));
+
+        function qs(low, high, depth) {
+          if (low > high) return;
+          if (low === high) {
+            watchQueue.push({ type: "sorted", idx: low, depth, msg: `${arr[low].emoji} #${arr[low].value} is a lonely legend — already sorted!` });
+            return;
+          }
+          const pIdx = high;
+          const pVal = arr[pIdx].value;
+          watchQueue.push({ type: "pivot", low, high, pivot: pIdx, depth, msg: `Spotlighting Pivot ${arr[pIdx].emoji} #${pVal}!` });
+
+          let i = low - 1;
+          for (let j = low; j < high; j++) {
+            watchQueue.push({ type: "compare", low, high, pivot: pIdx, a: j, b: pIdx, depth, msg: `Comparing ${arr[j].emoji} #${arr[j].value} with Pivot #${pVal}...` });
+            if (arr[j].value <= pVal) {
+              i++;
+              if (i !== j) {
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+                watchQueue.push({ type: "swap", low, high, pivot: pIdx, a: i, b: j, depth, msg: `BOING! Swapped ${arr[i].emoji} #${arr[i].value} into the Left (≤ Pivot) zone!` });
+              }
+            }
+          }
+          const finalP = i + 1;
+          if (finalP !== high) {
+            [arr[finalP], arr[high]] = [arr[high], arr[finalP]];
+            watchQueue.push({ type: "swap", low, high, pivot: finalP, a: finalP, b: high, depth, msg: `Pivot ${arr[finalP].emoji} #${arr[finalP].value} drops into its throne!` });
+          }
+          watchQueue.push({ type: "sorted", idx: finalP, depth, msg: `LOCKED IN! ${arr[finalP].emoji} #${arr[finalP].value} is in its final home forever!` });
+
+          qs(low, finalP - 1, depth + 1);
+          qs(finalP + 1, high, depth + 1);
+        }
+
+        qs(0, arr.length - 1, 1);
+        watchQueue.push({ type: "done" });
+      }
+
+      function executeWatchStep() {
+        if (watchQueue.length === 0) {
+          stopWatch();
+          return;
+        }
+        const step = watchQueue.shift();
+        comparingIndices = [];
+
+        if (step.type === "pivot") {
+          activeRange = { low: step.low, high: step.high, depth: step.depth };
+          currentDepth = step.depth;
+          pivotIndex = step.pivot;
+          sfx.slideWhistle(true);
+          showBubble(pivotIndex, "Watch this!", 700);
+          phasePill.textContent = `👑 Pivot: ${items[pivotIndex].emoji} #${items[pivotIndex].value}`;
+          say(step.msg);
+          renderArena();
+        } else if (step.type === "compare") {
+          comparisons++;
+          comparingIndices = [step.a, step.b];
+          sfx.quack();
+          say(step.msg);
+          renderArena();
+        } else if (step.type === "swap") {
+          swaps++;
+          score += 10;
+          [items[step.a], items[step.b]] = [items[step.b], items[step.a]];
+          pivotIndex = step.pivot;
+          sfx.boing();
+          const pos = getBarCenter(step.b);
+          comicPopup("SWAPPED!", pos.x, pos.y - 30, "#ff5d8f");
+          say(step.msg);
+          renderArena([step.a, step.b]);
+        } else if (step.type === "sorted") {
+          sortedSet.add(step.idx);
+          sfx.lockIn();
+          const pos = getBarCenter(step.idx);
+          spawnConfetti(pos.x, pos.y, 18, false);
+          say(step.msg);
+          renderArena();
+        } else if (step.type === "done") {
+          stopWatch();
+          activeRange = null;
+          pivotIndex = -1;
+          for (let i = 0; i < items.length; i++) sortedSet.add(i);
+          renderArena();
+          celebrateVictory();
+        }
+        updateStats();
+      }
+
+      function startWatch() {
+        if (watchQueue.length === 0) return;
+        watchPlaying = true;
+        watchPlayPauseBtn.textContent = "⏸️ Pause";
+        const delay = SPEED_MS[speedSlider.value];
+        watchTimer = setInterval(executeWatchStep, delay);
+      }
+
+      function stopWatch() {
+        watchPlaying = false;
+        watchPlayPauseBtn.textContent = "▶️ Auto-Sort!";
+        if (watchTimer) {
+          clearInterval(watchTimer);
+          watchTimer = null;
+        }
+      }
+
+      watchPlayPauseBtn.addEventListener("click", () => {
+        if (watchPlaying) stopWatch();
+        else startWatch();
+      });
+
+      watchStepBtn.addEventListener("click", () => {
+        stopWatch();
+        executeWatchStep();
+      });
+
+      speedSlider.addEventListener("input", () => {
+        speedLabel.textContent = SPEED_LABELS[speedSlider.value];
+        if (watchPlaying) {
+          stopWatch();
+          startWatch();
+        }
+      });
+
+      // ============================================================
+      // 10. UI EVENTS
+      // ============================================================
+      soundToggleBtn.addEventListener("click", () => {
+        sfx.enabled = !sfx.enabled;
+        soundToggleBtn.textContent = sfx.enabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+        soundToggleBtn.classList.toggle("muted", !sfx.enabled);
+        if (sfx.enabled) sfx.quack();
+      });
+
+      shuffleBtn.addEventListener("click", () => {
+        sfx.slideWhistle(false);
+        resetGame();
+      });
+
+      sizeSelect.addEventListener("change", resetGame);
+      pivotSelect.addEventListener("change", resetGame);
+      playAgainBtn.addEventListener("click", resetGame);
+
+      tabPlay.addEventListener("click", () => {
+        mode = "play";
+        tabPlay.classList.add("active");
+        tabWatch.classList.remove("active");
+        playActions.style.display = "flex";
+        watchActions.style.display = "none";
+        speedGroup.style.display = "none";
+        resetGame();
+      });
+
+      tabWatch.addEventListener("click", () => {
+        mode = "watch";
+        tabWatch.classList.add("active");
+        tabPlay.classList.remove("active");
+        playActions.style.display = "none";
+        watchActions.style.display = "flex";
+        speedGroup.style.display = "inline-flex";
+        resetGame();
+      });
+
+      window.addEventListener("resize", () => renderArena());
+
+      // Start the comedy show!
+      resetGame();
+    })();
+  </script>
+</body>
+</html>
