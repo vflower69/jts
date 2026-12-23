@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smash Court Pro - Commercial Badminton Arcade</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #060911;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 4px solid #30363d;
+            background: #0d1117;
+        }
+        canvas {
+            display: block;
+            background: #111827;
+            cursor: crosshair;
+        }
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+        .team-score {
+            font-size: 26px;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        #player-score { color: #3fb950; }
+        #opponent-score { color: #f85149; }
+        #rally-container {
+            text-align: center;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 22px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        #rally-count {
+            font-size: 22px;
+            color: #f0883e;
+        }
+        #rally-label {
+            font-size: 11px;
+            color: #8b949e;
+        }
+        #menu-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(9, 13, 22, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.3s ease;
+        }
+        h1 {
+            font-size: 44px;
+            margin: 0 0 10px 0;
+            background: linear-gradient(45deg, #f0883e, #58a6ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        p {
+            color: #8b949e;
+            font-size: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 460px;
+            line-height: 1.5;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+        }
+        .btn {
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 14px 36px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(35, 134, 54, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:hover {
+            background: #2ea043;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(35, 134, 54, 0.6);
+        }
+        .btn-danger {
+            background: #da3633;
+            box-shadow: 0 4px 12px rgba(218, 54, 51, 0.4);
+        }
+        .btn-danger:hover {
+            background: #f85149;
+            box-shadow: 0 6px 16px rgba(248, 81, 73, 0.6);
+        }
+        #controls-hint {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #8b949e;
+            text-align: center;
+            border-top: 1px solid #30363d;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="ui-overlay">
+            <div class="team-score">PLAYER <span id="player-score">0</span></div>
+            <div id="rally-container">
+                <div id="rally-count">0</div>
+                <div id="rally-label">Shuttle Rally</div>
+            </div>
+            <div class="team-score">CPU <span id="opponent-score">0</span></div>
+        </div>
+
+        <div id="menu-overlay">
+            <h1>Smash Court Pro</h1>
+            <p>High-speed arcade badminton with fast-paced hockey physics! Control your racket via Mouse, Touch, or WASD/Arrow keys. Execute powerful smashes!</p>
+            <div class="btn-group">
+                <button class="btn" id="start-btn">Serve Match</button>
+                <button class="btn btn-danger" id="exit-btn" style="display:none;">Main Menu</button>
+            </div>
+            <div id="controls-hint">
+                <strong>Controls:</strong> Mouse / Touch to move & position racket | Click / Tap or SPACE for Power Smash<br>
+                <strong>Keyboard:</strong> WASD / Arrows to Move | SPACE for Smash / Clear Shot
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="520"></canvas>
+    </div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// --- SYNTHESIZED WEB AUDIO API SOUND ENGINE ---
+let audioCtx = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+const SoundFX = {
+    playSmash: function(power = 1) {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320 * power, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now + 0.14);
+        gain.gain.setValueAtTime(0.35 * power, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+    },
+    playShuttleHit: function() {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(650, now);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.06);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+    },
+    playScore: function() {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, i) => {
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + (i * 0.08));
+            gain.gain.setValueAtTime(0.28, now + (i * 0.08));
+            gain.gain.exponentialRampToValueAtTime(0.01, now + (i * 0.08) + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + (i * 0.08));
+            osc.stop(now + (i * 0.08) + 0.3);
+        });
+    },
+    playCheer: function() {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let bufferSize = audioCtx.sampleRate * 0.75;
+        let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        let output = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            output[i] = Math.random() * 2 - 1;
+        }
+        let whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = buffer;
+        let filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600, now);
+        filter.Q.setValueAtTime(1.4, now);
+
+        let gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
+
+        whiteNoise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        whiteNoise.start(now);
+    },
+    playWhistle: function() {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2800, now);
+        osc.frequency.setValueAtTime(3200, now + 0.12);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+    }
+};
+
+// Game Dimensions
+const WIDTH = 900;
+const HEIGHT = 520;
+
+// Game State
+let gameState = 'MENU'; // MENU, PLAYING, POINT_OVER, GAMEOVER
+let playerScore = 0;
+let cpuScore = 0;
+let rallyCount = 0;
+
+// Entities
+let shuttle = {
+    x: WIDTH / 2,
+    y: HEIGHT / 2,
+    vx: 0,
+    vy: 0,
+    radius: 10,
+    speed: 8
+};
+
+let player = {
+    x: 200,
+    y: HEIGHT / 2,
+    vx: 0,
+    vy: 0,
+    radius: 20,
+    speed: 7.2,
+    color: '#3fb950'
+};
+
+let cpu = {
+    x: WIDTH - 200,
+    y: HEIGHT / 2,
+    vx: 0,
+    vy: 0,
+    radius: 20,
+    speed: 5.2,
+    color: '#f85149'
+};
+
+// Input state
+const input = {
+    x: 200,
+    y: HEIGHT / 2,
+    active: false,
+    keys: {},
+    smashing: false
+};
+
+// Event Listeners
+window.addEventListener('keydown', e => {
+    input.keys[e.code] = true;
+    if (e.code === 'Space') input.smashing = true;
+});
+
+window.addEventListener('keyup', e => {
+    input.keys[e.code] = false;
+    if (e.code === 'Space') input.smashing = false;
+});
+
+canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    input.x = e.clientX - rect.left;
+    input.y = e.clientY - rect.top;
+    input.active = true;
+});
+
+canvas.addEventListener('mousedown', () => {
+    input.smashing = true;
+});
+
+canvas.addEventListener('mouseup', () => {
+    input.smashing = false;
+});
+
+canvas.addEventListener('touchmove', e => {
+    const rect = canvas.getBoundingClientRect();
+    if (e.touches.length > 0) {
+        input.x = e.touches[0].clientX - rect.left;
+        input.y = e.touches[0].clientY - rect.top;
+        input.active = true;
+        input.smashing = true;
+    }
+    e.preventDefault();
+}, { passive: false });
+
+canvas.addEventListener('touchstart', e => {
+    const rect = canvas.getBoundingClientRect();
+    if (e.touches.length > 0) {
+        input.x = e.touches[0].clientX - rect.left;
+        input.y = e.touches[0].clientY - rect.top;
+        input.active = true;
+        input.smashing = true;
+    }
+    e.preventDefault();
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => {
+    input.smashing = false;
+});
+
+document.getElementById('start-btn').addEventListener('click', () => {
+    initAudio();
+    SoundFX.playWhistle();
+    startGame();
+});
+
+document.getElementById('exit-btn').addEventListener('click', () => {
+    initAudio();
+    gotoMenu();
+});
+
+function startGame() {
+    document.getElementById('menu-overlay').style.opacity = '0';
+    setTimeout(() => {
+        document.getElementById('menu-overlay').style.display = 'none';
+        document.getElementById('exit-btn').style.display = 'inline-block';
+    }, 300);
+    playerScore = 0;
+    cpuScore = 0;
+    rallyCount = 0;
+    updateUI();
+    resetRally(true);
+    gameState = 'PLAYING';
+    lastTime = performance.now();
+    requestAnimationFrame(gameLoop);
+}
+
+function gotoMenu() {
+    gameState = 'MENU';
+    let overlay = document.getElementById('menu-overlay');
+    overlay.style.display = 'flex';
+    overlay.style.opacity = '1';
+    overlay.querySelector('h1').textContent = 'Smash Court Pro';
+    overlay.querySelector('p').textContent = 'High-speed arcade badminton with fast-paced hockey physics! Control your racket via Mouse, Touch, or WASD/Arrow keys.';
+    document.getElementById('start-btn').textContent = 'Serve Match';
+    document.getElementById('exit-btn').style.display = 'none';
+}
+
+function resetRally(playerServes = true) {
+    shuttle.x = playerServes ? 250 : WIDTH - 250;
+    shuttle.y = HEIGHT / 2;
+    let angle = (Math.random() - 0.5) * 0.5 + (playerServes ? 0 : Math.PI);
+    let speed = 7.5;
+    shuttle.vx = Math.cos(angle) * speed;
+    shuttle.vy = Math.sin(angle) * speed;
+    rallyCount = 0;
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById('player-score').textContent = playerScore;
+    document.getElementById('opponent-score').textContent = cpuScore;
+    document.getElementById('rally-count').textContent = rallyCount;
+}
+
+function scorePoint(winner) {
+    gameState = 'POINT_OVER';
+
+    if (winner === 'player') {
+        playerScore++;
+    } else {
+        cpuScore++;
+    }
+
+    SoundFX.playScore();
+    SoundFX.playCheer();
+    updateUI();
+
+    let overlay = document.getElementById('menu-overlay');
+    overlay.style.display = 'flex';
+    overlay.style.opacity = '1';
+    overlay.querySelector('h1').textContent = winner === 'player' ? 'Point Player!' : 'Point CPU!';
+    overlay.querySelector('p').textContent = winner === 'player' ? 'Lightning smash right past the defender!' : 'CPU returns a blistering drop shot!';
+    document.getElementById('start-btn').textContent = 'Next Serve';
+    document.getElementById('exit-btn').style.display = 'inline-block';
+
+    if (playerScore >= 5 || cpuScore >= 5) {
+        gameState = 'GAMEOVER';
+        let matchWinner = playerScore > cpuScore ? 'Player Wins the Match!' : 'CPU Wins the Match!';
+        overlay.querySelector('h1').textContent = 'Match Over';
+        overlay.querySelector('p').textContent = `${matchWinner} Final Score: ${playerScore} - ${cpuScore}`;
+        document.getElementById('start-btn').textContent = 'Play Again';
+    }
+}
+
+// Main Game Loop
+let lastTime = 0;
+
+function gameLoop(timestamp) {
+    let dt = (timestamp - lastTime) / 1000;
+    if (dt > 0.1) dt = 0.1;
+    lastTime = timestamp;
+
+    if (gameState === 'PLAYING') {
+        update(dt);
+        render();
+        requestAnimationFrame(gameLoop);
+    } else if (gameState === 'POINT_OVER') {
+        render();
+        requestAnimationFrame(gameLoop);
+    }
+}
+
+function update(dt) {
+    // --- PLAYER MOVEMENT ---
+    let moveX = 0;
+    let moveY = 0;
+
+    if (input.keys['KeyW'] || input.keys['ArrowUp']) moveY -= 1;
+    if (input.keys['KeyS'] || input.keys['ArrowDown']) moveY += 1;
+    if (input.keys['KeyA'] || input.keys['ArrowLeft']) moveX -= 1;
+    if (input.keys['KeyD'] || input.keys['ArrowRight']) moveX += 1;
+
+    if (moveX !== 0 || moveY !== 0) {
+        let len = Math.hypot(moveX, moveY);
+        player.vx = (moveX / len) * player.speed;
+        player.vy = (moveY / len) * player.speed;
+        input.active = false;
+    } else if (input.active) {
+        let dx = input.x - player.x;
+        let dy = input.y - player.y;
+        let dist = Math.hypot(dx, dy);
+        if (dist > 3) {
+            let speedFactor = Math.min(dist / 15, 1) * player.speed;
+            player.vx = (dx / dist) * speedFactor;
+            player.vy = (dy / dist) * speedFactor;
+        } else {
+            player.vx = 0;
+            player.vy = 0;
+        }
+    } else {
+        player.vx *= 0.82;
+        player.vy *= 0.82;
+    }
+
+    player.x += player.vx;
+    player.y += player.vy;
+
+    // Constrain Player to left side of court
+    player.x = Math.max(35, Math.min(WIDTH / 2 - 45, player.x));
+    player.y = Math.max(45, Math.min(HEIGHT - 45, player.y));
+
+    // --- CPU AI MOVEMENT ---
+    let targetCpuX = WIDTH - 220;
+    let targetCpuY = shuttle.y;
+
+    if (shuttle.x > WIDTH / 3) {
+        targetCpuX = shuttle.x;
+        targetCpuY = shuttle.y;
+    }
+
+    let cdx = targetCpuX - cpu.x;
+    let cdy = targetCpuY - cpu.y;
+    let cdist = Math.hypot(cdx, cdy);
+    if (cdist > 2) {
+        cpu.vx = (cdx / cdist) * cpu.speed;
+        cpu.vy = (cdy / cdist) * cpu.speed;
+    } else {
+        cpu.vx = 0;
+        cpu.vy = 0;
+    }
+
+    cpu.x += cpu.vx;
+    cpu.y += cpu.vy;
+
+    cpu.x = Math.max(WIDTH / 2 + 45, Math.min(WIDTH - 35, cpu.x));
+    cpu.y = Math.max(45, Math.min(HEIGHT - 45, cpu.y));
+
+    // --- SHUTTLECOCK PHYSICS ---
+    shuttle.x += shuttle.vx;
+    shuttle.y += shuttle.vy;
+
+    // Slight air drag for realistic badminton shuttle float
+    shuttle.vx *= 0.995;
+    shuttle.vy *= 0.995;
+
+    // Wall bounces (Top & Bottom)
+    if (shuttle.y - shuttle.radius < 35) {
+        shuttle.y = 35 + shuttle.radius;
+        shuttle.vy *= -1;
+        SoundFX.playShuttleHit();
+    }
+    if (shuttle.y + shuttle.radius > HEIGHT - 35) {
+        shuttle.y = HEIGHT - 35 - shuttle.radius;
+        shuttle.vy *= -1;
+        SoundFX.playShuttleHit();
+    }
+
+    // --- RACKET & SHUTTLE COLLISIONS ---
+    checkPaddleCollision(player, true);
+    checkPaddleCollision(cpu, false);
+
+    // --- SCORE / BOUNDS CHECK ---
+    if (shuttle.x < 20) {
+        scorePoint('cpu');
+    } else if (shuttle.x > WIDTH - 20) {
+        scorePoint('player');
+    }
+}
+
+function checkPaddleCollision(paddle, isPlayer) {
+    let dx = shuttle.x - paddle.x;
+    let dy = shuttle.y - paddle.y;
+    let dist = Math.hypot(dx, dy);
+    let minDist = paddle.radius + shuttle.radius + 2;
+
+    if (dist < minDist) {
+        rallyCount++;
+        updateUI();
+
+        let angle = Math.atan2(dy, dx);
+        let baseSpeed = 8.5 + Math.min(rallyCount * 0.32, 7.5);
+
+        if (isPlayer && input.smashing) {
+            baseSpeed *= 1.5;
+            angle *= 0.55; // sharp bullet trajectory
+            SoundFX.playSmash(1.6);
+        } else if (!isPlayer && shuttle.x > WIDTH - 320) {
+            baseSpeed *= 1.35;
+            SoundFX.playSmash(1.3);
+        } else {
+            SoundFX.playShuttleHit();
+        }
+
+        shuttle.vx = Math.cos(angle) * baseSpeed;
+        shuttle.vy = Math.sin(angle) * baseSpeed;
+
+        if (isPlayer && shuttle.vx < 2) shuttle.vx = 2;
+        if (!isPlayer && shuttle.vx > -2) shuttle.vx = -2;
+
+        shuttle.x = paddle.x + Math.cos(angle) * minDist;
+        shuttle.y = paddle.y + Math.sin(angle) * minDist;
+    }
+}
+
+// Render Graphics
+function render() {
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    // Badminton Court Green / Dark Floor Surface
+    ctx.fillStyle = '#0f291e';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Court White Boundary Lines
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(35, 35, WIDTH - 70, HEIGHT - 70);
+
+    // Center Service Lines & Alley boxes
+    ctx.beginPath();
+    ctx.moveTo(WIDTH / 4, 35);
+    ctx.lineTo(WIDTH / 4, HEIGHT - 35);
+    ctx.moveTo((WIDTH / 4) * 3, 35);
+    ctx.lineTo((WIDTH / 4) * 3, HEIGHT - 35);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(35, HEIGHT / 2);
+    ctx.lineTo(WIDTH - 35, HEIGHT / 2);
+    ctx.stroke();
+
+    // Center Badminton Net (Mesh pattern)
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(WIDTH / 2 - 8, 35, 16, HEIGHT - 70);
+
+    ctx.strokeStyle = '#e6edf3';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(WIDTH / 2, 35);
+    ctx.lineTo(WIDTH / 2, HEIGHT - 35);
+    ctx.stroke();
+
+    // Net mesh grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1;
+    for (let ny = 50; ny < HEIGHT - 35; ny += 15) {
+        ctx.beginPath();
+        ctx.moveTo(WIDTH / 2 - 8, ny);
+        ctx.lineTo(WIDTH / 2 + 8, ny);
+        ctx.stroke();
+    }
+
+    // --- DRAW SHUTTLECOCK ---
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(shuttle.x, shuttle.y, shuttle.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Cork head
+    ctx.fillStyle = '#d29034';
+    ctx.beginPath();
+    ctx.arc(shuttle.x - shuttle.vx * 0.15, shuttle.y - shuttle.vy * 0.15, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // --- DRAW PLAYERS ---
+    drawPlayer(player);
+    drawPlayer(cpu);
+}
+
+function drawPlayer(p) {
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Helmet / Cap
+    ctx.fillStyle = '#0d1117';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y - 3, p.radius * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Badminton Racket indicator
+    let aimAngle = Math.atan2(shuttle.y - p.y, shuttle.x - p.x);
+    let racketX = p.x + Math.cos(aimAngle) * (p.radius + 9);
+    let racketY = p.y + Math.sin(aimAngle) * (p.radius + 9);
+
+    ctx.strokeStyle = '#f0f6fc';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(racketX, racketY, 9, 0, Math.PI * 2);
+    ctx.stroke();
+}
+</script>
+
+</body>
+</html>

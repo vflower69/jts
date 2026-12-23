@@ -1,5 +1,298 @@
-if (window.location.hostname !== "jimothytracker.org") {
-      document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Chill Out Lab</title>
+<meta name="claude:search" content="A small chemistry game for students with sound effects. Read a reaction, decide if it takes in heat (endothermic) or gives off heat (exothermic), then predict how far the thermometer moves. A cartoon beaker shivers or sweats. Ten rounds drawn from 36 reactions, with explanations, energy diagrams, streak points and a final rank. Bright icy-blue and coral look.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: one centered column. Top bar with sound toggle, then header stats, a stage with beaker + thermometer, a reaction card, big answer buttons, a bonus prediction panel, and a feedback panel. */
+:root {
+  --bg: #eef8fb;
+  --panel: #ffffff;
+  --ink: #12323f;
+  --ink-soft: #4d6b78;
+  --line: #cfe4ec;
+  --cold: #1c8fc4;
+  --cold-soft: #d6eefa;
+  --hot: #e8553d;
+  --hot-soft: #fde3dd;
+  --good: #1f9d63;
+  --bad: #c9362c;
+  --liquid: #8fd4ee;
+  --font-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e2230; --panel: #16303f; --ink: #e8f6fb; --ink-soft: #9cbccb; --line: #2a4859;
+    --cold: #5cc3f0; --cold-soft: #17415a; --hot: #ff8266; --hot-soft: #51281f;
+    --good: #4cd08f; --bad: #ff7b6e; --liquid: #4aa8d0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e2230; --panel: #16303f; --ink: #e8f6fb; --ink-soft: #9cbccb; --line: #2a4859;
+  --cold: #5cc3f0; --cold-soft: #17415a; --hot: #ff8266; --hot-soft: #51281f;
+  --good: #4cd08f; --bad: #ff7b6e; --liquid: #4aa8d0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-block: 16px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 8vw, 2.9rem); font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 600; }
+h3 { font-size: 1.2rem; font-weight: 600; }
+p { margin: 0; }
+.panel { background: var(--panel); border: 2px solid var(--line); border-radius: 22px; padding: 20px; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--cold); outline-offset: 3px; }
+.btn {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; border: 0; border-radius: 16px;
+  padding: 14px 20px; color: #fff; background: var(--cold); box-shadow: 0 5px 0 rgba(0,0,0,.22);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.22); }
+.btn.hot { background: var(--hot); }
+.btn.ghost { background: var(--panel); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+.topbar { display: flex; justify-content: flex-end; }
+.sound { font-family: var(--font-display); font-weight: 600; font-size: .95rem; color: var(--ink); background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 4px 14px; display: inline-flex; align-items: center; gap: 8px; }
+.sound svg { width: 20px; height: 20px; stroke: var(--ink); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sound .waves { transition: opacity .15s; }
+.sound[aria-pressed="false"] .waves { opacity: 0; }
+.sound[aria-pressed="false"] .x { opacity: 1; }
+.sound .x { opacity: 0; }
+
+/* start screen */
+.hero { display: grid; grid-template-columns: 130px 1fr; gap: 20px; align-items: center; }
+.hero > * { min-width: 0; }
+.lede { color: var(--ink-soft); margin-top: 8px; }
+.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.rule { border-radius: 16px; padding: 14px; }
+.rule h3 { font-size: 1.1rem; }
+.rule p { font-size: .92rem; margin-top: 4px; }
+.rule.cold { background: var(--cold-soft); }
+.rule.cold h3 { color: var(--cold); }
+.rule.hot { background: var(--hot-soft); }
+.rule.hot h3 { color: var(--hot); }
+.tip { margin-top: 14px; font-weight: 800; }
+.start-row { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.small { font-size: .9rem; color: var(--ink-soft); }
+
+/* HUD */
+.hud { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pill { font-family: var(--font-display); font-weight: 600; background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 4px 14px; font-variant-numeric: tabular-nums; }
+.pill b { color: var(--cold); }
+.bar { flex: 1 1 120px; height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--cold); border-radius: 99px; transition: width .3s; }
+
+/* stage */
+.stage { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: center; }
+.stage > * { min-width: 0; }
+.stage-art { display: flex; gap: 6px; align-items: flex-end; justify-content: center; }
+#mascotHolder { width: 100px; flex: none; }
+.card-name { font-family: var(--font-display); font-size: clamp(1.35rem, 5vw, 1.8rem); font-weight: 600; text-wrap: balance; line-height: 1.2; }
+.card-desc { color: var(--ink-soft); margin-top: 8px; }
+.q { font-weight: 800; margin-top: 12px; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.answers .btn { display: flex; flex-direction: column; gap: 2px; align-items: center; text-align: center; }
+.answers .btn span { font-family: var(--font-body); font-weight: 600; font-size: .85rem; opacity: .92; }
+.keys { text-align: center; }
+.predict { display: flex; flex-direction: column; gap: 12px; }
+.predict .answers .btn { padding: 12px 10px; font-size: 1.05rem; }
+
+/* mascot */
+.mascot .liquid { fill: var(--liquid); transition: fill .4s; }
+.mascot.cold .liquid { fill: #7fd0f5; }
+.mascot.hot .liquid { fill: #ff9a7e; }
+.mascot .shell { fill: var(--panel); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.mascot .face { stroke: var(--ink); fill: none; stroke-width: 3.5; stroke-linecap: round; }
+.mascot .eye { fill: var(--ink); }
+.mascot .cheek { fill: #ff8aa6; opacity: .55; }
+.mascot .extra { opacity: 0; transition: opacity .3s; }
+.mascot.cold .extra.c, .mascot.hot .extra.h { opacity: 1; }
+.mascot.cold { animation: shiver .18s linear infinite; }
+.mascot.hot { animation: bob .5s ease-in-out infinite; }
+.mascot.idle { animation: bob 2.4s ease-in-out infinite; }
+@keyframes shiver { 0% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } 100% { transform: translateX(-1.5px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.merc { fill: var(--hot); transition: y .9s cubic-bezier(.3,1.4,.5,1), height .9s cubic-bezier(.3,1.4,.5,1); }
+.therm-line { fill: var(--panel); stroke: var(--ink); stroke-width: 3; }
+.therm-text { font-family: var(--font-display); font-weight: 600; fill: var(--ink-soft); font-size: 11px; }
+
+/* feedback */
+.verdict { display: inline-block; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; padding: 4px 14px; border-radius: 99px; color: #fff; }
+.verdict.ok { background: var(--good); }
+.verdict.no { background: var(--bad); }
+.fb { display: flex; flex-direction: column; gap: 12px; }
+.fb-row { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 16px; align-items: center; }
+.fb-text { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fb-type { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
+.fb-type.endo { color: var(--cold); }
+.fb-type.exo { color: var(--hot); }
+.predline { background: var(--bg); border-radius: 12px; padding: 10px 14px; font-size: .95rem; }
+.diagram text { font-family: var(--font-body); font-weight: 800; font-size: 11px; fill: var(--ink-soft); }
+.diagram .lvl { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.diagram .arrow { fill: none; stroke-width: 3; stroke-linecap: round; }
+
+/* end */
+.score-big { font-family: var(--font-display); font-size: 3.4rem; font-weight: 700; color: var(--cold); line-height: 1; font-variant-numeric: tabular-nums; }
+.missed { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.missed li { background: var(--bg); border-radius: 12px; padding: 10px 14px; font-size: .95rem; }
+.missed b { font-family: var(--font-display); }
+.tag { font-weight: 800; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+.tag.endo { color: var(--cold); }
+.tag.exo { color: var(--hot); }
+.pop { animation: pop .35s ease-out; }
+@keyframes pop { 0% { transform: scale(.94); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 480px) {
+  .hero { grid-template-columns: 96px 1fr; gap: 12px; }
+  .stage { grid-template-columns: 138px 1fr; gap: 12px; }
+  #mascotHolder { width: 76px; }
+  .fb-row { grid-template-columns: 1fr; }
+  .rules { grid-template-columns: 1fr; }
+  .answers .btn { padding: 12px 8px; font-size: 1.02rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot, .pop { animation: none !important; }
+  .merc, .bar i, .btn { transition: none; }
+}
+</style>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <button class="sound" id="muteBtn" aria-pressed="true" aria-label="Sound effects">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9z"></path>
+        <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path>
+        <path class="x" d="M17 9l5 6M22 9l-5 6"></path>
+      </svg>
+      <span id="muteLbl">Sound on</span>
+    </button>
+  </div>
+
+  <!-- START -->
+  <section id="start" class="panel">
+    <div class="hero">
+      <div id="heroMascot"></div>
+      <div>
+        <h1>Chill Out Lab</h1>
+        <p class="lede">Beaker Bud needs your help. Read each reaction and decide: does it take heat in or give heat out? Then predict how far the thermometer moves.</p>
+      </div>
+    </div>
+    <div class="rules">
+      <div class="rule cold">
+        <h3>Endothermic</h3>
+        <p>Heat goes <b>in</b> to the reaction. The surroundings get <b>colder</b>. Products hold more energy (ΔH is positive).</p>
+      </div>
+      <div class="rule hot">
+        <h3>Exothermic</h3>
+        <p>Heat goes <b>out</b> of the reaction. The surroundings get <b>warmer</b>. Products hold less energy (ΔH is negative).</p>
+      </div>
+    </div>
+    <p class="tip">Memory trick: ENDO = heat goes IN. EXO = heat EXits.</p>
+    <p class="small" style="margin-top:6px">Many rounds have a bonus question. Surroundings start at 20 °C, and a big change means more than 10 °C.</p>
+    <div class="start-row">
+      <button class="btn" id="playBtn">Start 10 rounds</button>
+      <span class="small">Tip: use the left and right arrow keys to answer, and the number keys 1 to 4 for bonus questions.</span>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" hidden>
+    <div class="hud" style="margin-bottom:16px">
+      <span class="pill">Round <b id="rNum">1</b>/10</span>
+      <span class="pill">Score <b id="score">0</b></span>
+      <span class="pill">Streak <b id="streak">0</b></span>
+      <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    </div>
+
+    <div class="panel stage pop" id="card">
+      <div class="stage-art">
+        <div id="mascotHolder"></div>
+        <svg id="therm" width="60" height="140" viewBox="0 0 60 140" role="img" aria-label="Thermometer of the surroundings">
+          <rect class="therm-line" x="9" y="4" width="14" height="108" rx="7"></rect>
+          <circle class="therm-line" cx="16" cy="118" r="13"></circle>
+          <rect x="3" y="105" width="26" height="26" fill="var(--panel)"></rect>
+          <circle cx="16" cy="118" r="9" fill="var(--hot)" id="bulb"></circle>
+          <rect class="merc" id="merc" x="12" y="60" width="8" height="52" rx="4"></rect>
+          <g stroke="var(--ink-soft)" stroke-width="2" stroke-linecap="round">
+            <line x1="26" y1="16" x2="31" y2="16"></line><line x1="26" y1="64" x2="31" y2="64"></line><line x1="26" y1="106" x2="31" y2="106"></line>
+          </g>
+          <text class="therm-text" x="34" y="20">40°</text>
+          <text class="therm-text" x="34" y="68">20°</text>
+          <text class="therm-text" x="34" y="110">0°</text>
+        </svg>
+      </div>
+      <div>
+        <h2 class="card-name" id="cName"></h2>
+        <p class="card-desc" id="cDesc"></p>
+        <p class="q">Heat in, or heat out?</p>
+      </div>
+    </div>
+
+    <div class="answers" id="answers" style="margin-top:16px">
+      <button class="btn" id="endoBtn">Endothermic<span>takes heat in, gets colder</span></button>
+      <button class="btn hot" id="exoBtn">Exothermic<span>gives heat out, gets warmer</span></button>
+    </div>
+    <p class="small keys" id="keys" style="margin-top:12px">Press the left arrow for endothermic, the right arrow for exothermic.</p>
+
+    <div class="panel predict pop" id="predict" hidden style="margin-top:16px">
+      <div>
+        <h3>Bonus: predict the thermometer</h3>
+        <p class="small" style="margin-top:4px">The surroundings start at 20 °C. In a typical demo, where does the temperature go? Big means more than 10 °C of change.</p>
+      </div>
+      <div class="answers" id="pgrid">
+        <button class="btn" data-p="bigdrop">1. Big drop<span>more than 10 °C lower</span></button>
+        <button class="btn" data-p="smalldrop">2. Small drop<span>up to 10 °C lower</span></button>
+        <button class="btn hot" data-p="smallrise">3. Small rise<span>up to 10 °C higher</span></button>
+        <button class="btn hot" data-p="bigrise">4. Big rise<span>more than 10 °C higher</span></button>
+      </div>
+    </div>
+
+    <div class="panel fb pop" id="fb" hidden style="margin-top:16px">
+      <div><span class="verdict" id="verdict"></span> <span class="small" id="points"></span></div>
+      <div class="fb-row">
+        <div class="fb-text">
+          <div class="fb-type" id="fbType"></div>
+          <p id="fbWhy"></p>
+          <p class="predline" id="predLine" hidden></p>
+        </div>
+        <svg class="diagram" id="diagram" viewBox="0 0 190 130" role="img" aria-label="Energy diagram"></svg>
+      </div>
+      <button class="btn" id="nextBtn">Next reaction</button>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="panel" hidden>
+    <div class="hero">
+      <div id="endMascot"></div>
+      <div>
+        <p class="tag" style="color:var(--ink-soft)">Final score</p>
+        <div class="score-big" id="finalScore">0</div>
+        <h2 id="rank" style="margin-top:8px"></h2>
+      </div>
+    </div>
+    <p id="endMsg" class="lede" style="margin-top:14px"></p>
+    <div id="missedWrap" hidden style="margin-top:16px">
+      <h3>Worth another look</h3>
+      <ul class="missed" id="missed"></ul>
+    </div>
+    <div class="start-row">
+      <button class="btn" id="againBtn">Play again</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
 (function () {
   /* p = temperature bucket for the bonus question (bigdrop, smalldrop, smallrise, bigrise), pn = note shown after it */
   var ITEMS = [
@@ -410,3 +703,6 @@ if (window.location.hostname !== "jimothytracker.org") {
     }
   });
 })();
+</script>
+
+</body></html>

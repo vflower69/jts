@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Jimothy's Clam Hunt</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a3a5c;
+            color: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 600px;
+            max-height: 800px;
+            background: #2b2b2b;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px;
+            background: rgba(0,0,0,0.3);
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #b0c4de;
+        }
+        .message-board {
+            text-align: center;
+            padding: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f1c40f;
+            min-height: 50px;
+        }
+        .play-area {
+            position: relative;
+            flex-grow: 1;
+            background: #4a3b32;
+            overflow: hidden;
+        }
+        .rock {
+            position: absolute;
+            width: 90px;
+            height: 80px;
+            background: #7f8c8d;
+            border-radius: 50% 50% 45% 45%;
+            box-shadow: inset -5px -5px 0px rgba(0,0,0,0.3), 0 8px 15px rgba(0,0,0,0.4);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            transition: transform 0.2s, top 0.1s ease, left 0.1s ease;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+        .rock.raised {
+            transform: translate(-50%, -90%);
+        }
+        .item {
+            position: absolute;
+            width: 90px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 10;
+        }
+        h1 { color: #f1c40f; margin-bottom: 10px; font-size: 1.8rem; }
+        p { color: #ddd; margin-bottom: 20px; line-height: 1.4; }
+        button {
+            background: #e67e22;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        button:active { background: #d35400; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="header">
+        <div>Score: <span id="score">0</span></div>
+        <div>Round <span id="round">1</span></div>
+        <div>High Score: <span id="highscore">0</span></div>
+    </div>
+
+    <div class="message-board" id="message">Watch closely where the Clam is!</div>
+
+    <div class="play-area" id="playArea">
+        <div id="item0" class="item"></div>
+        <div id="item1" class="item"></div>
+        <div id="item2" class="item"></div>
+
+        <div id="rock0" class="rock" onclick="selectRock(0)">🪨</div>
+        <div id="rock1" class="rock" onclick="selectRock(1)">🪨</div>
+        <div id="rock2" class="rock" onclick="selectRock(2)">🪨</div>
+    </div>
+
+    <div id="startModal" class="overlay">
+        <h1>🦝 Jimothy's Clam Hunt</h1>
+        <p>Help Jimothy the Raccoon find his favorite treat!</p>
+        <p>1. Watch where the 🦪 Clam is hidden under the rocks.<br>
+           2. Keep your eye on it as the rocks shuffle rapidly.<br>
+           3. Tap the right rock to feed Jimothy. Avoid the 🦀 Crabs!</p>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+</div>
+
+<script>
+let score = 0;
+let round = 1;
+let highScore = 0;
+let clamIndex = 0;
+let rockPositions = [0, 1, 2]; // Tracks which rock slot is where
+let isShuffling = false;
+let canPick = false;
+
+const slots = [
+    { x: 20, y: 50 },
+    { x: 50, y: 50 },
+    { x: 80, y: 50 }
+];
+
+function updatePositions() {
+    for (let i = 0; i < 3; i++) {
+        const slotIdx = rockPositions[i];
+        const rock = document.getElementById(`rock${i}`);
+        const item = document.getElementById(`item${i}`);
+        
+        rock.style.left = `${slots[slotIdx].x}%`;
+        rock.style.top = `${slots[slotIdx].y}%`;
+        
+        item.style.left = `${slots[slotIdx].x}%`;
+        item.style.top = `${slots[slotIdx].y}%`;
+    }
+}
+
+function startGame() {
+    score = 0;
+    round = 1;
+    document.getElementById('score').innerText = score;
+    document.getElementById('round').innerText = round;
+    document.getElementById('startModal').classList.add('hidden');
+    startRound();
+}
+
+function startRound() {
+    canPick = false;
+    isShuffling = false;
+    document.getElementById('message').innerText = "Watch closely where the Clam is!";
+
+    // Assign Clam to random rock, Crabs to others
+    clamIndex = Math.floor(Math.random() * 3);
+    for (let i = 0; i < 3; i++) {
+        document.getElementById(`item${i}`).innerText = (i === clamIndex) ? '🦪' : '🦀';
+        document.getElementById(`rock${i}`).classList.add('raised');
+    }
+
+    rockPositions = [0, 1, 2];
+    updatePositions();
+
+    // Hide items and start shuffle after reveal
+    setTimeout(() => {
+        for (let i = 0; i < 3; i++) {
+            document.getElementById(`rock${i}`).classList.remove('raised');
+        }
+        setTimeout(shuffleRocks, 800);
+    }, 1800);
+}
+
+function shuffleRocks() {
+    isShuffling = true;
+    document.getElementById('message').innerText = "Shuffling...";
+
+    let shufflesLeft = 8 + (round * 2); // Faster & longer each round
+    let speed = Math.max(180, 450 - (round * 30));
+
+    let interval = setInterval(() => {
+        // Swap two random rock positions
+        let a = Math.floor(Math.random() * 3);
+        let b = (a + 1 + Math.floor(Math.random() * 2)) % 3;
+
+        let temp = rockPositions[a];
+        rockPositions[a] = rockPositions[b];
+        rockPositions[b] = temp;
+
+        updatePositions();
+        shufflesLeft--;
+
+        if (shufflesLeft <= 0) {
+            clearInterval(interval);
+            isShuffling = false;
+            canPick = true;
+            document.getElementById('message').innerText = "Which rock is hiding the Clam?";
+        }
+    }, speed);
+}
+
+function selectRock(index) {
+    if (!canPick || isShuffling) return;
+    canPick = false;
+
+    // Lift chosen rock
+    document.getElementById(`rock${index}`).classList.add('raised');
+
+    if (index === clamIndex) {
+        score += 10;
+        if (score > highScore) highScore = score;
+        document.getElementById('score').innerText = score;
+        document.getElementById('highscore').innerText = highScore;
+        document.getElementById('message').innerText = "🎉 You found the Clam! Jimothy is happy!";
+        
+        setTimeout(() => {
+            round++;
+            document.getElementById('round').innerText = round;
+            startRound();
+        }, 1800);
+    } else {
+        document.getElementById('message').innerText = "🦀 Ouch! A Crab pinched Jimothy! Game Over.";
+        setTimeout(() => {
+            document.getElementById('startModal').classList.remove('hidden');
+        }, 2000);
+    }
+}
+</script>
+</body>
+</html>

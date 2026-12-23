@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Save Jimothy: Discovery Park Adventure</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #fff;
+            overflow: hidden;
+        }
+        h1 {
+            margin: 5px 0;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        #game-container {
+            position: relative;
+            width: 400px;
+            height: 600px;
+            background: #e0f7fa;
+            border: 4px solid #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            overflow: hidden;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="%23c8e6c9"/><circle cx="50" cy="100" r="30" fill="%23a5d6a7" opacity="0.5"/><circle cx="330" cy="450" r="45" fill="%23a5d6a7" opacity="0.5"/><path d="M0,520 Q200,490 400,520 L400,600 L0,600 Z" fill="%2381c784"/></svg>');
+            background-size: cover;
+        }
+        .ui-panel {
+            margin-top: 10px;
+            display: flex;
+            gap: 15px;
+        }
+        button {
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+        }
+        button:hover {
+            background-color: #f57c00;
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        #instructions {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 400px;
+            padding: 0 10px;
+            color: #b2ebf2;
+        }
+        #message-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+        }
+        #message-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #message-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Save Jimothy!</h1>
+    <div id="instructions">Draw a single protective line around Jimothy to shield him from the swarming mosquitoes for 5 seconds!</div>
+
+    <div id="game-container">
+        <canvas id="gameCanvas" width="400" height="600"></canvas>
+        <div id="message-overlay">
+            <div id="message-title">Discovery Park</div>
+            <div id="message-subtitle" style="margin-bottom: 20px; font-size: 1.1rem; padding: 0 20px;">Protect Jimothy from the aggressive mosquitoes!</div>
+            <button id="start-btn">Start Level</button>
+        </div>
+    </div>
+
+    <div class="ui-panel">
+        <button id="clear-btn">Clear Line</button>
+        <button id="retry-btn">Reset</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('message-overlay');
+        const messageTitle = document.getElementById('message-title');
+        const messageSubtitle = document.getElementById('message-subtitle');
+        const startBtn = document.getElementById('start-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const retryBtn = document.getElementById('retry-btn');
+
+        // Game States: 'READY', 'DRAWING', 'PLAYING', 'WON', 'LOST'
+        let gameState = 'READY';
+
+        // Jimothy object (Triangular face, round body, long legs, short tail, arched back)
+        let jimothy = {
+            x: 200,
+            y: 420,
+            radius: 24,
+            vx: 0,
+            vy: 0,
+            isHit: false
+        };
+
+        // Mosquitoes array
+        let mosquitoes = [];
+        const mosquitoCount = 8;
+
+        // User drawn line points
+        let currentLine = [];
+        let drawnLines = []; // Array of line strokes
+
+        let survivalTimer = 0;
+        const targetSurvivalTime = 300; // 5 seconds at 60fps
+
+        function initLevel() {
+            jimothy = { x: 200, y: 420, radius: 24, vx: 0, vy: 0, isHit: false };
+            mosquitoes = [];
+            for (let i = 0; i < mosquitoCount; i++) {
+                // Spawn mosquitoes around the edges
+                let angle = Math.random() * Math.PI * 2;
+                let dist = 220 + Math.random() * 50;
+                mosquitoes.push({
+                    x: jimothy.x + Math.cos(angle) * dist,
+                    y: jimothy.y + Math.sin(angle) * dist,
+                    speed: 1.2 + Math.random() * 0.8,
+                    wingPhase: Math.random() * Math.PI
+                });
+            }
+            drawnLines = [];
+            currentLine = [];
+            survivalTimer = 0;
+        }
+
+        // --- Drawing Handling ---
+        let isDrawing = false;
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function startDrawing(e) {
+            if (gameState !== 'READY') return;
+            isDrawing = true;
+            currentLine = [];
+            const pos = getMousePos(e);
+            currentLine.push(pos);
+            e.preventDefault();
+        }
+
+        function draw(e) {
+            if (!isDrawing || gameState !== 'READY') return;
+            const pos = getMousePos(e);
+            currentLine.push(pos);
+            e.preventDefault();
+        }
+
+        function stopDrawing() {
+            if (!isDrawing || gameState !== 'READY') return;
+            isDrawing = false;
+            if (currentLine.length > 1) {
+                drawnLines.push([...currentLine]);
+            }
+            currentLine = [];
+        }
+
+        clearBtn.addEventListener('click', () => {
+            if (gameState === 'READY') {
+                drawnLines = [];
+            }
+        });
+
+        retryBtn.addEventListener('click', () => {
+            gameState = 'READY';
+            initLevel();
+            overlay.style.display = 'flex';
+            overlay.classList.remove('hidden');
+            messageTitle.innerText = "Discovery Park";
+            messageSubtitle.innerText = "Protect Jimothy from the aggressive mosquitoes!";
+            startBtn.innerText = "Start Level";
+        });
+
+        startBtn.addEventListener('click', () => {
+            if (gameState === 'READY') {
+                gameState = 'PLAYING';
+                overlay.classList.add('hidden');
+                setTimeout(() => { overlay.style.display = 'none'; }, 300);
+            }
+        });
+
+        // --- Physics & Collision Helper ---
+        function lineIntersectsCircle(p1, p2, center, radius) {
+            let dx = p2.x - p1.x;
+            let dy = p2.y - p1.y;
+            let len = Math.sqrt(dx * dx + dy * dy);
+            if (len === 0) return false;
+            
+            // Vector from p1 to center
+            let cx = center.x - p1.x;
+            let cy = center.y - p1.y;
+            
+            // Project center onto line segment
+            let t = (cx * dx + cy * dy) / (len * len);
+            t = Math.max(0, Math.min(1, t));
+            
+            let nearestX = p1.x + t * dx;
+            let nearestY = p1.y + t * dy;
+            
+            let distX = center.x - nearestX;
+            let distY = center.y - nearestY;
+            return (distX * distX + distY * distY) <= (radius * radius);
+        }
+
+        function checkLineCollisionWithPoint(pt, radius) {
+            for (let stroke of drawnLines) {
+                for (let i = 0; i < stroke.length - 1; i++) {
+                    if (lineIntersectsCircle(stroke[i], stroke[i+1], pt, radius)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // --- Jimothy Rendering (Custom Raccoon) ---
+        function drawJimothy(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Long Legs
+            ctx.strokeStyle = '#4e342e';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            // Back legs
+            ctx.beginPath();
+            ctx.moveTo(-10, 15); ctx.lineTo(-14, 32);
+            ctx.moveTo(10, 15); ctx.lineTo(14, 32);
+            ctx.stroke();
+
+            // Short Tail with rings
+            ctx.fillStyle = '#795548';
+            ctx.beginPath();
+            ctx.arc(-22, 5, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#3e2723';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(-22, 5, 8, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Round Body with arched back
+            ctx.fillStyle = '#8d6e63';
+            ctx.beginPath();
+            ctx.ellipse(0, 5, 20, 16, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#4e342e';
+            ctx.stroke();
+
+            // Belly fluff patch
+            ctx.fillStyle = '#d7ccc8';
+            ctx.beginPath();
+            ctx.ellipse(4, 8, 10, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Triangular Face
+            ctx.fillStyle = '#8d6e63';
+            ctx.beginPath();
+            ctx.moveTo(12, -18);
+            ctx.lineTo(28, -2);
+            ctx.lineTo(8, 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Raccoon Bandit Mask
+            ctx.fillStyle = '#3e2723';
+            ctx.beginPath();
+            ctx.moveTo(14, -12);
+            ctx.lineTo(25, -6);
+            ctx.lineTo(16, -2);
+            ctx.closePath();
+            ctx.fill();
+
+            // Eyes & Nose
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(18, -8, 2, 0, Math.PI * 2);
+            ctx.arc(22, -6, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(25, -5, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pointy Ears
+            ctx.fillStyle = '#5d4037';
+            ctx.beginPath();
+            ctx.moveTo(10, -18); ctx.lineTo(6, -26); ctx.lineTo(16, -18);
+            ctx.moveTo(22, -14); ctx.lineTo(26, -22); ctx.lineTo(26, -12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // --- Mosquito Rendering ---
+        function drawMosquito(m) {
+            ctx.save();
+            ctx.translate(m.x, m.y);
+            
+            // Body
+            ctx.fillStyle = '#212121';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 5, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Stinger
+            ctx.strokeStyle = '#212121';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-5, 0); ctx.lineTo(-9, 1); ctx.stroke();
+
+            // Wings (flapping)
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.strokeStyle = '#9e9e9e';
+            ctx.lineWidth = 0.5;
+            let wingOffset = Math.sin(m.wingPhase) * 6;
+            ctx.beginPath();
+            ctx.ellipse(1, -5 - wingOffset, 6, 2.5, 0.5, 0, Math.PI * 2);
+            ctx.ellipse(1, 5 + wingOffset, 6, 2.5, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // --- Main Game Loop ---
+        function update() {
+            if (gameState === 'PLAYING') {
+                survivalTimer++;
+
+                // Move mosquitoes toward Jimothy
+                for (let m of mosquitoes) {
+                    m.wingPhase += 0.4;
+                    let dx = jimothy.x - m.x;
+                    let dy = jimothy.y - m.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist > 2) {
+                        let nx = dx / dist;
+                        let ny = dy / dist;
+                        
+                        // Check if mosquito hits any user drawn line
+                        let nextX = m.x + nx * m.speed;
+                        let nextY = m.y + ny * m.speed;
+                        
+                        let blocked = false;
+                        for (let stroke of drawnLines) {
+                            for (let i = 0; i < stroke.length - 1; i++) {
+                                if (lineIntersectsCircle(stroke[i], stroke[i+1], {x: nextX, y: nextY}, 4)) {
+                                    blocked = true;
+                                    break;
+                                }
+                            }
+                            if (blocked) break;
+                        }
+
+                        if (!blocked) {
+                            m.x = nextX;
+                            m.y = nextY;
+                        } else {
+                            // Slide along or bounce slightly off barrier
+                            m.x += (Math.random() - 0.5) * 2;
+                            m.y += (Math.random() - 0.5) * 2;
+                        }
+                    }
+
+                    // Check if mosquito touches Jimothy
+                    let hitDist = Math.sqrt((jimothy.x - m.x)**2 + (jimothy.y - m.y)**2);
+                    if (hitDist < jimothy.radius + 4) {
+                        jimothy.isHit = true;
+                        gameState = 'LOST';
+                        showGameOver(false);
+                    }
+                }
+
+                // Check Win Condition
+                if (survivalTimer >= targetSurvivalTime && gameState === 'PLAYING') {
+                    gameState = 'WON';
+                    showGameOver(true);
+                }
+            }
+
+            // Apply light gravity to Jimothy if game is active or won (just for pleasant visual feedback)
+            if (gameState === 'WON' || gameState === 'PLAYING') {
+                jimothy.y += jimothy.vy;
+                jimothy.vy += 0.2;
+                // Floor limit
+                if (jimothy.y > 510) {
+                    jimothy.y = 510;
+                    jimothy.vy = 0;
+                }
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw all user lines
+            ctx.strokeStyle = '#6d4c41';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            for (let stroke of drawnLines) {
+                if (stroke.length < 2) continue;
+                ctx.beginPath();
+                ctx.moveTo(stroke[0].x, stroke[0].y);
+                for (let i = 1; i < stroke.length; i++) {
+                    ctx.lineTo(stroke[i].x, stroke[i].y);
+                }
+                ctx.stroke();
+            }
+
+            // Draw current active stroke while dragging
+            if (currentLine.length > 1) {
+                ctx.beginPath();
+                ctx.moveTo(currentLine[0].x, currentLine[0].y);
+                for (let i = 1; i < currentLine.length; i++) {
+                    ctx.lineTo(currentLine[i].x, currentLine[i].y);
+                }
+                ctx.stroke();
+            }
+
+            // Draw Jimothy
+            drawJimothy(jimothy.x, jimothy.y);
+
+            // Draw Mosquitoes
+            for (let m of mosquitoes) {
+                drawMosquito(m);
+            }
+
+            // Draw Timer HUD if playing
+            if (gameState === 'PLAYING') {
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.textAlign = 'right';
+                let timeLeft = Math.max(0, (targetSurvivalTime - survivalTimer) / 60).toFixed(1);
+                ctx.fillText(`Survive: ${timeLeft}s`, canvas.width - 20, 30);
+            }
+        }
+
+        function showGameOver(won) {
+            overlay.style.display = 'flex';
+            setTimeout(() => { overlay.classList.remove('hidden'); }, 10);
+            if (won) {
+                messageTitle.innerText = "You Saved Jimothy!";
+                messageSubtitle.innerText = "Jimothy enjoyed his peaceful walk through Discovery Park!";
+                startBtn.innerText = "Play Again";
+            } else {
+                messageTitle.innerText = "Ouch! Swarmed!";
+                messageSubtitle.innerText = "The mosquitoes got through! Try drawing a better shield.";
+                startBtn.innerText = "Try Again";
+            }
+        }
+
+        function loop() {
+            update();
+            render();
+            requestAnimationFrame(loop);
+        }
+
+        // Initialize first state
+        initLevel();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>

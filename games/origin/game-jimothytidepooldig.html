@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jimothy's Tidepool Dig</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #1a2634;
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: #e2d1a4;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            background: #e2d1a4;
+            cursor: crosshair;
+        }
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px;
+        }
+        .hud-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .top-hud {
+            align-self: flex-start;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        .counter {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .counter-icon {
+            font-size: 22px;
+        }
+        .shop-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #2e7d32;
+        }
+        .shop-btn:hover {
+            background: #66bb6a;
+            transform: translateY(-2px);
+        }
+        .shop-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 #2e7d32;
+        }
+        #shop-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 400px;
+            background: #fff8eb;
+            border: 4px solid #8d6e63;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            pointer-events: auto;
+            display: none;
+            opacity: 0;
+            transition: all 0.2s ease-in-out;
+            z-index: 10;
+        }
+        #shop-modal.active {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .shop-title {
+            text-align: center;
+            font-size: 22px;
+            color: #5d4037;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #d7ccc8;
+            padding-bottom: 8px;
+        }
+        .upgrade-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        .upgrade-info h4 {
+            font-size: 14px;
+            color: #333;
+        }
+        .upgrade-info p {
+            font-size: 11px;
+            color: #666;
+        }
+        .buy-btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #1565c0;
+        }
+        .buy-btn:disabled {
+            background: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .close-btn {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            background: #e57373;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        #progress-bar-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 16px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #81c784);
+            transition: width 0.2s;
+        }
+        .floating-text {
+            position: absolute;
+            font-weight: bold;
+            font-size: 16px;
+            pointer-events: none;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            animation: floatUp 1s forwards ease-out;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-35px); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    
+    <div id="ui-layer">
+        <div class="top-hud">
+            <div class="hud-panel">
+                <div class="counter"><span class="counter-icon">🐚</span> <span id="shells-count">0</span></div>
+                <div class="counter"><span class="counter-icon">✨</span> <span id="treasures-count">0</span></div>
+            </div>
+            <div class="hud-panel">
+                <button class="shop-btn" id="open-shop">Shovel Upgrades</button>
+            </div>
+        </div>
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div id="shop-modal">
+        <div class="shop-title">Shovel Shack</div>
+        <div class="upgrade-item">
+            <div class="upgrade-info">
+                <h4>Scoop Radius</h4>
+                <p>Clears a larger area per dig</p>
+            </div>
+            <button class="buy-btn" id="buy-radius">Upgrade (<span id="cost-radius">10</span> 🐚)</button>
+        </div>
+        <div class="upgrade-item">
+            <div class="upgrade-info">
+                <h4>Dig Speed</h4>
+                <p>Dig faster with less effort</p>
+            </div>
+            <button class="buy-btn" id="buy-speed">Upgrade (<span id="cost-speed">15</span> 🐚)</button>
+        </div>
+        <div class="upgrade-item">
+            <div class="upgrade-info">
+                <h4>Treasure Luck</h4>
+                <p>Increases range to discover buried items</p>
+            </div>
+            <button class="buy-btn" id="buy-luck">Upgrade (<span id="cost-luck">20</span> 🐚)</button>
+        </div>
+        <button class="close-btn" id="close-shop">Back to Digging</button>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Sound Synthesizer using Web Audio API
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(type) {
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'shell') {
+        // High-pitched chime for shell
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+    } else if (type === 'treasure') {
+        // Arpeggio sound for rare treasure / star
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.06);
+            g.gain.setValueAtTime(0.25, audioCtx.currentTime + idx * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.06 + 0.12);
+            o.start(audioCtx.currentTime + idx * 0.06);
+            o.stop(audioCtx.currentTime + idx * 0.06 + 0.12);
+        });
+    }
+}
+
+let shells = 0;
+let treasures = 0;
+let totalDugArea = 0;
+const targetAreaToClear = 800 * 600 * 0.45;
+
+const upgrades = {
+    radius: { level: 1, cost: 10, max: 5 },
+    speed: { level: 1, cost: 15, max: 5 },
+    luck: { level: 1, cost: 20, max: 5 }
+};
+
+// Canvas for sand overlay
+const maskCanvas = document.createElement('canvas');
+maskCanvas.width = 800;
+maskCanvas.height = 600;
+const maskCtx = maskCanvas.getContext('2d');
+
+const tidepools = [
+    { x: 200, y: 180, r: 90 },
+    { x: 550, y: 320, r: 120 },
+    { x: 280, y: 420, r: 80 }
+];
+
+let hiddenItems = [];
+
+function generateItems() {
+    hiddenItems = [];
+    // Spawn Shells
+    for(let i = 0; i < 50; i++) {
+        hiddenItems.push({
+            x: Math.random() * 720 + 40,
+            y: Math.random() * 520 + 40,
+            type: 'shell',
+            found: false,
+            size: 12
+        });
+    }
+    // Spawn Rare Treasures
+    for(let i = 0; i < 12; i++) {
+        hiddenItems.push({
+            x: Math.random() * 720 + 40,
+            y: Math.random() * 520 + 40,
+            type: 'treasure',
+            found: false,
+            size: 16
+        });
+    }
+}
+
+function initSand() {
+    maskCtx.globalCompositeOperation = 'source-over';
+    maskCtx.fillStyle = "#ebd59b";
+    maskCtx.fillRect(0, 0, 800, 600);
+    
+    maskCtx.fillStyle = "#dfc588";
+    for(let i = 0; i < 2500; i++) {
+        maskCtx.fillRect(Math.random() * 800, Math.random() * 600, 2, 2);
+    }
+
+    totalDugArea = 0;
+    document.getElementById('progress-bar').style.width = '0%';
+}
+
+const jimothy = {
+    x: 400,
+    y: 300,
+    targetX: 400,
+    targetY: 300,
+    angle: 0,
+    digTimer: 0,
+    
+    update() {
+        const dx = this.targetX - this.x;
+        const dy = this.targetY - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const moveSpeed = 4 + upgrades.speed.level * 0.8;
+
+        if (dist > 5) {
+            this.x += (dx / dist) * moveSpeed;
+            this.y += (dy / dist) * moveSpeed;
+            this.angle = Math.atan2(dy, dx);
+        }
+
+        if (mouse.down) {
+            this.digTimer++;
+            const digInterval = Math.max(1, 6 - upgrades.speed.level);
+            if (this.digTimer % digInterval === 0) {
+                const shovelTipX = this.x + Math.cos(this.angle) * 28;
+                const shovelTipY = this.y + Math.sin(this.angle) * 28;
+                digSand(shovelTipX, shovelTipY);
+            }
+        }
+    },
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+
+        // Long legs
+        ctx.strokeStyle = "#2b2625";
+        ctx.lineWidth = 3;
+        const legOffset = (Math.abs(this.targetX - this.x) > 2) ? Math.sin(Date.now() * 0.015) * 6 : 0;
+        
+        ctx.beginPath();
+        ctx.moveTo(-10, 10); ctx.lineTo(-12 + legOffset, 22);
+        ctx.moveTo(10, 10); ctx.lineTo(12 - legOffset, 22);
+        ctx.moveTo(-5, -10); ctx.lineTo(-7 - legOffset, -22);
+        ctx.moveTo(5, -10); ctx.lineTo(7 + legOffset, -22);
+        ctx.stroke();
+
+        // Short striped tail
+        ctx.fillStyle = "#5c524e";
+        ctx.beginPath();
+        ctx.ellipse(-26, 0, 10, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#2b2625";
+        ctx.fillRect(-30, -4, 4, 8);
+        ctx.fillRect(-22, -5, 4, 10);
+
+        // Round body & arched back
+        ctx.fillStyle = "#7a6f69";
+        ctx.beginPath();
+        ctx.ellipse(-4, 0, 22, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Triangular face
+        ctx.fillStyle = "#7a6f69";
+        ctx.beginPath();
+        ctx.moveTo(10, -14);
+        ctx.lineTo(28, 0);
+        ctx.lineTo(10, 14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Face details / Mask
+        ctx.fillStyle = "#e0dad5";
+        ctx.beginPath();
+        ctx.moveTo(14, -10);
+        ctx.lineTo(26, 0);
+        ctx.lineTo(14, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#2b2625";
+        ctx.beginPath();
+        ctx.ellipse(18, -5, 5, 3, 0.4, 0, Math.PI * 2);
+        ctx.ellipse(18, 5, 5, 3, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eyes
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(18, -6, 2, 2);
+        ctx.fillRect(18, 4, 2, 2);
+
+        // Nose
+        ctx.fillStyle = "#000000";
+        ctx.beginPath();
+        ctx.arc(27, 0, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Shovel
+        ctx.save();
+        ctx.translate(15, 6);
+        ctx.rotate(0.2 + (mouse.down ? Math.sin(Date.now() * 0.03) * 0.4 : 0));
+        
+        ctx.strokeStyle = "#8d6e63";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(18, 0);
+        ctx.stroke();
+
+        const scoopColors = ["#b0bec5", "#90caf9", "#ffd54f", "#e0e0e0", "#b388ff"];
+        ctx.fillStyle = scoopColors[upgrades.radius.level - 1] || "#b0bec5";
+        ctx.beginPath();
+        ctx.moveTo(18, -6);
+        ctx.lineTo(28, -8);
+        ctx.lineTo(30, 0);
+        ctx.lineTo(28, 8);
+        ctx.lineTo(18, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+    }
+};
+
+function digSand(x, y) {
+    const radius = 22 + upgrades.radius.level * 8;
+    
+    // Clear sand mask to reveal the dark wet sand underneath
+    maskCtx.save();
+    maskCtx.globalCompositeOperation = 'destination-out';
+    maskCtx.beginPath();
+    maskCtx.arc(x, y, radius, 0, Math.PI * 2);
+    maskCtx.fill();
+    maskCtx.restore();
+
+    // Check hidden items
+    const pickupRadius = radius + (upgrades.luck.level * 6);
+    
+    hiddenItems.forEach(item => {
+        if (!item.found) {
+            const dx = item.x - x;
+            const dy = item.y - y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            if (dist <= pickupRadius) {
+                item.found = true;
+                if (item.type === 'shell') {
+                    shells += 1;
+                    playSound('shell');
+                    createFloatingText("+1 Shell 🐚", item.x, item.y, "#ffecb3");
+                } else if (item.type === 'treasure') {
+                    treasures += 1;
+                    shells += 5;
+                    playSound('treasure');
+                    createFloatingText("✨ Star Treasure! (+5 🐚)", item.x, item.y, "#80deea");
+                }
+                updateHUD();
+            }
+        }
+    });
+
+    totalDugArea += Math.PI * radius * radius * 0.15;
+    const pct = Math.min(100, Math.floor((totalDugArea / targetAreaToClear) * 100));
+    document.getElementById('progress-bar').style.width = pct + '%';
+
+    if (pct >= 100) {
+        initSand();
+        generateItems();
+        createFloatingText("🌊 Fresh Tide Cleaned The Shore!", 320, 280, "#ffffff");
+    }
+}
+
+function createFloatingText(text, x, y, color) {
+    const el = document.createElement('div');
+    el.className = 'floating-text';
+    el.innerText = text;
+    el.style.left = (x + canvas.offsetLeft - 20) + 'px';
+    el.style.top = (y + canvas.offsetTop - 10) + 'px';
+    el.style.color = color;
+    document.getElementById('game-container').appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+}
+
+const mouse = { x: 400, y: 300, down: false };
+
+canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+    jimothy.targetX = mouse.x;
+    jimothy.targetY = mouse.y;
+});
+
+canvas.addEventListener('mousedown', (e) => {
+    if (e.button === 0) mouse.down = true;
+});
+
+window.addEventListener('mouseup', () => {
+    mouse.down = false;
+});
+
+function updateHUD() {
+    document.getElementById('shells-count').innerText = shells;
+    document.getElementById('treasures-count').innerText = treasures;
+
+    ['radius', 'speed', 'luck'].forEach(type => {
+        const up = upgrades[type];
+        const btn = document.getElementById(`buy-${type}`);
+        costEl = document.getElementById(`cost-${type}`);
+        
+        if (up.level >= up.max) {
+            btn.disabled = true;
+            btn.innerText = "MAX";
+        } else {
+            costEl.innerText = up.cost;
+            btn.disabled = shells < up.cost;
+        }
+    });
+}
+
+document.getElementById('open-shop').addEventListener('click', () => {
+    document.getElementById('shop-modal').classList.add('active');
+});
+
+document.getElementById('close-shop').addEventListener('click', () => {
+    document.getElementById('shop-modal').classList.remove('active');
+});
+
+function buyUpgrade(type) {
+    const up = upgrades[type];
+    if (shells >= up.cost && up.level < up.max) {
+        shells -= up.cost;
+        up.level++;
+        up.cost = Math.floor(up.cost * 1.6);
+        updateHUD();
+    }
+}
+
+['radius', 'speed', 'luck'].forEach(type => {
+    document.getElementById(`buy-${type}`).addEventListener('click', () => buyUpgrade(type));
+});
+
+function drawWorld() {
+    // Dark Wet Sand Ground Underneath
+    ctx.fillStyle = "#8a6e3c";
+    ctx.fillRect(0, 0, 800, 600);
+
+    // Tidepools
+    tidepools.forEach(pool => {
+        ctx.fillStyle = "#4dd0e1";
+        ctx.beginPath();
+        ctx.arc(pool.x, pool.y, pool.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#80deea";
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff8a65";
+        ctx.beginPath();
+        const fX = pool.x + Math.sin(Date.now() * 0.002) * (pool.r * 0.4);
+        const fY = pool.y + Math.cos(Date.now() * 0.002) * (pool.r * 0.4);
+        ctx.ellipse(fX, fY, 6, 3, Date.now() * 0.002, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Hidden items under sand (Stars and Shells)
+    hiddenItems.forEach(item => {
+        if (!item.found) {
+            if (item.type === 'shell') {
+                ctx.fillStyle = "#eb684c";
+                ctx.beginPath();
+                ctx.arc(item.x, item.y, item.size / 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (item.type === 'treasure') {
+                // Draw Star Treasure
+                ctx.fillStyle = "#ffd700";
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    ctx.lineTo(
+                        item.x + Math.cos((18 + i * 72) * Math.PI / 180) * 8,
+                        item.y - Math.sin((18 + i * 72) * Math.PI / 180) * 8
+                    );
+                    ctx.lineTo(
+                        item.x + Math.cos((54 + i * 72) * Math.PI / 180) * 4,
+                        item.y - Math.sin((54 + i * 72) * Math.PI / 180) * 4
+                    );
+                }
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+    });
+
+    // Light Sand Layer Overlay
+    ctx.drawImage(maskCanvas, 0, 0);
+}
+
+function gameLoop() {
+    ctx.clearRect(0, 0, 800, 600);
+
+    drawWorld();
+    jimothy.update();
+    jimothy.draw();
+
+    requestAnimationFrame(gameLoop);
+}
+
+initSand();
+generateItems();
+updateHUD();
+gameLoop();
+</script>
+</body>
+</html>

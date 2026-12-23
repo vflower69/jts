@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hallucinate-o-Matic 9000</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fun Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=JetBrains+Mono:wght@400;700;800&family=Bangers&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --neon-cyan: #00f5d4;
+      --neon-pink: #ff2a85;
+      --neon-yellow: #ffe600;
+      --neon-purple: #9b5de5;
+      --bg-dark: #0b0e1a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .font-comic {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.08em;
+    }
+
+    /* Animated Retro Grid Background */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 245, 212, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 42, 133, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+      animation: gridMove 14s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 36px 36px; }
+    }
+
+    /* Arcade Button Glow & Push Effect */
+    .btn-arcade {
+      transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 245, 212, 0.25);
+    }
+    .btn-arcade:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+    .btn-arcade:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    /* Screen Shake Effect */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-8px, 6px) rotate(-1deg); }
+      30% { transform: translate(8px, -6px) rotate(1deg); }
+      45% { transform: translate(-6px, -8px) rotate(-0.8deg); }
+      60% { transform: translate(6px, 8px) rotate(0.8deg); }
+      75% { transform: translate(-4px, 4px) rotate(-0.5deg); }
+    }
+    .shake-active {
+      animation: screenShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Chromatic Aberration / RGB Glitch */
+    @keyframes rgbGlitch {
+      0% { text-shadow: 3px 0 #ff2a85, -3px 0 #00f5d4; transform: skewX(0deg); }
+      20% { text-shadow: -4px 0 #ff2a85, 4px 0 #00f5d4; transform: skewX(-4deg); }
+      40% { text-shadow: 4px 2px #ffe600, -4px -2px #ff2a85; transform: skewX(4deg); }
+      60% { text-shadow: -3px -1px #00f5d4, 3px 1px #9b5de5; transform: skewX(-2deg); }
+      80% { text-shadow: 2px 0 #ff2a85, -2px 0 #00f5d4; transform: skewX(1deg); }
+      100% { text-shadow: 0 0 transparent; transform: skewX(0deg); }
+    }
+    .glitch-text {
+      animation: rgbGlitch 0.4s infinite;
+    }
+
+    /* Disco Strobe Mode (Max Temperature) */
+    @keyframes discoBg {
+      0% { background-color: rgba(255, 42, 133, 0.25); }
+      25% { background-color: rgba(0, 245, 212, 0.25); }
+      50% { background-color: rgba(255, 230, 0, 0.25); }
+      75% { background-color: rgba(155, 93, 229, 0.25); }
+      100% { background-color: rgba(255, 42, 133, 0.25); }
+    }
+    .disco-overlay {
+      animation: discoBg 0.5s linear infinite;
+    }
+
+    /* Mascot Animations */
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .mascot-float {
+      animation: floatBot 2.6s ease-in-out infinite;
+    }
+    @keyframes headSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.1); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .mascot-spin {
+      animation: headSpin 0.6s linear infinite;
+    }
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    .eye-blink {
+      transform-origin: center;
+      animation: blinkEyes 3.5s infinite;
+    }
+    @keyframes sweatDrop {
+      0% { transform: translateY(0) opacity(1); }
+      80% { opacity: 1; }
+      100% { transform: translateY(22px); opacity: 0; }
+    }
+    .sweat-drop {
+      animation: sweatDrop 1.2s ease-in infinite;
+    }
+
+    /* Comic Sound Pop Text */
+    @keyframes comicPop {
+      0% { transform: translate(-50%, -50%) scale(0.3) rotate(-12deg); opacity: 0; }
+      25% { transform: translate(-50%, -60%) scale(1.25) rotate(6deg); opacity: 1; }
+      65% { transform: translate(-50%, -85%) scale(1) rotate(-4deg); opacity: 1; }
+      100% { transform: translate(-50%, -120%) scale(0.8) rotate(8deg); opacity: 0; }
+    }
+    .comic-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      animation: comicPop 1.1s ease-out forwards;
+      text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+    }
+
+    /* Dramatic Zoom */
+    @keyframes dramaticZoom {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .zoom-pulse {
+      animation: dramaticZoom 0.35s ease-in-out;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].temp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #00f5d4 0%, #ffe600 50%, #ff2a85 100%);
+      outline: none;
+      border: 2px solid #0f172a;
+    }
+    input[type="range"].temp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid #ff2a85;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(255, 42, 133, 0.8);
+      transition: transform 0.1s;
+    }
+    input[type="range"].temp-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Matrix Rain Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="bg-grid relative selection:bg-pink-500 selection:text-white">
+  <!-- Background Matrix/Confetti Canvas -->
+  <canvas id="fx-canvas"></canvas>
+  <!-- Disco Strobe Overlay -->
+  <div id="disco-layer" class="fixed inset-0 pointer-events-none z-10 hidden disco-overlay"></div>
+
+  <!-- Main App Wrapper -->
+  <div id="app-shell" class="relative z-20 min-h-screen flex flex-col w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-5 gap-4">
+
+    <!-- Top Header & Gauges -->
+    <header class="w-full bg-slate-900/90 backdrop-blur-md border-2 border-cyan-400/50 rounded-3xl p-3 sm:p-4 shadow-2xl flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-600 to-cyan-400 flex items-center justify-center text-2xl shadow-lg">
+            🤯
+          </div>
+          <div>
+            <h1 class="font-comic text-2xl sm:text-3xl md:text-4xl tracking-wider bg-gradient-to-r from-cyan-300 via-yellow-300 to-pink-400 bg-clip-text text-transparent leading-none">
+              Hallucinate-o-Matic 9000
+            </h1>
+            <p class="text-[11px] sm:text-xs text-cyan-200/80 font-mono-code">
+              Learn how AI actually works (and why it lies with 100% confidence)
+            </p>
+          </div>
+        </div>
+
+        <!-- Audio + Summary Controls -->
+        <div class="flex items-center gap-2">
+          <button id="sound-toggle-btn" class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 border-2 border-yellow-400 text-yellow-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+            <span id="sound-icon">🔇</span>
+            <span id="sound-label">Sound OFF</span>
+          </button>
+          <button id="show-summary-btn" class="btn-arcade px-3 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 border-2 border-pink-300 text-white font-bold text-xs sm:text-sm cursor-pointer">
+            🏆 Rank Card
+          </button>
+        </div>
+      </div>
+
+      <!-- Metrics Bar -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+        <!-- Score -->
+        <div class="bg-slate-950/70 rounded-2xl p-2 border border-cyan-500/40">
+          <div class="text-[10px] sm:text-xs uppercase tracking-wider text-cyan-300 font-mono-code">Score</div>
+          <div id="score-val" class="text-lg sm:text-2xl font-bold text-white">0</div>
+        </div>
+        <!-- Confidence Meter (Always hilariously high) -->
+        <div class="bg-slate-950/70 rounded-2xl p-2 border border-emerald-400/50">
+          <div class="text-[10px] sm:text-xs uppercase tracking-wider text-emerald-300 font-mono-code flex items-center justify-center gap-1">
+            AI Confidence <span class="hidden sm:inline">(Always Wrong?)</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <span id="confidence-val" class="text-lg sm:text-2xl font-bold text-emerald-400">99%</span>
+            <span class="hidden md:inline-block text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full">100% Smug</span>
+          </div>
+        </div>
+        <!-- Hallucination Level -->
+        <div class="bg-slate-950/70 rounded-2xl p-2 border border-pink-500/40">
+          <div class="text-[10px] sm:text-xs uppercase tracking-wider text-pink-300 font-mono-code">Hallucination</div>
+          <div class="w-full bg-slate-800 rounded-full h-3 mt-1.5 overflow-hidden border border-slate-700">
+            <div id="hallucination-bar" class="h-full bg-gradient-to-r from-cyan-400 via-yellow-400 to-pink-500 transition-all duration-300" style="width: 15%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <nav class="flex flex-wrap gap-2 justify-center sm:justify-start" id="mode-tabs">
+        <button data-mode="1" class="mode-tab btn-arcade px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 cursor-pointer bg-cyan-400 text-slate-950 border-white">
+          🎰 1. Next-Token Slots
+        </button>
+        <button data-mode="2" class="mode-tab btn-arcade px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 cursor-pointer bg-slate-800 text-slate-200 border-slate-600">
+          🌡️ 2. Temp Crank
+        </button>
+        <button data-mode="3" class="mode-tab btn-arcade px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 cursor-pointer bg-slate-800 text-slate-200 border-slate-600">
+          🕵️ 3. Spot the Lie
+        </button>
+        <button data-mode="4" class="mode-tab btn-arcade px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 cursor-pointer bg-slate-800 text-slate-200 border-slate-600">
+          🧠 4. Context Overflow
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Layout: Mascot Side + Interactive Game Stage -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Mascot Panel: GigaBrain Jr. -->
+      <aside class="lg:col-span-4 bg-slate-900/90 backdrop-blur-md border-2 border-purple-500/50 rounded-3xl p-4 shadow-xl flex flex-col items-center text-center gap-3">
+        <div class="text-xs font-mono-code uppercase tracking-widest text-purple-300 bg-purple-950/60 px-3 py-1 rounded-full border border-purple-400/30">
+          Mascot: GigaBrain Jr.
+        </div>
+
+        <!-- Inline Animated SVG Mascot -->
+        <div id="mascot-container" class="w-40 h-40 sm:w-48 sm:h-48 relative flex items-center justify-center mascot-float">
+          <svg id="mascot-svg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_0_20px_rgba(0,245,212,0.35)]">
+            <!-- Antenna -->
+            <line x1="100" y1="45" x2="100" y2="18" stroke="#00f5d4" stroke-width="6" stroke-linecap="round"/>
+            <circle id="mascot-antenna" cx="100" cy="14" r="9" fill="#ffe600" stroke="#0f172a" stroke-width="3"/>
+            <!-- Robot Head -->
+            <rect x="42" y="45" width="116" height="105" rx="28" fill="#1e293b" stroke="#00f5d4" stroke-width="5"/>
+            <!-- Screen Face -->
+            <rect x="54" y="58" width="92" height="72" rx="16" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+            <!-- Left Googly Eye -->
+            <g class="eye-blink">
+              <circle cx="78" cy="88" r="16" fill="#ffffff"/>
+              <circle id="pupil-left" cx="81" cy="88" r="7" fill="#0b0e1a"/>
+              <circle cx="79" cy="85" r="2.5" fill="#fff"/>
+            </g>
+            <!-- Right Googly Eye -->
+            <g class="eye-blink">
+              <circle cx="122" cy="88" r="16" fill="#ffffff"/>
+              <circle id="pupil-right" cx="119" cy="88" r="7" fill="#0b0e1a"/>
+              <circle cx="121" cy="85" r="2.5" fill="#fff"/>
+            </g>
+            <!-- Mouth -->
+            <path id="mascot-mouth" d="M 80 116 Q 100 128 120 116" stroke="#00f5d4" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <!-- Sweat Drop (hidden unless overheating) -->
+            <path id="mascot-sweat" class="sweat-drop hidden" d="M 148 52 Q 156 64 148 70 Q 140 64 148 52 Z" fill="#38bdf8"/>
+            <!-- Explosion Brain Cloud (hidden unless catastrophic) -->
+            <g id="mascot-explode" class="hidden">
+              <circle cx="100" cy="28" r="22" fill="#ff2a85" opacity="0.9"/>
+              <circle cx="78" cy="36" r="16" fill="#ffe600" opacity="0.9"/>
+              <circle cx="122" cy="36" r="16" fill="#00f5d4" opacity="0.9"/>
+              <text x="100" y="34" text-anchor="middle" font-size="16" font-weight="bold" fill="#000">BOOM!</text>
+            </g>
+            <!-- Ears / Bolts -->
+            <rect x="28" y="84" width="14" height="28" rx="6" fill="#ff2a85"/>
+            <rect x="158" y="84" width="14" height="28" rx="6" fill="#ff2a85"/>
+            <!-- Body / Neck -->
+            <rect x="76" y="150" width="48" height="22" rx="8" fill="#334155" stroke="#00f5d4" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <!-- Mascot Speech Bubble -->
+        <div class="w-full bg-slate-950/90 border-2 border-cyan-400/60 rounded-2xl p-3 relative">
+          <div id="mascot-mood-tag" class="text-[10px] font-mono-code uppercase text-yellow-300 mb-1">Mood: Overconfident Intern</div>
+          <p id="mascot-speech" class="text-sm sm:text-base text-slate-100 font-medium leading-snug">
+            "Hello human! I am 100% confident I know everything. Even the stuff I just made up!"
+          </p>
+        </div>
+
+        <!-- Educational Takeaway Tooltip Box -->
+        <div class="w-full bg-amber-950/40 border border-amber-400/50 rounded-2xl p-3 text-left">
+          <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5 mb-1">
+            💡 Wait, how does this actually work?
+          </div>
+          <p id="edu-tip" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+            AI doesn't "know" facts like a human. It plays a super-fast guessing game, predicting the next word (token) based on patterns in its training data!
+          </p>
+        </div>
+      </aside>
+
+      <!-- Interactive Game Stage -->
+      <section class="lg:col-span-8 bg-slate-900/90 backdrop-blur-md border-2 border-cyan-400/40 rounded-3xl p-4 sm:p-6 shadow-2xl min-h-[420px] flex flex-col justify-between gap-4">
+        <div id="game-stage" class="flex-1 flex flex-col gap-4">
+          <!-- Dynamic Mode Content Injected Here -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-400 font-mono-code pb-2">
+      Built for laughs & AI literacy • No real neurons were harmed • Works on mobile, tablet & desktop
+    </footer>
+  </div>
+
+  <!-- Summary / Rank Modal -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-slate-900 border-4 border-yellow-400 rounded-3xl p-6 text-center shadow-[0_0_40px_rgba(255,230,0,0.4)] flex flex-col gap-4">
+      <div class="text-5xl" id="rank-emoji">🧙‍♂️</div>
+      <div class="text-xs font-mono-code uppercase tracking-widest text-cyan-300">Official AI Engineer Rank</div>
+      <h2 id="rank-title" class="font-comic text-4xl text-yellow-300 tracking-wide">Prompt Wizard</h2>
+      <p id="rank-desc" class="text-sm text-slate-200 leading-relaxed">
+        You taught GigaBrain Jr. the fine art of predicting tokens without accidentally inventing a Bluetooth toaster.
+      </p>
+      <div class="grid grid-cols-2 gap-3 bg-slate-950/70 p-3 rounded-2xl border border-slate-700">
+        <div>
+          <div class="text-[11px] text-cyan-300 font-mono-code">Final Score</div>
+          <div id="modal-score" class="text-2xl font-bold text-white">0</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-emerald-300 font-mono-code">AI Confidence</div>
+          <div class="text-2xl font-bold text-emerald-400">100%</div>
+        </div>
+      </div>
+      <div class="flex gap-3 justify-center">
+        <button id="play-again-btn" class="btn-arcade flex-1 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold text-base border-2 border-white cursor-pointer">
+          🔄 Play Again
+        </button>
+        <button id="close-modal-btn" class="btn-arcade px-4 py-3 rounded-2xl bg-slate-800 text-slate-200 font-bold text-base border-2 border-slate-600 cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SYNTHESIZED SOUND ENGINE (Web Audio API - Zero External Files Needed)
+    // =========================================================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = false;
+      }
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {
+          console.warn('Audio unlock skipped', e);
+        }
+      }
+
+      toggle() {
+        this.unlock();
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      // Goofy slide-whistle / boing for weird tokens
+      boing() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.28);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+
+      // Triumphant fanfare for accurate answers
+      fanfare() {
+        if (!this.enabled || !this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.08;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        });
+      }
+
+      // Dramatic DUN-DUN-DUN for hallucinations
+      dunDunDun() {
+        if (!this.enabled || !this.ctx) return;
+        const notes = [196, 185, 146.8];
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.22;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + (i === 2 ? 0.55 : 0.2));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + (i === 2 ? 0.56 : 0.21));
+        });
+      }
+
+      // Sad trombone for confident fails
+      sadTrombone() {
+        if (!this.enabled || !this.ctx) return;
+        const notes = [293.66, 277.18, 261.63, 246.94];
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.22;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          if (i === 3) osc.frequency.linearRampToValueAtTime(210, now + 0.45);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + (i === 3 ? 0.5 : 0.2));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + (i === 3 ? 0.52 : 0.21));
+        });
+      }
+
+      // Dial-up / Glitch buzz when overheating
+      glitchBuzz() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(120 + Math.random() * 600, now);
+        osc.frequency.setValueAtTime(90 + Math.random() * 900, now + 0.05);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      // Typewriter blip
+      blip() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(750 + Math.random() * 250, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // =========================================================================
+    // 2. VISUAL FX ENGINE (Matrix Emoji Rain + Confetti Bursts)
+    // =========================================================================
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let confettiParticles = [];
+    let matrixColumns = [];
+    let matrixMode = false;
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+      const cols = Math.floor(fxCanvas.width / 36);
+      matrixColumns = Array(cols).fill(1).map(() => Math.random() * -40);
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    function spawnConfetti(count = 45) {
+      const colors = ['#00f5d4', '#ff2a85', '#ffe600', '#9b5de5', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: fxCanvas.width / 2 + (Math.random() - 0.5) * 180,
+          y: fxCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.8) * 15,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          rot: Math.random() * Math.PI
+        });
+      }
+    }
+
+    const matrixEmojis = ['🤖', '🧠', ' toaster', '0', '1', '💥', '🍕', '🦆', '✨', '404'];
+    function animateFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      // Matrix-style falling emoji/token rain
+      if (matrixMode) {
+        fxCtx.font = 'bold 18px JetBrains Mono, monospace';
+        matrixColumns.forEach((y, i) => {
+          const text = matrixEmojis[Math.floor(Math.random() * matrixEmojis.length)];
+          fxCtx.fillStyle = 'rgba(0, 245, 212, 0.35)';
+          fxCtx.fillText(text, i * 36, y * 24);
+          if (y * 24 > fxCanvas.height && Math.random() > 0.97) {
+            matrixColumns[i] = 0;
+          } else {
+            matrixColumns[i] += 0.45;
+          }
+        });
+      }
+
+      // Confetti
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // gravity
+        p.life -= 0.018;
+        p.rot += 0.12;
+        if (p.life <= 0) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = p.life;
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        fxCtx.restore();
+      }
+
+      requestAnimationFrame(animateFx);
+    }
+    requestAnimationFrame(animateFx);
+
+    // Floating Comic Sound Text
+    function showComicPop(text, color = '#ffe600') {
+      const el = document.createElement('div');
+      el.className = 'comic-pop font-comic text-3xl sm:text-5xl';
+      el.textContent = text;
+      el.style.color = color;
+      el.style.left = (25 + Math.random() * 50) + 'vw';
+      el.style.top = (25 + Math.random() * 40) + 'vh';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function triggerScreenShake() {
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('shake-active');
+      void shell.offsetWidth;
+      shell.classList.add('shake-active');
+    }
+
+    // =========================================================================
+    // 3. GAME STATE & MASCOT CONTROLLER
+    // =========================================================================
+    const state = {
+      score: 0,
+      hallucinationLevel: 15,
+      mode: 1,
+      tokenIndex: 0,
+      spotIndex: 0,
+      spotTimer: null,
+      spotTimeLeft: 12,
+      contextItems: [
+        { text: 'Rule: User\'s name is ALEX.', isCore: true },
+        { text: 'You are a helpful AI assistant.', isCore: true }
+      ],
+      maxContext: 5
+    };
+
+    const scoreEl = document.getElementById('score-val');
+    const hallucBar = document.getElementById('hallucination-bar');
+    const confEl = document.getElementById('confidence-val');
+    const stageEl = document.getElementById('game-stage');
+    const mascotSpeech = document.getElementById('mascot-speech');
+    const mascotMood = document.getElementById('mascot-mood-tag');
+    const eduTip = document.getElementById('edu-tip');
+
+    function updateHUD() {
+      scoreEl.textContent = state.score;
+      hallucBar.style.width = Math.min(100, Math.max(5, state.hallucinationLevel)) + '%';
+      // Hilariously always 99% or 100% confident
+      confEl.textContent = (Math.random() > 0.3 ? '100%' : '99%');
+    }
+
+    function addScore(pts) {
+      state.score += pts;
+      updateHUD();
+    }
+
+    function setHallucination(val) {
+      state.hallucinationLevel = Math.min(100, Math.max(5, val));
+      updateHUD();
+      const mascotContainer = document.getElementById('mascot-container');
+      const sweat = document.getElementById('mascot-sweat');
+      const explode = document.getElementById('mascot-explode');
+      const mouth = document.getElementById('mascot-mouth');
+      const disco = document.getElementById('disco-layer');
+
+      sweat.classList.add('hidden');
+      explode.classList.add('hidden');
+      mascotContainer.classList.remove('mascot-spin');
+      disco.classList.add('hidden');
+      matrixMode = false;
+
+      if (state.hallucinationLevel >= 85) {
+        explode.classList.remove('hidden');
+        sweat.classList.remove('hidden');
+        mascotContainer.classList.add('mascot-spin');
+        mouth.setAttribute('d', 'M 80 122 Q 100 105 120 122');
+        disco.classList.remove('hidden');
+        matrixMode = true;
+      } else if (state.hallucinationLevel >= 55) {
+        sweat.classList.remove('hidden');
+        mouth.setAttribute('d', 'M 80 120 L 90 112 L 100 120 L 110 112 L 120 120');
+        matrixMode = true;
+      } else {
+        mouth.setAttribute('d', 'M 80 116 Q 100 128 120 116');
+      }
+    }
+
+    function sayMascot(mood, speech, tip) {
+      mascotMood.textContent = 'Mood: ' + mood;
+      mascotSpeech.textContent = `"${speech}"`;
+      if (tip) eduTip.textContent = tip;
+    }
+
+    // Subtle Googly Eyes Tracking Mouse
+    document.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 8;
+      const y = (e.clientY / window.innerHeight - 0.5) * 8;
+      const pL = document.getElementById('pupil-left');
+      const pR = document.getElementById('pupil-right');
+      if (pL && pR) {
+        pL.setAttribute('cx', 78 + x);
+        pL.setAttribute('cy', 88 + y);
+        pR.setAttribute('cx', 122 + x);
+        pR.setAttribute('cy', 88 + y);
+      }
+    });
+
+    // =========================================================================
+    // 4. MINI-GAME DATA
+    // =========================================================================
+    const tokenRounds = [
+      {
+        prompt: 'The cat sat on the warm ___',
+        options: [
+          { word: 'mat', prob: 64, tag: 'Classic AI', correct: true, msg: 'Boringly accurate! Most books say cats sit on mats.' },
+          { word: 'laptop', prob: 26, tag: 'Relatable', correct: true, msg: 'Very likely! Especially right when you join a Zoom call.' },
+          { word: 'nuclear reactor', prob: 8, tag: 'Spicy Temp', correct: false, msg: 'Whoa! That is one glowing cat.' },
+          { word: 'tax return', prob: 2, tag: 'Fever Dream', correct: false, msg: 'The IRS is NOT going to accept paw prints.' }
+        ]
+      },
+      {
+        prompt: 'I forgot my password, so I asked the ___',
+        options: [
+          { word: 'admin', prob: 58, tag: 'Normal', correct: true, msg: 'Smart prediction! Humans usually ask IT.' },
+          { word: 'email', prob: 24, tag: 'Likely', correct: true, msg: 'Reset link incoming!' },
+          { word: 'neighborhood raccoon', prob: 12, tag: 'Unhinged', correct: false, msg: 'He gave me trash and a shiny button.' },
+          { word: 'Bluetooth toaster', prob: 6, tag: 'Hallucination', correct: false, msg: 'My toast is now encrypted.' }
+        ]
+      },
+      {
+        prompt: 'To bake a great cake, first preheat the ___',
+        options: [
+          { word: 'oven', prob: 86, tag: 'High Prob', correct: true, msg: 'Ding! 99% of recipes agree on this token.' },
+          { word: 'air fryer', prob: 10, tag: 'Modern', correct: true, msg: 'Not traditional, but I respect the hustle.' },
+          { word: 'time machine', prob: 3, tag: 'High Temp', correct: false, msg: 'Great, now the frosting is stuck in 1863.' },
+          { word: 'volcano', prob: 1, tag: 'CHAOS', correct: false, msg: 'Cake status: EXTRA CRISPY.' }
+        ]
+      }
+    ];
+
+    const spotRounds = [
+      {
+        claim: 'Abraham Lincoln invented the Bluetooth toaster in 1863 so he could toast bagels during the Gettysburg Address.',
+        isLegit: false,
+        reason: 'CLASSIC HALLUCINATION! AI mixed up two unrelated concepts (Lincoln + modern tech) and wrote it with total confidence.'
+      },
+      {
+        claim: 'Octopuses have three hearts and blue blood.',
+        isLegit: true,
+        reason: 'ACTUALLY LEGIT! Nature is weirder than AI fever dreams.'
+      },
+      {
+        claim: 'According to Dr. Barnaby Quackington (Journal of Duck Physics, 2024), quacking reverses Wi-Fi lag.',
+        isLegit: false,
+        reason: 'FAKE CITATION! LLMs love inventing realistic-sounding doctor names and academic journals because they match scholarly text patterns.'
+      },
+      {
+        claim: 'Bananas are botanically classified as berries, while strawberries are not.',
+        isLegit: true,
+        reason: 'ACTUALLY LEGIT! Botany rules make zero sense, which confuses both humans and AI.'
+      },
+      {
+        claim: 'In 1998, the Eiffel Tower was temporarily moved to Ohio for a week to avoid a thunderstorm.',
+        isLegit: false,
+        reason: 'ENTITY MIX-UP! AI stitched together travel facts and weather words into pure confident nonsense.'
+      }
+    ];
+
+    const tempOutputs = [
+      { max: 0.3, label: 'Boring Corporate Robot', mood: 'Spreadsheet Zombie', h: 10, text: 'I am pleased to inform you that pizza is a circular food item consisting of dough, tomato sauce, and cheese. Please consult your manager before eating.' },
+      { max: 0.8, label: 'Normal Helpful AI', mood: 'Polite Intern', h: 25, text: 'Pizza is delicious! Try classic Margherita, pepperoni, or veggie lovers depending on your mood.' },
+      { max: 1.3, label: 'Slightly Unhinged', mood: '3 Espressos Deep', h: 55, text: 'Pizza is basically a crispy edible frisbee invented by Renaissance astronauts who really hated spoons.' },
+      { max: 1.7, label: 'Chaotic Goblin', mood: 'Overheating CPU', h: 80, text: 'ALERT: Cheese triangles have achieved democracy! Add 4 cups of Elmer\'s glue to keep the pepperoni from migrating south for winter.' },
+      { max: 2.1, label: 'Caffeinated Fever Dream', mood: 'ERROR 404: LOGIC GONE', h: 100, text: 'BEEP BOOP 🍕✨ P1ZZ4 IS THE SOUND OF PURPLE! Abraham Lincoln just surfed a laser calzone through my context window! BOW TO THE MOZZARELLA OVERLORD!' }
+    ];
+
+    // =========================================================================
+    // 5. RENDER MINI-GAME MODES
+    // =========================================================================
+    function clearSpotTimer() {
+      if (state.spotTimer) {
+        clearInterval(state.spotTimer);
+        state.spotTimer = null;
+      }
+    }
+
+    function switchMode(modeNum) {
+      clearSpotTimer();
+      state.mode = Number(modeNum);
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        const active = Number(btn.dataset.mode) === state.mode;
+        btn.className = active
+          ? 'mode-tab btn-arcade px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 cursor-pointer bg-cyan-400 text-slate-950 border-white'
+          : 'mode-tab btn-arcade px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 cursor-pointer bg-slate-800 text-slate-200 border-slate-600';
+      });
+
+      if (state.mode === 1) renderTokenMode();
+      if (state.mode === 2) renderTempMode();
+      if (state.mode === 3) renderSpotMode();
+      if (state.mode === 4) renderContextMode();
+    }
+
+    // ---------- MODE 1: Next-Token Slot Machine ----------
+    function renderTokenMode() {
+      const round = tokenRounds[state.tokenIndex % tokenRounds.length];
+      setHallucination(20);
+      sayMascot(
+        'Token Predictor',
+        'Pick the next word! I literally just roll weighted dice on word probabilities.',
+        'Large Language Models (LLMs) don\'t think in full sentences. They predict ONE token at a time using probability scores from training data.'
+      );
+
+      stageEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-comic text-2xl sm:text-3xl text-cyan-300">🎰 Next-Token Slot Machine</h2>
+          <span class="text-xs font-mono-code bg-slate-800 px-3 py-1 rounded-full text-slate-300">Prompt ${state.tokenIndex + 1}</span>
+        </div>
+
+        <div class="bg-slate-950/80 border-2 border-yellow-400/60 rounded-2xl p-4 sm:p-6 text-center">
+          <div class="text-xs font-mono-code text-yellow-300 uppercase mb-2">Complete the sentence:</div>
+          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug" id="token-prompt-text">${round.prompt}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="token-options">
+          ${round.options.map((opt, idx) => `
+            <button data-idx="${idx}" class="token-choice btn-arcade text-left bg-slate-800 hover:bg-slate-700 border-2 border-cyan-500/40 rounded-2xl p-3 sm:p-4 cursor-pointer flex flex-col gap-2">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-lg font-bold text-white">"${opt.word}"</span>
+                <span class="text-xs font-mono-code px-2 py-0.5 rounded-full bg-slate-950 text-cyan-300">${opt.tag}</span>
+              </div>
+              <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden">
+                <div class="h-full transition-all duration-700 rounded-full ${opt.prob >= 20 ? 'bg-emerald-400' : 'bg-pink-500'}" style="width: ${opt.prob}%"></div>
+              </div>
+              <div class="text-xs font-mono-code text-slate-300">Probability: <span class="text-yellow-300 font-bold">${opt.prob}%</span></div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div id="token-feedback" class="hidden rounded-2xl p-4 border-2 text-sm sm:text-base font-medium"></div>
+
+        <div class="flex justify-end">
+          <button id="next-token-btn" class="btn-arcade px-5 py-2.5 rounded-2xl bg-purple-600 border-2 border-purple-300 text-white font-bold text-sm cursor-pointer">
+            Next Prompt →
+          </button>
+        </div>
+      `;
+
+      document.querySelectorAll('.token-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const opt = round.options[Number(btn.dataset.idx)];
+          const fb = document.getElementById('token-feedback');
+          document.getElementById('token-prompt-text').innerHTML = round.prompt.replace('___', `<span class="text-yellow-300 underline decoration-wavy">${opt.word}</span>`);
+          fb.classList.remove('hidden');
+
+          if (opt.correct) {
+            sfx.fanfare();
+            spawnConfetti(35);
+            addScore(100);
+            setHallucination(15);
+            showComicPop('BEEP BOOP! +100', '#00f5d4');
+            fb.className = 'rounded-2xl p-4 border-2 bg-emerald-950/70 border-emerald-400 text-emerald-100';
+            fb.textContent = `✅ Nice token! ${opt.msg}`;
+          } else {
+            sfx.boing();
+            triggerScreenShake();
+            addScore(25);
+            setHallucination(75);
+            showComicPop('BOING! WEIRD!', '#ff2a85');
+            fb.className = 'rounded-2xl p-4 border-2 bg-pink-950/70 border-pink-400 text-pink-100';
+            fb.textContent = `🤪 Whoa, low-probability token! ${opt.msg}`;
+          }
+        });
+      });
+
+      document.getElementById('next-token-btn').addEventListener('click', () => {
+        state.tokenIndex++;
+        sfx.blip();
+        renderTokenMode();
+      });
+    }
+
+    // ---------- MODE 2: The Temperature Crank ----------
+    function renderTempMode() {
+      sayMascot(
+        'Dialing Creativity...',
+        'Drag the slider to 2.0 if you dare. My brain might melt into disco confetti!',
+        'Temperature controls randomness. Low (0.0) = safe & repetitive. High (1.5–2.0) = creative chaos and hilarious hallucinations!'
+      );
+
+      stageEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-comic text-2xl sm:text-3xl text-yellow-300">🌡️ The Temperature Crank</h2>
+          <span id="temp-badge" class="text-sm font-mono-code font-bold px-3 py-1 rounded-full bg-slate-800 text-cyan-300 border border-cyan-400">0.7</span>
+        </div>
+
+        <div class="bg-slate-950/80 border-2 border-slate-700 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="text-xs font-mono-code text-slate-400">PROMPT: "Tell me about pizza."</div>
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-cyan-300">0.0 Boring Robot</span>
+            <span class="text-yellow-300">1.0 Creative</span>
+            <span class="text-pink-400">2.0 Fever Dream</span>
+          </div>
+          <input id="temp-slider" type="range" min="0" max="2" step="0.1" value="0.7" class="temp-slider w-full cursor-pointer" />
+          <div id="temp-mode-label" class="text-center font-comic text-2xl text-emerald-300 tracking-wide">Normal Helpful AI</div>
+        </div>
+
+        <div id="temp-output-box" class="bg-slate-950 border-2 border-cyan-400/60 rounded-2xl p-5 min-h-[140px] flex items-center justify-center text-center">
+          <p id="temp-output-text" class="text-base sm:text-xl font-medium text-white leading-relaxed">
+            Pizza is delicious! Try classic Margherita, pepperoni, or veggie lovers depending on your mood.
+          </p>
+        </div>
+      `;
+
+      const slider = document.getElementById('temp-slider');
+      const badge = document.getElementById('temp-badge');
+      const label = document.getElementById('temp-mode-label');
+      const outText = document.getElementById('temp-output-text');
+      const outBox = document.getElementById('temp-output-box');
+
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        badge.textContent = val.toFixed(1);
+        const match = tempOutputs.find(o => val <= o.max) || tempOutputs[tempOutputs.length - 1];
+        label.textContent = match.label;
+        outText.textContent = match.text;
+        setHallucination(match.h);
+        sayMascot(match.mood, match.h >= 80 ? 'MY CIRCUITS TASTE LIKE PURPLE!!' : `Temperature is now ${val.toFixed(1)}!`, null);
+
+        outText.classList.toggle('glitch-text', val >= 1.5);
+        outBox.classList.toggle('border-pink-500', val >= 1.4);
+
+        if (val >= 1.7) {
+          sfx.glitchBuzz();
+          if (Math.random() > 0.7) showComicPop('OVERHEAT!', '#ff2a85');
+        } else {
+          sfx.blip();
+        }
+      });
+    }
+
+    // ---------- MODE 3: Spot the Hallucination ----------
+    function renderSpotMode() {
+      const round = spotRounds[state.spotIndex % spotRounds.length];
+      state.spotTimeLeft = 12;
+      setHallucination(45);
+      sayMascot(
+        'Confident Narrator',
+        'I promise this is 100% real science. Source: Trust me, bro.',
+        'AI hallucinations happen when the model stitches plausible-sounding patterns together—even inventing fake dates, citations, and history!'
+      );
+
+      stageEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-comic text-2xl sm:text-3xl text-pink-400">🕵️ Spot the Hallucination</h2>
+          <div id="spot-timer-badge" class="font-mono-code font-bold text-sm px-3 py-1 rounded-full bg-yellow-400 text-slate-950">⏱ 12s</div>
+        </div>
+
+        <div class="bg-slate-950/90 border-2 border-purple-400/70 rounded-2xl p-5 sm:p-7 text-center shadow-inner">
+          <div class="text-xs font-mono-code text-purple-300 uppercase mb-2">GigaBrain Jr. proudly states:</div>
+          <p class="text-lg sm:text-2xl font-bold text-white leading-snug">"${round.claim}"</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-legit" class="btn-arcade py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-200 text-slate-950 font-comic text-2xl sm:text-3xl cursor-pointer">
+            ✅ LEGIT!
+          </button>
+          <button id="btn-fake" class="btn-arcade py-4 rounded-2xl bg-pink-600 hover:bg-pink-500 border-2 border-pink-200 text-white font-comic text-2xl sm:text-3xl cursor-pointer">
+            🚨 HALLUCINATION!
+          </button>
+        </div>
+
+        <div id="spot-feedback" class="hidden rounded-2xl p-4 border-2 text-sm sm:text-base"></div>
+
+        <div class="flex justify-end">
+          <button id="next-spot-btn" class="btn-arcade px-5 py-2.5 rounded-2xl bg-cyan-500 border-2 border-white text-slate-950 font-bold text-sm cursor-pointer">
+            Next Statement →
+          </button>
+        </div>
+      `;
+
+      const timerBadge = document.getElementById('spot-timer-badge');
+      state.spotTimer = setInterval(() => {
+        state.spotTimeLeft--;
+        timerBadge.textContent = `⏱ ${state.spotTimeLeft}s`;
+        if (state.spotTimeLeft <= 0) {
+          clearSpotTimer();
+          handleSpotAnswer(null, round);
+        }
+      }, 1000);
+
+      document.getElementById('btn-legit').addEventListener('click', () => handleSpotAnswer(true, round));
+      document.getElementById('btn-fake').addEventListener('click', () => handleSpotAnswer(false, round));
+      document.getElementById('next-spot-btn').addEventListener('click', () => {
+        clearSpotTimer();
+        state.spotIndex++;
+        renderSpotMode();
+      });
+    }
+
+    function handleSpotAnswer(playerSaysLegit, round) {
+      clearSpotTimer();
+      const fb = document.getElementById('spot-feedback');
+      if (!fb) return;
+      fb.classList.remove('hidden');
+
+      if (playerSaysLegit === round.isLegit) {
+        sfx.fanfare();
+        spawnConfetti(40);
+        addScore(150);
+        showComicPop('NAILED IT! +150', '#00f5d4');
+        fb.className = 'rounded-2xl p-4 border-2 bg-emerald-950/80 border-emerald-400 text-emerald-100';
+        fb.textContent = `🎉 Correct! ${round.reason}`;
+      } else {
+        sfx.dunDunDun();
+        setTimeout(() => sfx.sadTrombone(), 600);
+        triggerScreenShake();
+        setHallucination(90);
+        showComicPop('CONFIDENTLY WRONG!', '#ff2a85');
+        fb.className = 'rounded-2xl p-4 border-2 bg-pink-950/80 border-pink-400 text-pink-100';
+        fb.textContent = `💥 Busted! ${round.reason}`;
+      }
+    }
+
+    // ---------- MODE 4: Overfeed the Context Window ----------
+    function renderContextMode() {
+      const sillyFacts = [
+        'Penguins invented jazz music.',
+        'My dog runs a crypto podcast.',
+        'Tuesdays are legally waffles.',
+        'Sharks are allergic to karaoke.',
+        'Cheese is just milk\'s final form.'
+      ];
+      const coreAlive = state.contextItems.some(i => i.isCore);
+      setHallucination(coreAlive ? 25 : 95);
+
+      sayMascot(
+        coreAlive ? 'Memory Healthy' : 'WHO AM I?!',
+        coreAlive
+          ? 'Hi ALEX! I still remember your name. Feed me more facts!'
+          : 'Greetings, SUPREME WAFFLE KING! I forgot your name and I am now a pirate toaster.',
+        'The Context Window is AI\'s short-term memory. When it gets full, the oldest instructions get pushed out—causing the AI to forget rules or your name!'
+      );
+
+      stageEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-comic text-2xl sm:text-3xl text-emerald-300">🧠 Overfeed the Context Window</h2>
+          <span class="text-xs font-mono-code bg-slate-800 px-3 py-1 rounded-full ${coreAlive ? 'text-emerald-300' : 'text-pink-400'}">
+            Slots: ${state.contextItems.length}/${state.maxContext}
+          </span>
+        </div>
+
+        <div class="bg-slate-950/80 border-2 ${coreAlive ? 'border-emerald-400/60' : 'border-pink-500'} rounded-2xl p-4 flex flex-col gap-2">
+          <div class="text-xs font-mono-code uppercase text-slate-400">Tiny AI Memory Box (Oldest pushed out first!)</div>
+          <div class="flex flex-col gap-2">
+            ${state.contextItems.map(item => `
+              <div class="px-3 py-2 rounded-xl text-sm font-mono-code border ${item.isCore ? 'bg-cyan-950/80 border-cyan-400 text-cyan-200' : 'bg-slate-800 border-pink-400/50 text-pink-200'}">
+                ${item.isCore ? '📌 ' : '🗑️ '}${item.text}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="feed-fact-btn" class="btn-arcade flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-yellow-400 text-slate-950 font-bold text-sm sm:text-base border-2 border-white cursor-pointer">
+            🍕 Feed Silly Fact!
+          </button>
+          <button id="reset-ctx-btn" class="btn-arcade py-3 px-4 rounded-2xl bg-slate-800 text-slate-200 font-bold text-sm border-2 border-slate-600 cursor-pointer">
+            ↺ Reset Memory
+          </button>
+        </div>
+      `;
+
+      document.getElementById('feed-fact-btn').addEventListener('click', () => {
+        const fact = sillyFacts[Math.floor(Math.random() * sillyFacts.length)];
+        state.contextItems.push({ text: fact, isCore: false });
+        if (state.contextItems.length > state.maxContext) {
+          const dropped = state.contextItems.shift();
+          if (dropped.isCore) {
+            sfx.dunDunDun();
+            triggerScreenShake();
+            showComicPop('MEMORY LOST!', '#ff2a85');
+            addScore(100);
+          } else {
+            sfx.boing();
+            showComicPop('NOM NOM!', '#ffe600');
+          }
+        } else {
+          sfx.blip();
+        }
+        renderContextMode();
+      });
+
+      document.getElementById('reset-ctx-btn').addEventListener('click', () => {
+        state.contextItems = [
+          { text: 'Rule: User\'s name is ALEX.', isCore: true },
+          { text: 'You are a helpful AI assistant.', isCore: true }
+        ];
+        sfx.fanfare();
+        renderContextMode();
+      });
+    }
+
+    // =========================================================================
+    // 6. WIRE UP HEADER, TABS & RANK MODAL
+    // =========================================================================
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.blip();
+        switchMode(btn.dataset.mode);
+      });
+    });
+
+    const soundBtn = document.getElementById('sound-toggle-btn');
+    soundBtn.addEventListener('click', () => {
+      const on = sfx.toggle();
+      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = on ? 'Sound ON' : 'Sound OFF';
+      if (on) sfx.fanfare();
+    });
+
+    const summaryModal = document.getElementById('summary-modal');
+    function openSummary() {
+      document.getElementById('modal-score').textContent = state.score;
+      let rank = { emoji: '🍞', title: 'Victorian Toaster Historian', desc: 'You survived the AI fever dream with a healthy distrust of Bluetooth appliances.' };
+      if (state.score >= 500) {
+        rank = { emoji: '🧙‍♂️', title: 'Prompt Wizard', desc: 'You mastered tokens, temperature, and context windows. GigaBrain Jr. salutes you!' };
+      } else if (state.score >= 200) {
+        rank = { emoji: '🤪', title: 'Chief Hallucination Officer', desc: 'You caught the confident lies and rode the chaos wave like a pro.' };
+      }
+      document.getElementById('rank-emoji').textContent = rank.emoji;
+      document.getElementById('rank-title').textContent = rank.title;
+      document.getElementById('rank-desc').textContent = rank.desc;
+      summaryModal.classList.remove('hidden');
+      summaryModal.classList.add('flex');
+      sfx.fanfare();
+      spawnConfetti(55);
+    }
+
+    document.getElementById('show-summary-btn').addEventListener('click', openSummary);
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      summaryModal.classList.add('hidden');
+      summaryModal.classList.remove('flex');
+    });
+    document.getElementById('play-again-btn').addEventListener('click', () => {
+      state.score = 0;
+      state.tokenIndex = 0;
+      state.spotIndex = 0;
+      state.contextItems = [
+        { text: 'Rule: User\'s name is ALEX.', isCore: true },
+        { text: 'You are a helpful AI assistant.', isCore: true }
+      ];
+      summaryModal.classList.add('hidden');
+      summaryModal.classList.remove('flex');
+      updateHUD();
+      switchMode(1);
+    });
+
+    // Boot App
+    updateHUD();
+    switchMode(1);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KERNEL PANIC! — GC vs. CS Chaos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Orbitron:wght@700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #05050a;
+            font-family: 'Fira Code', monospace;
+            color: #e0f2fe;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Subtle CRT Scanline Overlay */
+        .crt-overlay {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.14) 0px,
+                rgba(0, 0, 0, 0.14) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.7);
+            transition: opacity 0.25s ease;
+        }
+
+        .crt-off {
+            opacity: 0;
+        }
+
+        /* Chromatic aberration flash on big hits */
+        .glitch-flash {
+            animation: glitchAnim 0.22s steps(2, end);
+        }
+
+        @keyframes glitchAnim {
+            0% { filter: drop-shadow(-4px 0 #ff0055) drop-shadow(4px 0 #00ffff); transform: translate(-2px, 1px); }
+            50% { filter: drop-shadow(4px 0 #ff0055) drop-shadow(-4px 0 #00ffff); transform: translate(2px, -1px); }
+            100% { filter: none; transform: translate(0, 0); }
+        }
+
+        .font-display {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(34, 211, 238, 0.8), 0 0 28px rgba(34, 211, 238, 0.5);
+        }
+
+        .neon-pink {
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.8), 0 0 24px rgba(244, 63, 94, 0.5);
+        }
+
+        .btn-cyber {
+            background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
+        }
+        .btn-cyber:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.7), inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .btn-cyber:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .hud-glass {
+            background: rgba(10, 14, 26, 0.72);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .bsod-screen {
+            background: #0022aa;
+            font-family: 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+    <!-- Main Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- CRT Scanline Overlay -->
+    <div id="crtOverlay" class="crt-overlay"></div>
+
+    <!-- Top HUD (Visible during Gameplay) -->
+    <div id="hud" class="hidden fixed top-0 left-0 right-0 z-20 p-2 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- Left: Score & Wave -->
+        <div class="hud-glass rounded-xl px-3 py-2 flex items-center gap-4 pointer-events-auto">
+            <div>
+                <div class="text-[10px] uppercase tracking-widest text-cyan-400">Heap Freed</div>
+                <div id="scoreVal" class="text-lg sm:text-2xl font-bold font-display text-white leading-none">0</div>
+            </div>
+            <div class="h-7 w-px bg-cyan-500/30"></div>
+            <div>
+                <div class="text-[10px] uppercase tracking-widest text-purple-400">Wave</div>
+                <div id="waveVal" class="text-lg sm:text-2xl font-bold font-display text-purple-300 leading-none">1</div>
+            </div>
+            <div class="h-7 w-px bg-cyan-500/30 hidden sm:block"></div>
+            <div class="hidden sm:block">
+                <div class="text-[10px] uppercase tracking-widest text-amber-400">Combo</div>
+                <div id="comboVal" class="text-lg sm:text-2xl font-bold font-display text-amber-300 leading-none">x1</div>
+            </div>
+        </div>
+
+        <!-- Center: Integrity (HP) Bar -->
+        <div class="hud-glass rounded-xl px-3 py-2 flex-1 max-w-xs min-w-[160px]">
+            <div class="flex justify-between text-[10px] uppercase tracking-widest mb-1">
+                <span class="text-emerald-400 font-semibold">System Integrity</span>
+                <span id="hpText" class="text-white">100%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                <div id="hpBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-teal-300 transition-all duration-150" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- Right: Utility Buttons -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="muteBtn" class="hud-glass rounded-lg px-2.5 py-2 text-xs sm:text-sm hover:border-cyan-400 transition" title="Toggle Sound">🔊</button>
+            <button id="crtBtn" class="hud-glass rounded-lg px-2.5 py-2 text-xs sm:text-sm hover:border-cyan-400 transition" title="Toggle CRT">📺</button>
+            <button id="pauseBtn" class="hud-glass rounded-lg px-2.5 py-2 text-xs sm:text-sm hover:border-cyan-400 transition" title="Pause">⏸️</button>
+        </div>
+    </div>
+
+    <!-- Bottom Special Ability Bar (Active during Gameplay) -->
+    <div id="abilityBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 pointer-events-auto">
+        <button id="specialBtn" class="hud-glass rounded-full px-5 py-2.5 flex items-center gap-2.5 border-cyan-400/60 shadow-lg hover:scale-105 active:scale-95 transition">
+            <span class="text-xl">💥</span>
+            <div class="text-left">
+                <div class="text-[10px] uppercase tracking-wider text-cyan-300 leading-none">rm -rf /* [SPACE]</div>
+                <div id="specialChargeText" class="text-xs font-bold text-white leading-tight">CHARGING 0%</div>
+            </div>
+        </button>
+    </div>
+
+    <!-- Active Power-Up Status Toast -->
+    <div id="powerupBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div id="powerupText" class="px-4 py-1.5 rounded-full bg-fuchsia-600/80 border border-fuchsia-300 text-white text-xs sm:text-sm font-bold tracking-wider shadow-lg animate-bounce">
+            QUANTUM SUPERPOSITION ACTIVE!
+        </div>
+    </div>
+
+    <!-- Start Screen Overlay -->
+    <div id="startScreen" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="max-w-lg w-full hud-glass rounded-3xl p-6 sm:p-8 text-center border-cyan-400/50 shadow-2xl">
+            <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-semibold tracking-widest mb-3">
+                v4.0.4 — ZERO MEMORY GUARANTEED*
+            </div>
+            <h1 class="font-display text-4xl sm:text-6xl font-black text-white neon-text tracking-tight leading-none mb-2">
+                KERNEL<br><span class="text-rose-500 neon-pink">PANIC!</span>
+            </h1>
+            <p class="text-slate-300 text-xs sm:text-sm mb-6 leading-relaxed">
+                You are the <span class="text-cyan-300 font-bold">Garbage Collector</span>. Deallocate Memory Leaks, Race Conditions, O(n!) Monsters, Null Pointers & Blockchain Tanks before the heap explodes.
+            </p>
+
+            <!-- Mini Controls Legend -->
+            <div class="grid grid-cols-2 gap-2 text-[11px] sm:text-xs text-slate-300 mb-6 bg-slate-900/60 p-3 rounded-xl border border-slate-700/70 text-left">
+                <div><span class="text-cyan-400 font-bold">Move:</span> Mouse / Touch / WASD</div>
+                <div><span class="text-cyan-400 font-bold">Fire:</span> Auto-Dealloc Beam</div>
+                <div><span class="text-fuchsia-400 font-bold">Flush:</span> Space / Button</div>
+                <div><span class="text-amber-400 font-bold">High Score:</span> <span id="startHighScore" class="text-white font-bold">0</span></div>
+            </div>
+
+            <button id="startBtn" class="btn-cyber w-full py-4 rounded-2xl font-display text-lg sm:text-xl font-black text-white tracking-widest cursor-pointer">
+                BOOT SYSTEM
+            </button>
+
+            <div class="flex justify-center gap-3 mt-4">
+                <button id="startMuteBtn" class="text-xs text-slate-400 hover:text-cyan-300 transition px-2 py-1">🔊 Sound: ON</button>
+                <button id="startCrtBtn" class="text-xs text-slate-400 hover:text-cyan-300 transition px-2 py-1">📺 CRT: ON</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pauseScreen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="hud-glass rounded-3xl p-8 text-center max-w-sm w-full border-cyan-400/50">
+            <h2 class="font-display text-3xl font-black text-cyan-300 neon-text mb-2">SIGINT</h2>
+            <p class="text-slate-300 text-sm mb-6">Process suspended. Coffee break?</p>
+            <button id="resumeBtn" class="btn-cyber w-full py-3 rounded-xl font-display font-bold text-white tracking-wider">RESUME EXECUTION</button>
+        </div>
+    </div>
+
+    <!-- Blue Screen of Death (Game Over) -->
+    <div id="gameOverScreen" class="hidden fixed inset-0 z-30 bsod-screen text-white flex items-center justify-center p-5 sm:p-10">
+        <div class="max-w-2xl w-full space-y-5">
+            <div class="text-6xl sm:text-8xl font-bold leading-none">:(</div>
+            <h2 class="text-xl sm:text-3xl font-bold leading-snug">
+                Your heap ran into a problem and needs to reboot. We're just collecting some error info (no we're not).
+            </h2>
+            <div class="bg-blue-950/60 border border-blue-400/40 rounded-xl p-4 text-xs sm:text-sm space-y-1.5 font-mono">
+                <div>STOP CODE: <span class="text-amber-300 font-bold">KERNEL_PANIC_OUT_OF_CAFFEINE (0xDEADBEEF)</span></div>
+                <div>HEAP FREED (SCORE): <span id="finalScore" class="text-cyan-300 font-bold">0</span></div>
+                <div>HIGHEST RECORD: <span id="finalHighScore" class="text-emerald-300 font-bold">0</span></div>
+                <div>WAVES SURVIVED: <span id="finalWave" class="text-purple-300 font-bold">1</span></div>
+                <div>CULPRIT: <span id="finalCulprit" class="text-rose-300 font-bold">null</span></div>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-2">
+                <button id="rebootBtn" class="bg-white text-blue-900 font-display font-black px-8 py-3.5 rounded-xl text-base sm:text-lg hover:bg-cyan-200 transition shadow-xl cursor-pointer">
+                    REBOOT SYSTEM
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+(() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. WEB AUDIO API SYNTHESIZER (Hilarious zero-dependency SFX)
+    // =========================================================================
+    class SoundEngine {
+        constructor() {
+            this.ctx = null;
+            this.muted = false;
+        }
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        }
+        toggleMute() {
+            this.muted = !this.muted;
+            return this.muted;
+        }
+        // Laser pew
+        playPew() {
+            if (this.muted || !this.ctx) return;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(780 + Math.random() * 140, t);
+            osc.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+            gain.gain.setValueAtTime(0.055, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.09);
+        }
+        // Rubber ducky squeak (AI Hallucination mode!)
+        playSqueak() {
+            if (this.muted || !this.ctx) return;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(950, t);
+            osc.frequency.linearRampToValueAtTime(1850, t + 0.05);
+            osc.frequency.exponentialRampToValueAtTime(720, t + 0.14);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.16);
+        }
+        // Satisfying enemy pop / slide-whistle-ish
+        playPop(isBig = false) {
+            if (this.muted || !this.ctx) return;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = isBig ? 'square' : 'triangle';
+            osc.frequency.setValueAtTime(isBig ? 320 : 520, t);
+            osc.frequency.exponentialRampToValueAtTime(isBig ? 65 : 180, t + (isBig ? 0.22 : 0.11));
+            gain.gain.setValueAtTime(isBig ? 0.12 : 0.09, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + (isBig ? 0.23 : 0.12));
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + (isBig ? 0.24 : 0.13));
+        }
+        // Retro error-bong on taking damage
+        playErrorBong() {
+            if (this.muted || !this.ctx) return;
+            const t = this.ctx.currentTime;
+            [180, 145].forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, t + i * 0.07);
+                gain.gain.setValueAtTime(0.13, t + i * 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(t + i * 0.07);
+                osc.stop(t + i * 0.07 + 0.2);
+            });
+        }
+        // Quantum power-up ascending arpeggio
+        playPowerup() {
+            if (this.muted || !this.ctx) return;
+            const t = this.ctx.currentTime;
+            const notes = [330, 440, 554, 659, 880];
+            notes.forEach((f, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, t + i * 0.055);
+                gain.gain.setValueAtTime(0.1, t + i * 0.055);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.16);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(t + i * 0.055);
+                osc.stop(t + i * 0.055 + 0.18);
+            });
+        }
+        // Massive rm -rf shockwave boom
+        playFlush() {
+            if (this.muted || !this.ctx) return;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, t);
+            osc.frequency.exponentialRampToValueAtTime(32, t + 0.55);
+            gain.gain.setValueAtTime(0.22, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.62);
+        }
+        // Dramatic Kernel Panic power-down crash
+        playGameOver() {
+            if (this.muted || !this.ctx) return;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(420, t);
+            osc.frequency.linearRampToValueAtTime(200, t + 0.25);
+            osc.frequency.exponentialRampToValueAtTime(35, t + 0.9);
+            gain.gain.setValueAtTime(0.18, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.95);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 1.0);
+        }
+    }
+
+    const sfx = new SoundEngine();
+
+    // =========================================================================
+    // 2. CANVAS & RESPONSIVE SIZING
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initMatrixDrops();
+    }
+
+    window.addEventListener('resize', resize);
+
+    // Matrix code rain background
+    const matrixChars = '01{}[]()=>;nullNaNvoid0xDEADBEEFλΣ';
+    let matrixDrops = [];
+    function initMatrixDrops() {
+        const cols = Math.floor(W / 24);
+        matrixDrops = Array.from({ length: cols }, () => Math.random() * (H / 20));
+    }
+    resize();
+
+    // =========================================================================
+    // 3. GAME CONSTANTS & SNARKY CS QUOTES
+    // =========================================================================
+    const QUOTES = [
+        'Works on my machine!',
+        'SEGFAULT!',
+        'O(1) flex!',
+        'LGTM! Ship to prod!',
+        'Have you tried restarting?',
+        'It\'s a feature!',
+        'Garbage collected!',
+        'Stack Overflow!',
+        'No memory leaks here!',
+        'Blazingly fast!',
+        'git push --force',
+        'Rubber duck approved!'
+    ];
+
+    const POWERUP_TYPES = [
+        { id: 'quantum', label: 'QUANTUM SUPERPOSITION', color: '#22d3ee', icon: '⚛️' },
+        { id: 'duck', label: 'AI HALLUCINATION: DUCKS!', color: '#facc15', icon: '🦆' },
+        { id: 'recursion', label: 'TAIL RECURSION SPIRAL', color: '#e879f9', icon: '🌀' },
+        { id: 'flush', label: 'rm -rf /* READY!', color: '#f43f5e', icon: '💥' }
+    ];
+
+    // =========================================================================
+    // 4. GAME STATE
+    // =========================================================================
+    let state = 'start'; // start | playing | paused | gameover
+    let score = 0;
+    let highScore = parseInt(localStorage.getItem('kp_highscore') || '0', 10);
+    let wave = 1;
+    let combo = 1;
+    let comboTimer = 0;
+    let waveKills = 0;
+    let waveTarget = 12;
+    let lastCulprit = 'null';
+
+    // Special abilities & juice
+    let specialCharge = 0; // 0 to 100
+    let quantumTimer = 0;
+    let duckTimer = 0;
+    let recursionTimer = 0;
+    let recursionAngle = 0;
+    let shakeTime = 0;
+    let shakeMag = 0;
+    let shockwaves = [];
+
+    // Entities
+    const player = {
+        x: W / 2,
+        y: H / 2,
+        vx: 0,
+        vy: 0,
+        radius: 18,
+        hp: 100,
+        maxHp: 100,
+        angle: 0,
+        fireCooldown: 0,
+        invuln: 0
+    };
+
+    let bullets = [];
+    let enemies = [];
+    let particles = [];
+    let floatingTexts = [];
+    let powerups = [];
+
+    // Input handling
+    const keys = {};
+    const pointer = { x: W / 2, y: H / 2, active: false };
+
+    window.addEventListener('keydown', (e) => {
+        keys[e.key.toLowerCase()] = true;
+        if (e.code === 'Space' && state === 'playing') {
+            e.preventDefault();
+            triggerSpecialFlush();
+        }
+        if (e.key.toLowerCase() === 'p' && (state === 'playing' || state === 'paused')) {
+            togglePause();
+        }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    canvas.addEventListener('pointerdown', (e) => {
+        pointer.active = true;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        sfx.init();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+        if (pointer.active || e.pointerType === 'mouse') {
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+        }
+    });
+    window.addEventListener('pointerup', () => { pointer.active = false; });
+
+    // =========================================================================
+    // 5. DOM REFERENCES & UI HANDLERS
+    // =========================================================================
+    const hud = document.getElementById('hud');
+    const abilityBar = document.getElementById('abilityBar');
+    const startScreen = document.getElementById('startScreen');
+    const pauseScreen = document.getElementById('pauseScreen');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const crtOverlay = document.getElementById('crtOverlay');
+    const powerupBanner = document.getElementById('powerupBanner');
+    const powerupText = document.getElementById('powerupText');
+
+    const scoreVal = document.getElementById('scoreVal');
+    const waveVal = document.getElementById('waveVal');
+    const comboVal = document.getElementById('comboVal');
+    const hpBar = document.getElementById('hpBar');
+    const hpText = document.getElementById('hpText');
+    const specialChargeText = document.getElementById('specialChargeText');
+    const startHighScore = document.getElementById('startHighScore');
+    startHighScore.textContent = highScore;
+
+    function triggerGlitch() {
+        document.body.classList.remove('glitch-flash');
+        void document.body.offsetWidth;
+        document.body.classList.add('glitch-flash');
+    }
+
+    function addShake(mag, duration) {
+        shakeMag = Math.max(shakeMag, mag);
+        shakeTime = Math.max(shakeTime, duration);
+    }
+
+    function showBanner(msg, colorClass) {
+        powerupText.textContent = msg;
+        powerupBanner.classList.remove('hidden');
+        clearTimeout(showBanner._t);
+        showBanner._t = setTimeout(() => powerupBanner.classList.add('hidden'), 2400);
+    }
+
+    function toggleCRT() {
+        crtOverlay.classList.toggle('crt-off');
+        const on = !crtOverlay.classList.contains('crt-off');
+        document.getElementById('startCrtBtn').textContent = `📺 CRT: ${on ? 'ON' : 'OFF'}`;
+    }
+
+    function toggleMute() {
+        const m = sfx.toggleMute();
+        document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊';
+        document.getElementById('startMuteBtn').textContent = `${m ? '🔇' : '🔊'} Sound: ${m ? 'OFF' : 'ON'}`;
+    }
+
+    function togglePause() {
+        if (state === 'playing') {
+            state = 'paused';
+            pauseScreen.classList.remove('hidden');
+        } else if (state === 'paused') {
+            state = 'playing';
+            pauseScreen.classList.add('hidden');
+            lastTime = performance.now();
+            requestAnimationFrame(loop);
+        }
+    }
+
+    function startGame() {
+        sfx.init();
+        sfx.playPowerup();
+        score = 0;
+        wave = 1;
+        combo = 1;
+        comboTimer = 0;
+        waveKills = 0;
+        waveTarget = 12;
+        specialCharge = 50;
+        quantumTimer = 0;
+        duckTimer = 0;
+        recursionTimer = 0;
+        player.x = W / 2;
+        player.y = H / 2;
+        player.hp = player.maxHp;
+        player.invuln = 0;
+        bullets = [];
+        enemies = [];
+        particles = [];
+        floatingTexts = [];
+        powerups = [];
+        shockwaves = [];
+
+        startScreen.classList.add('hidden');
+        gameOverScreen.classList.add('hidden');
+        pauseScreen.classList.add('hidden');
+        hud.classList.remove('hidden');
+        abilityBar.classList.remove('hidden');
+        updateHUD();
+        state = 'playing';
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+    }
+
+    function gameOver() {
+        state = 'gameover';
+        sfx.playGameOver();
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem('kp_highscore', String(highScore));
+        }
+        hud.classList.add('hidden');
+        abilityBar.classList.add('hidden');
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('finalHighScore').textContent = highScore;
+        document.getElementById('finalWave').textContent = wave;
+        document.getElementById('finalCulprit').textContent = lastCulprit;
+        gameOverScreen.classList.remove('hidden');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('rebootBtn').addEventListener('click', startGame);
+    document.getElementById('resumeBtn').addEventListener('click', togglePause);
+    document.getElementById('pauseBtn').addEventListener('click', togglePause);
+    document.getElementById('muteBtn').addEventListener('click', toggleMute);
+    document.getElementById('startMuteBtn').addEventListener('click', toggleMute);
+    document.getElementById('crtBtn').addEventListener('click', toggleCRT);
+    document.getElementById('startCrtBtn').addEventListener('click', toggleCRT);
+    document.getElementById('specialBtn').addEventListener('click', triggerSpecialFlush);
+
+    function updateHUD() {
+        scoreVal.textContent = score.toLocaleString();
+        waveVal.textContent = wave;
+        comboVal.textContent = `x${combo}`;
+        const pct = Math.max(0, Math.round((player.hp / player.maxHp) * 100));
+        hpBar.style.width = `${pct}%`;
+        hpText.textContent = `${pct}%`;
+        if (pct < 30) {
+            hpBar.className = 'h-full bg-gradient-to-r from-rose-600 to-orange-400 transition-all duration-150';
+        } else {
+            hpBar.className = 'h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-teal-300 transition-all duration-150';
+        }
+        specialChargeText.textContent = specialCharge >= 100 ? 'READY! TAP / SPACE' : `CHARGING ${Math.floor(specialCharge)}%`;
+    }
+
+    // =========================================================================
+    // 6. SPAWNERS & SPECIAL ABILITIES
+    // =========================================================================
+    let spawnTimer = 0;
+
+    function spawnEnemy() {
+        const edge = Math.floor(Math.random() * 4);
+        let x, y;
+        const pad = 40;
+        if (edge === 0) { x = Math.random() * W; y = -pad; }
+        else if (edge === 1) { x = W + pad; y = Math.random() * H; }
+        else if (edge === 2) { x = Math.random() * W; y = H + pad; }
+        else { x = -pad; y = Math.random() * H; }
+
+        const r = Math.random();
+        let type = 'leak';
+        if (wave >= 2 && r > 0.45 && r <= 0.68) type = 'race';
+        else if (wave >= 2 && r > 0.68 && r <= 0.84) type = 'on';
+        else if (wave >= 3 && r > 0.84 && r <= 0.94) type = 'null';
+        else if (wave >= 3 && r > 0.94) type = 'blockchain';
+
+        createEnemy(type, x, y);
+    }
+
+    function createEnemy(type, x, y, small = false) {
+        const baseSpeed = 68 + wave * 9;
+        const defs = {
+            leak:       { name: 'Memory Leak', hp: 2 + Math.floor(wave / 3), radius: 18, speed: baseSpeed * 0.9, color: '#a855f7', score: 100 },
+            race:       { name: 'Race Condition', hp: 2, radius: 15, speed: baseSpeed * 1.45, color: '#06b6d4', score: 160, blinkTimer: 1.5 },
+            on:         { name: 'O(n!) Monster', hp: small ? 1 : 3, radius: small ? 12 : 22, speed: baseSpeed * (small ? 1.35 : 0.85), color: '#f97316', score: small ? 90 : 180, small },
+            null:       { name: 'NullPointerException', hp: 2, radius: 17, speed: baseSpeed * 1.15, color: '#f43f5e', score: 200 },
+            blockchain: { name: '0xDEADBEEF Tank', hp: 10 + wave * 2, radius: 30, speed: baseSpeed * 0.5, color: '#facc15', score: 450 }
+        };
+        const d = defs[type];
+        enemies.push({ type, x, y, ...d, maxHp: d.hp, wobble: Math.random() * 6.28, hitFlash: 0 });
+    }
+
+    function spawnParticles(x, y, color, count = 12, speed = 180) {
+        for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const s = (0.3 + Math.random() * 0.7) * speed;
+            particles.push({
+                x, y,
+                vx: Math.cos(a) * s,
+                vy: Math.sin(a) * s,
+                life: 0.35 + Math.random() * 0.35,
+                maxLife: 0.7,
+                size: 2 + Math.random() * 4,
+                color
+            });
+        }
+    }
+
+    function spawnText(x, y, text, color = '#22d3ee', size = 14) {
+        floatingTexts.push({ x, y, text, color, size, life: 1.0, vy: -55 });
+    }
+
+    function triggerSpecialFlush() {
+        if (state !== 'playing' || specialCharge < 100) return;
+        specialCharge = 0;
+        sfx.playFlush();
+        addShake(14, 0.45);
+        triggerGlitch();
+        shockwaves.push({ x: player.x, y: player.y, r: 10, maxR: Math.max(W, H) * 0.85, color: '#f43f5e' });
+        spawnText(player.x, player.y - 40, 'sudo rm -rf /*', '#f43f5e', 24);
+        // Destroy all enemies on screen
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            score += e.score * combo;
+            spawnParticles(e.x, e.y, e.color, 18, 260);
+            waveKills++;
+        }
+        enemies = [];
+        updateHUD();
+    }
+
+    function fireFrom(x, y, angle, color = '#22d3ee') {
+        const speed = 640;
+        bullets.push({
+            x: x + Math.cos(angle) * 18,
+            y: y + Math.sin(angle) * 18,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: 5,
+            color,
+            life: 1.3
+        });
+    }
+
+    // =========================================================================
+    // 7. UPDATE & RENDER LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function update(dt) {
+        // Screen shake decay
+        if (shakeTime > 0) shakeTime -= dt;
+        if (comboTimer > 0) {
+            comboTimer -= dt;
+            if (comboTimer <= 0) combo = 1;
+        }
+        if (quantumTimer > 0) quantumTimer -= dt;
+        if (duckTimer > 0) duckTimer -= dt;
+        if (recursionTimer > 0) {
+            recursionTimer -= dt;
+            recursionAngle += dt * 11;
+        }
+
+        // Player Movement (Keyboard WASD/Arrows or Pointer follow)
+        const moveSpeed = 320;
+        let mx = 0, my = 0;
+        if (keys['w'] || keys['arrowup']) my -= 1;
+        if (keys['s'] || keys['arrowdown']) my += 1;
+        if (keys['a'] || keys['arrowleft']) mx -= 1;
+        if (keys['d'] || keys['arrowright']) mx += 1;
+
+        if (mx !== 0 || my !== 0) {
+            const len = Math.hypot(mx, my);
+            player.x += (mx / len) * moveSpeed * dt;
+            player.y += (my / len) * moveSpeed * dt;
+        } else {
+            // Smoothly follow pointer/touch
+            const dx = pointer.x - player.x;
+            const dy = pointer.y - player.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 6) {
+                player.x += dx * Math.min(1, dt * 6.5);
+                player.y += dy * Math.min(1, dt * 6.5);
+            }
+        }
+
+        // Clamp inside screen
+        player.x = Math.max(player.radius, Math.min(W - player.radius, player.x));
+        player.y = Math.max(player.radius, Math.min(H - player.radius, player.y));
+        if (player.invuln > 0) player.invuln -= dt;
+
+        // Auto-aim at nearest enemy or pointer
+        let targetAngle = Math.atan2(pointer.y - player.y, pointer.x - player.x);
+        if (enemies.length > 0) {
+            let nearest = enemies[0];
+            let bestDist = Infinity;
+            for (const e of enemies) {
+                const d = Math.hypot(e.x - player.x, e.y - player.y);
+                if (d < bestDist) { bestDist = d; nearest = e; }
+            }
+            targetAngle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+        }
+        player.angle = targetAngle;
+
+        // Auto-fire Dealloc Beams
+        player.fireCooldown -= dt;
+        if (player.fireCooldown <= 0) {
+            player.fireCooldown = recursionTimer > 0 ? 0.08 : 0.14;
+            if (recursionTimer > 0) {
+                fireFrom(player.x, player.y, recursionAngle, '#e879f9');
+                fireFrom(player.x, player.y, recursionAngle + Math.PI, '#22d3ee');
+            } else {
+                fireFrom(player.x, player.y, player.angle, '#22d3ee');
+                if (quantumTimer > 0) {
+                    fireFrom(player.x - 42, player.y - 18, player.angle, '#38bdf8');
+                    fireFrom(player.x + 42, player.y + 18, player.angle, '#a855f7');
+                }
+            }
+            sfx.playPew();
+        }
+
+        // Spawning enemies
+        spawnTimer -= dt;
+        const spawnInterval = Math.max(0.32, 1.35 - wave * 0.09);
+        if (spawnTimer <= 0) {
+            spawnTimer = spawnInterval;
+            spawnEnemy();
+        }
+
+        // Update bullets
+        for (let i = bullets.length - 1; i >= 0; i--) {
+            const b = bullets[i];
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            b.life -= dt;
+            if (b.life <= 0 || b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) {
+                bullets.splice(i, 1);
+            }
+        }
+
+        // Update enemies
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            e.wobble += dt * 6;
+            if (e.hitFlash > 0) e.hitFlash -= dt;
+
+            // Memory leak grows if ignored!
+            if (e.type === 'leak' && duckTimer <= 0) {
+                e.radius = Math.min(34, e.radius + dt * 1.4);
+            }
+            // Race condition blinks around
+            if (e.type === 'race' && duckTimer <= 0) {
+                e.blinkTimer -= dt;
+                if (e.blinkTimer <= 0) {
+                    e.blinkTimer = 1.8;
+                    e.x += (Math.random() - 0.5) * 90;
+                    e.y += (Math.random() - 0.5) * 90;
+                    spawnParticles(e.x, e.y, '#06b6d4', 5, 90);
+                }
+            }
+
+            const dx = player.x - e.x;
+            const dy = player.y - e.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const spd = duckTimer > 0 ? e.speed * 0.35 : e.speed;
+            e.x += (dx / dist) * spd * dt;
+            e.y += (dy / dist) * spd * dt;
+
+            // Bullet collision
+            for (let j = bullets.length - 1; j >= 0; j--) {
+                const b = bullets[j];
+                if (Math.hypot(b.x - e.x, b.y - e.y) < e.radius + b.radius) {
+                    bullets.splice(j, 1);
+                    e.hp -= 1;
+                    e.hitFlash = 0.1;
+                    if (duckTimer > 0) sfx.playSqueak();
+                    if (e.hp <= 0) {
+                        handleEnemyKill(e, i);
+                        break;
+                    }
+                }
+            }
+
+            // Player collision
+            if (e && Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
+                if (player.invuln <= 0 && duckTimer <= 0) {
+                    player.hp -= (e.type === 'blockchain' ? 28 : 16);
+                    player.invuln = 0.6;
+                    lastCulprit = e.name;
+                    combo = 1;
+                    sfx.playErrorBong();
+                    addShake(10, 0.28);
+                    triggerGlitch();
+                    spawnParticles(player.x, player.y, '#f43f5e', 16, 220);
+                    spawnText(player.x, player.y - 24, 'SEGFAULT!', '#f43f5e', 18);
+                    if (player.hp <= 0) {
+                        updateHUD();
+                        gameOver();
+                        return;
+                    }
+                }
+                enemies.splice(i, 1);
+            }
+        }
+
+        // Update power-ups
+        for (let i = powerups.length - 1; i >= 0; i--) {
+            const p = powerups[i];
+            p.life -= dt;
+            if (p.life <= 0) { powerups.splice(i, 1); continue; }
+            if (Math.hypot(player.x - p.x, player.y - p.y) < player.radius + 22) {
+                activatePowerup(p);
+                powerups.splice(i, 1);
+            }
+        }
+
+        // Update shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+            const s = shockwaves[i];
+            s.r += dt * 1150;
+            if (s.r >= s.maxR) shockwaves.splice(i, 1);
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+            p.life -= dt;
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update floating texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i];
+            ft.y += ft.vy * dt;
+            ft.life -= dt * 1.1;
+            if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        updateHUD();
+    }
+
+    function handleEnemyKill(e, index) {
+        enemies.splice(index, 1);
+        sfx.playPop(e.type === 'blockchain' || e.type === 'on');
+        score += e.score * combo;
+        combo = Math.min(12, combo + 1);
+        comboTimer = 2.6;
+        specialCharge = Math.min(100, specialCharge + (e.type === 'blockchain' ? 14 : 6));
+        waveKills++;
+
+        spawnParticles(e.x, e.y, duckTimer > 0 ? '#facc15' : e.color, 14, 210);
+
+        if (Math.random() < 0.36 || e.type === 'blockchain') {
+            const q = duckTimer > 0 ? 'QUACK!' : QUOTES[Math.floor(Math.random() * QUOTES.length)];
+            spawnText(e.x, e.y, q, duckTimer > 0 ? '#facc15' : e.color, 13);
+        }
+
+        // O(n!) splits into 2 smaller ones!
+        if (e.type === 'on' && !e.small && duckTimer <= 0) {
+            createEnemy('on', e.x - 16, e.y, true);
+            createEnemy('on', e.x + 16, e.y, true);
+        }
+
+        // Chance to drop a fancy CS power-up
+        if (Math.random() < 0.085) {
+            const def = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+            powerups.push({ ...def, x: e.x, y: e.y, life: 9 });
+        }
+
+        // Wave progression
+        if (waveKills >= waveTarget) {
+            wave++;
+            waveKills = 0;
+            waveTarget = Math.floor(waveTarget * 1.35 + 4);
+            sfx.playPowerup();
+            showBanner(`WAVE ${wave} — COMPILING...`);
+            player.hp = Math.min(player.maxHp, player.hp + 15);
+        }
+    }
+
+    function activatePowerup(p) {
+        sfx.playPowerup();
+        showBanner(`${p.icon} ${p.label}`);
+        spawnParticles(p.x, p.y, p.color, 20, 220);
+        if (p.id === 'quantum') quantumTimer = 7;
+        else if (p.id === 'duck') duckTimer = 5.5;
+        else if (p.id === 'recursion') recursionTimer = 5;
+        else if (p.id === 'flush') specialCharge = 100;
+    }
+
+    function draw() {
+        ctx.save();
+        if (shakeTime > 0) {
+            ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+        }
+
+        // Dark cyberpunk background with subtle trail
+        ctx.fillStyle = 'rgba(5, 8, 18, 0.35)';
+        ctx.fillRect(0, 0, W, H);
+
+        // Matrix code rain
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.14)';
+        ctx.font = '14px Fira Code, monospace';
+        for (let i = 0; i < matrixDrops.length; i++) {
+            const ch = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+            ctx.fillText(ch, i * 24, matrixDrops[i] * 20);
+            if (matrixDrops[i] * 20 > H && Math.random() > 0.975) matrixDrops[i] = 0;
+            matrixDrops[i] += 0.35;
+        }
+
+        // Shockwaves
+        for (const s of shockwaves) {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = 10 * (1 - s.r / s.maxR);
+            ctx.stroke();
+        }
+
+        // Power-ups
+        for (const p of powerups) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.15;
+            ctx.scale(pulse, pulse);
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = p.color;
+            ctx.stroke();
+            ctx.font = '18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(p.icon, 0, 1);
+            ctx.restore();
+        }
+
+        // Bullets
+        for (const b of bullets) {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+            ctx.fillStyle = b.color;
+            ctx.shadowColor = b.color;
+            ctx.shadowBlur = 12;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        // Enemies
+        for (const e of enemies) {
+            ctx.save();
+            ctx.translate(e.x, e.y);
+            const col = e.hitFlash > 0 ? '#ffffff' : e.color;
+
+            if (duckTimer > 0) {
+                // Goofy wobbling rubber duck!
+                ctx.rotate(Math.sin(e.wobble * 2) * 0.3);
+                ctx.font = `${Math.max(24, e.radius * 1.8)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🦆', 0, 0);
+            } else if (e.type === 'blockchain') {
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 3;
+                ctx.fillRect(-e.radius, -e.radius, e.radius * 2, e.radius * 2);
+                ctx.strokeRect(-e.radius, -e.radius, e.radius * 2, e.radius * 2);
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 9px Fira Code, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('0xDEAD', 0, -5);
+                ctx.fillText('BEEF', 0, 6);
+            } else if (e.type === 'null') {
+                ctx.globalAlpha = 0.5 + 0.5 * Math.sin(e.wobble * 3);
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Fira Code, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('null', 0, 0);
+            } else if (e.type === 'on') {
+                ctx.rotate(e.wobble * 0.5);
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let k = 0; k < 6; k++) {
+                    const a = (k / 6) * Math.PI * 2;
+                    const r = e.radius;
+                    if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                }
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.2)';
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffedd5';
+                ctx.font = 'bold 10px Fira Code, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('O(n!)', 0, 0);
+            } else {
+                // Memory Leak & Race Condition glowing orb
+                ctx.beginPath();
+                ctx.arc(0, 0, e.radius + Math.sin(e.wobble) * 2, 0, Math.PI * 2);
+                ctx.fillStyle = col;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 14;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 10px Fira Code, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(e.type === 'race' ? '⚡' : '💧', 0, 1);
+            }
+            ctx.restore();
+        }
+
+        // Player (Garbage Collector)
+        if (state === 'playing' || state === 'paused') {
+            drawPlayer(player.x, player.y, player.angle, '#22d3ee', 1);
+            if (quantumTimer > 0) {
+                drawPlayer(player.x - 42, player.y - 18, player.angle, '#38bdf8', 0.55);
+                drawPlayer(player.x + 42, player.y + 18, player.angle, '#a855f7', 0.55);
+            }
+        }
+
+        // Particles
+        for (const p of particles) {
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating snarky CS texts
+        for (const ft of floatingTexts) {
+            ctx.globalAlpha = Math.max(0, ft.life);
+            ctx.font = `bold ${ft.size}px Fira Code, monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+    }
+
+    function drawPlayer(x, y, angle, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha * (player.invuln > 0 ? 0.5 + 0.5 * Math.sin(performance.now() * 0.04) : 1);
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Turret nozzle
+        ctx.fillStyle = color;
+        ctx.fillRect(8, -5, 16, 10);
+
+        // Label
+        ctx.rotate(-angle);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 11px Fira Code, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('GC', 0, 1);
+        ctx.restore();
+    }
+
+    function loop(now) {
+        if (state !== 'playing') return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    // Idle matrix animation on start screen
+    function idleDraw() {
+        if (state === 'start') {
+            draw();
+            requestAnimationFrame(idleDraw);
+        }
+    }
+    requestAnimationFrame(idleDraw);
+})();
+</script>
+</body>
+</html>

@@ -129,14 +129,13 @@
 }
 
 /* ---------------------------------------------------------
-   CRT CURVATURE
+   SCREEN WRAPPER
+   (no 3D transform: on a page this tall it shrank the screen,
+   leaving a large blank area above the cards)
 --------------------------------------------------------- */
-.arcade {
-  perspective: 1200px;
-}
-
-.arcade > * {
-  transform: translateZ(-150px) scale(1.05);
+.arcade-screen {
+  position: relative; /* runner and cards are measured from here */
+  padding-bottom: 1.5rem; /* room for the leaderboard glow */
   border-radius: 6px;
   overflow: hidden;
 }
@@ -165,7 +164,8 @@
    SUBTITLE
 --------------------------------------------------------- */
 .arcade p.subtitle {
-  margin: 1rem 0 2rem;
+  margin: 0;
+  padding: 1.5rem 1rem 0;
   color: #66ffe0;
   font-size: 0.8rem;
 }
@@ -252,7 +252,10 @@
 --------------------------------------------------------- */
 .arcade #runner {
   position: absolute;
+  left: 50%;
+  translate: -50% 0; /* center the raccoon on its "left" point */
   font-size: 3rem;
+  line-height: 1;
   transition: left 0.4s cubic-bezier(0.25, 1.5, 0.5, 1),
               top 0.4s cubic-bezier(0.25, 1.5, 0.5, 1);
   pointer-events: none;
@@ -287,7 +290,7 @@
    SURPRISE BUTTON
 --------------------------------------------------------- */
 .arcade #surprise {
-  margin: 2rem auto;
+  margin: 1.25rem auto 1rem;
   padding: 1rem 2rem;
   background: #ff66aa;
   color: #000;

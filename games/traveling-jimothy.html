@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- © 2026 Jimothytracker.org. All rights reserved -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="copyright" content="© 2026 Jimothytracker.org. All rights reserved">
+<meta name="description" content="Guide Jimothy, Seattle's short-spine raccoon, on the shortest loop through local landmarks in this traveling-salesman puzzle game.">
+<title>Traveling Jimothy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/traveling-jimothy.css">
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="tailclip"><rect x="-31" y="-15" width="23" height="12" rx="6"/></clipPath>
+    <g id="jimg">
+      <g transform="rotate(-16 -8 -9)">
+        <g clip-path="url(#tailclip)">
+          <rect x="-31" y="-15" width="23" height="12" fill="var(--fur-light)"/>
+          <rect x="-27" y="-15" width="4.5" height="12" fill="var(--mask)"/>
+          <rect x="-19.5" y="-15" width="4.5" height="12" fill="var(--mask)"/>
+          <rect x="-12" y="-15" width="4.5" height="12" fill="var(--mask)"/>
+        </g>
+      </g>
+      <ellipse cx="-1" cy="-9" rx="14" ry="9.5" fill="var(--fur)" stroke="var(--mask)" stroke-opacity=".35"/>
+      <ellipse cx="-6" cy="-1.5" rx="4" ry="2.6" fill="var(--mask)"/>
+      <ellipse cx="6" cy="-1.5" rx="4" ry="2.6" fill="var(--mask)"/>
+      <circle cx="4" cy="-22.5" r="3.4" fill="var(--fur)" stroke="var(--mask)" stroke-opacity=".35"/>
+      <circle cx="16.5" cy="-23" r="3.4" fill="var(--fur)" stroke="var(--mask)" stroke-opacity=".35"/>
+      <circle cx="4" cy="-22.5" r="1.4" fill="var(--mask)"/>
+      <circle cx="16.5" cy="-23" r="1.4" fill="var(--mask)"/>
+      <circle cx="11" cy="-15" r="10" fill="var(--fur-light)" stroke="var(--mask)" stroke-opacity=".35"/>
+      <path d="M2.5,-17.5 Q11,-23.5 19.5,-17.5 Q19,-11.5 11,-12.5 Q3,-11.5 2.5,-17.5 Z" fill="var(--mask)"/>
+      <ellipse cx="16.5" cy="-9.6" rx="5" ry="3.3" fill="var(--muzzle)"/>
+      <circle cx="7.5" cy="-16.6" r="1.8" fill="#fff"/>
+      <circle cx="14.5" cy="-16.6" r="1.8" fill="#fff"/>
+      <circle cx="8.1" cy="-16.6" r="0.9" fill="var(--mask)"/>
+      <circle cx="15.1" cy="-16.6" r="0.9" fill="var(--mask)"/>
+      <ellipse cx="19.8" cy="-10.6" rx="2.2" ry="1.6" fill="var(--mask)"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="brand">
+      <svg viewBox="-34 -32 62 34" width="58" height="32" aria-hidden="true"><use href="#jimg"/></svg>
+      <h1>Traveling Jimothy</h1>
+    </div>
+    <div class="hright">
+      <div class="chips" id="chips"></div>
+      <button class="chip snd" id="snd" type="button" aria-pressed="true">Sound on</button>
+    </div>
+  </header>
+
+  <main class="game">
+    <div>
+      <div class="mapwrap">
+        <svg id="map" viewBox="0 0 640 720" role="group" aria-label="Map of north Seattle with landmarks">
+          <rect width="640" height="720" fill="var(--land)"/>
+          <g fill="var(--park)">
+            <ellipse cx="150" cy="318" rx="62" ry="40"/>
+            <ellipse cx="222" cy="85" rx="20" ry="34"/>
+            <ellipse cx="282" cy="250" rx="30" ry="17"/>
+            <ellipse cx="500" cy="240" rx="42" ry="34" transform="rotate(-10 500 240)"/>
+            <ellipse cx="582" cy="160" rx="54" ry="40"/>
+            <ellipse cx="478" cy="650" rx="20" ry="11"/>
+          </g>
+          <g fill="none" stroke="var(--road)" stroke-width="5" stroke-linecap="round">
+            <path d="M522,0 L522,412"/>
+            <path d="M364,100 L364,384"/>
+          </g>
+          <path d="M0,0 L262,0 L238,40 L206,73 L200,112 L196,158 L204,205 L210,236 L206,262 L196,272 L170,284 L130,282 L90,288 L52,296 L56,322 L72,352 L98,384 L140,420 L186,452 L246,494 L304,534 L350,560 L392,600 L430,632 L458,652 L480,668 L522,720 L0,720 Z" fill="var(--water)"/>
+          <g fill="none" stroke="var(--water)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M200,268 L240,276 C290,284 330,302 352,350 C358,370 362,384 374,394 C420,406 470,410 530,414" stroke-width="10"/>
+            <path d="M286,288 C322,298 346,322 358,362" stroke-width="24"/>
+          </g>
+          <path d="M538,420 C572,402 618,410 630,440 L630,572 C610,584 585,562 572,540 C560,520 556,490 548,470 C538,450 528,432 538,420 Z" fill="var(--water)"/>
+          <ellipse cx="582" cy="160" rx="38" ry="27" fill="var(--water)"/>
+          <text class="wl" x="20" y="176">Puget Sound</text>
+          <text class="wl" x="118" y="604">Elliott Bay</text>
+          <text class="wl" x="592" y="502" text-anchor="middle">Lake Union</text>
+          <g transform="translate(46,54)" aria-hidden="true">
+            <path d="M0,-20 L8,8 L0,3 L-8,8 Z" fill="var(--ink)"/>
+            <text class="sb" y="-26" text-anchor="middle">N</text>
+          </g>
+          <g transform="translate(512,696)" aria-hidden="true">
+            <path d="M0,-5 V0 H112.7 V-5" fill="none" stroke="var(--muted)" stroke-width="2"/>
+            <text class="sb" x="56" y="-9" text-anchor="middle">1 mi</text>
+          </g>
+          <g id="lRoute"></g>
+          <g id="lGhost"></g>
+          <g id="lPins"></g>
+          <g id="jim" class="jim"><g id="jimf" class="jimf"><use href="#jimg"/></g></g>
+        </svg>
+      </div>
+      <p class="mapnote">Stylized map. Jimothy runs in straight lines, and the scale bar shows one mile.</p>
+      <p class="copy">© 2026 Jimothytracker.org. All rights reserved</p>
+    </div>
+    <aside class="panel" id="panel" aria-label="Round controls"></aside>
+  </main>
+  <div class="sr" id="sr" aria-live="polite"></div>
+</div>
+<script src="../assets/traveling-jimothy.js"></script>
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

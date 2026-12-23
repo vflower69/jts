@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Magic square climb</title>
+<meta name="claude:search" content="A number puzzle game with four levels, from 3x3 to 6x6 magic squares. Place each number once so every row, column and diagonal reaches the target sum. Includes hints, live line totals and unlockable levels.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: centered board with live totals on its edges, number tray below */
+:root{--bg:#eef1f6;--cell:#fff;--ink:#17213b;--mute:#5d6783;--line:#c5ccdc;--given:#dde3f0;--acc:#3550c8;--on:#fff;--good:#17734a;--bad:#b3362c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10162a;--cell:#1b2340;--ink:#e8ecf8;--mute:#9aa4c4;--line:#36416a;--given:#2b355c;--acc:#93a6ff;--on:#10162a;--good:#62d39b;--bad:#ff8d80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10162a;--cell:#1b2340;--ink:#e8ecf8;--mute:#9aa4c4;--line:#36416a;--given:#2b355c;--acc:#93a6ff;--on:#10162a;--good:#62d39b;--bad:#ff8d80;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:30rem;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px;text-align:center}
+h1{margin:0;font:700 1.8rem Georgia,serif}
+p{margin:0;color:var(--mute)}
+button{font:inherit;color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:4px;cursor:pointer;min-width:0;padding:8px 4px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button:disabled{cursor:default}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.row button{flex:1}
+.row button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.row button:disabled{opacity:.45}
+#board{display:grid;gap:4px;align-items:stretch}
+#board button{aspect-ratio:1;padding:0;font-size:clamp(1rem,5vw,1.5rem);font-weight:600}
+#board button.given{background:var(--given)}
+#board button.sel{outline:3px solid var(--acc);outline-offset:-3px}
+#board button.mine{color:var(--acc)}
+.sum{display:grid;place-items:center;font-size:.8rem;color:var(--mute)}
+.sum.good{color:var(--good);font-weight:700}.sum.bad{color:var(--bad);font-weight:700}
+#tray{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#msg{min-height:3em;color:var(--ink)}
+</style>
+<main>
+  <h1>Magic square climb</h1>
+  <div class="row" id="levels"></div>
+  <p id="goal"></p>
+  <div id="board"></div>
+  <p id="msg" role="status"></p>
+  <div id="tray"></div>
+  <div class="row"><button id="hint"></button><button id="clear">Clear my numbers</button><button id="new">New puzzle</button></div>
+  <p>Tap a square, then a number. You can also type it. Tap your number again to remove it. Each number is used once, and any correct magic square wins.</p>
+</main>
+<script>
+const LEVELS=[{n:3,given:4,hints:1},{n:4,given:7,hints:2},{n:5,given:11,hints:3},{n:6,given:18,hints:4}];
+const BASE={3:[8,1,6,3,5,7,4,9,2],4:[16,2,3,13,5,11,10,8,9,7,6,12,4,14,15,1],
+5:[17,24,1,8,15,23,5,7,14,16,4,6,13,20,22,10,12,19,21,3,11,18,25,2,9],
+6:[35,1,6,26,19,24,3,32,7,21,23,25,31,9,2,22,27,20,8,28,33,17,10,15,30,5,34,12,14,16,4,36,29,13,18,11]};
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function solution(n){
+  let s=BASE[n].slice();
+  const at=(r,c)=>s[r*n+c], build=f=>Array.from({length:n*n},(_,i)=>f(Math.floor(i/n),i%n));
+  if(rnd(2))s=build((r,c)=>at(c,r));
+  if(rnd(2))s=build((r,c)=>at(r,n-1-c));
+  if(rnd(2))s=build((r,c)=>at(n-1-r,c));
+  if(rnd(2))s=s.map(v=>n*n+1-v);
+  return s;
+}
+let lvl=0,sol,cells,given,sel,hints,unlocked=0,won;
+try{unlocked=Math.min(3,Math.max(0,+localStorage.getItem('ms-unlocked')||0))}catch(e){}
+const target=n=>n*(n*n+1)/2;
+function lines(n){
+  const R=[...Array(n).keys()];
+  return{rows:R.map(r=>R.map(c=>r*n+c)),cols:R.map(c=>R.map(r=>r*n+c)),d1:R.map(i=>i*n+i),d2:R.map(i=>i*n+n-1-i)};
+}
+function start(l){
+  lvl=l;const{n,given:g,hints:h}=LEVELS[l];
+  sol=solution(n);
+  const keep=new Set(shuffle([...sol.keys()]).slice(0,g));
+  given=sol.map((_,i)=>keep.has(i));
+  cells=sol.map((v,i)=>keep.has(i)?v:0);
+  hints=h;won=false;sel=cells.indexOf(0);
+  say('');draw();
+}
+function say(t){$('msg').textContent=t}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function sumBox(ids,label){
+  const n=LEVELS[lvl].n,t=target(n),s=ids.reduce((a,i)=>a+cells[i],0),full=ids.every(i=>cells[i]);
+  const state=full&&s===t?'good':(s>t||full)?'bad':'';
+  const e=el('div',s+(state==='good'?' ✓':''),'sum '+state);e.title=label;e.setAttribute('aria-label',label+' total '+s);return e;
+}
+function draw(){
+  const n=LEVELS[lvl].n,L=lines(n);
+  $('levels').replaceChildren(...LEVELS.map((v,i)=>{
+    const b=el('button',v.n+'×'+v.n+(i>unlocked?' 🔒':''));b.disabled=i>unlocked;
+    b.setAttribute('aria-pressed',i===lvl);b.onclick=()=>start(i);return b}));
+  $('goal').textContent=`Use 1 to ${n*n}. Every row, column and diagonal must total ${target(n)}.`;
+  const B=$('board');B.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr)) 2.6rem`;B.replaceChildren();
+  L.rows.forEach((row,r)=>{
+    row.forEach(i=>{
+      const b=el('button',cells[i]||'',given[i]?'given':'mine');
+      if(i===sel&&!won)b.classList.add('sel');
+      b.setAttribute('aria-label',`Row ${r+1} column ${i%n+1}, ${cells[i]||'empty'}${given[i]?', fixed':''}`);
+      b.disabled=false;
+      b.onclick=()=>{if(given[i]||won)return;if(sel===i&&cells[i])cells[i]=0;sel=i;say('');draw()};
+      B.append(b)});
+    B.append(sumBox(row,'Row '+(r+1)));
+  });
+  L.cols.forEach((c,i)=>B.append(sumBox(c,'Column '+(i+1))));
+  B.append(sumBox(L.d1,'Diagonal from top left'));
+  const d=el('p','');d.style.gridColumn='1 / -1';
+  const s2=L.d2.reduce((a,i)=>a+cells[i],0);
+  d.textContent=`Diagonals: ↘ ${L.d1.reduce((a,i)=>a+cells[i],0)} · ↙ ${s2}${L.d2.every(i=>cells[i])&&s2===target(n)?' ✓':''}`;
+  B.append(d);
+  const T=$('tray');T.replaceChildren();
+  for(let v=1;v<=n*n;v++){
+    const b=el('button',v);b.disabled=won||cells.includes(v);b.style.opacity=b.disabled?.3:1;
+    b.onclick=()=>place(v);T.append(b)}
+  $('hint').textContent=`Hint (${hints} left)`;$('hint').disabled=won||!hints;
+  $('clear').disabled=won;
+}
+function place(v){
+  if(won||sel<0||given[sel]||cells.includes(v))return;
+  cells[sel]=v;
+  const next=cells.findIndex((c,i)=>!c&&i>sel);
+  sel=next>=0?next:cells.indexOf(0)>=0?cells.indexOf(0):sel;
+  check();draw();
+}
+function check(){
+  if(cells.includes(0))return say('');
+  const n=LEVELS[lvl].n,L=lines(n);
+  if(![...L.rows,...L.cols,L.d1,L.d2].every(l=>l.reduce((a,i)=>a+cells[i],0)===target(n)))
+    return say('Not magic yet. Look for the totals in red.');
+  won=true;
+  if(lvl<3){unlocked=Math.max(unlocked,lvl+1);try{localStorage.setItem('ms-unlocked',unlocked)}catch(e){}
+    say(`Solved! The ${n+1}×${n+1} level is unlocked. Tap it above.`)}
+  else say('Solved! You have mastered all four levels.');
+}
+$('hint').onclick=()=>{
+  if(won||!hints)return;
+  let i=sel;
+  if(i<0||given[i]||cells[i]===sol[i])i=cells.findIndex((c,k)=>c!==sol[k]);
+  if(i<0)return;
+  const j=cells.indexOf(sol[i]);if(j>=0)cells[j]=0;
+  cells[i]=sol[i];given[i]=true;hints--;sel=cells.indexOf(0);
+  say('One correct number placed and locked.');check();draw();
+};
+$('clear').onclick=()=>{cells=cells.map((c,i)=>given[i]?c:0);sel=cells.indexOf(0);say('');draw()};
+$('new').onclick=()=>start(lvl);
+let typed='',timer;
+addEventListener('keydown',e=>{
+  if(won||sel<0||given[sel])return;
+  if(e.key==='Backspace'||e.key==='Delete'){cells[sel]=0;say('');draw();return}
+  if(!/^\d$/.test(e.key))return;
+  clearTimeout(timer);typed+=e.key;
+  const max=LEVELS[lvl].n**2;
+  const commit=()=>{const v=+typed;typed='';if(v>=1&&v<=max)place(v)};
+  if(+typed*10>max)commit();else timer=setTimeout(commit,700);
+});
+start(0);
+</script>
+
+</body></html>

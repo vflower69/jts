@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tower of Hanoi</title>
+<meta name="description" content="Tower of Hanoi puzzle with 8 levels, 3 to 12 discs and up to 6 wooden pegs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/tower-of-hanoi.css">
+</head>
+<body>
+<main>
+<h1>Tower of Hanoi</h1>
+<nav class="levels" id="levels" aria-label="Levels"></nav>
+<div class="stats"><span>Moves<b id="moves">0</b></span><span>Fewest<b id="min">7</b></span><span>Time<b id="time">0:00</b></span><span>Best<b id="best">–</b></span></div>
+<div class="board" id="board">
+<div class="base"></div>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div class="row">
+<button class="btn" id="restart">Restart</button>
+<button class="btn" id="undo">Undo</button>
+<button class="btn" id="hint">Hint</button>
+<button class="btn" id="solve">Solve</button>
+<button class="btn primary" id="next" hidden>Next level</button>
+</div>
+</main>
+<script src="../assets/tower-of-hanoi.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
