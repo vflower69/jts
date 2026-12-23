@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aesthetic High School Life & Style Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #e8eaf6 100%);
+      --card-bg: rgba(255, 255, 255, 0.75);
+      --card-border: rgba(255, 255, 255, 0.9);
+      --primary: #ec4899;
+      --primary-hover: #db2777;
+      --secondary: #8b5cf6;
+      --accent: #f43f5e;
+      --text-main: #1e1b4b;
+      --text-muted: #64748b;
+      --shadow-sm: 0 4px 20px rgba(236, 72, 153, 0.08);
+      --shadow-lg: 0 12px 32px rgba(139, 92, 246, 0.15);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Header */
+    header {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+    }
+
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 6px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 99px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .currency-badge {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Container */
+    main {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+    }
+
+    /* View Sections */
+    .view-pane {
+      display: none;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .view-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dressing Room Layout */
+    .studio-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 480px;
+      position: relative;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.9) 0%, rgba(253,242,248,0.5) 100%);
+      border-radius: var(--radius-md);
+      border: 2px dashed rgba(236, 72, 153, 0.2);
+      overflow: hidden;
+    }
+
+    .avatar-display {
+      position: relative;
+      width: 260px;
+      height: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Character SVG Custom Layers */
+    .avatar-layer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    /* Controls & Selector Grid */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .category-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .category-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+    .category-scroll::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    .cat-chip {
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .cat-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .item-card {
+      background: white;
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .item-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .item-card.selected {
+      border-color: var(--primary);
+      background: #fdf2f8;
+    }
+
+    .item-preview {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: #f8fafc;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .item-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    /* Mini Game: Campus Rush */
+    .game-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      background: linear-gradient(180deg, #a5f3fc 0%, #fbcfe8 100%);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: white;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .action-btn {
+      padding: 14px 32px;
+      border-radius: 99px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+      transition: var(--transition);
+    }
+
+    .action-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.45);
+    }
+
+    /* Mood Board / Planner View */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .board-card {
+      background: white;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .board-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .note-input {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      outline: none;
+      resize: none;
+      transition: var(--transition);
+    }
+
+    .note-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">✨</div>
+      <div>
+        <h1 class="brand-title">Aura High</h1>
+        <p style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Style, Glam & Campus Life</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('studio')">💄 Studio</button>
+      <button class="tab-btn" onclick="switchTab('minigame')">🎮 Glam Catch</button>
+      <button class="tab-btn" onclick="switchTab('planner')">📌 Moodboard</button>
+    </nav>
+
+    <div class="currency-badge">
+      <span>💎</span>
+      <span id="gemCount">250</span> Gems
+    </div>
+  </header>
+
+  <!-- Main Display Area -->
+  <main>
+    <!-- LEFT PANE: Primary Gameplay Screen -->
+    <div class="left-section">
+      <!-- 1. DRESSING STUDIO VIEW -->
+      <div id="studio-view" class="view-pane active">
+        <div class="studio-stage">
+          <div class="avatar-display" id="avatarDisplay">
+            <!-- Background Aura -->
+            <div id="layer-bg" class="avatar-layer">
+              <div style="width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, #fbcfe8 0%, transparent 70%);"></div>
+            </div>
+
+            <!-- Base Character SVG -->
+            <svg class="avatar-layer" viewBox="0 0 200 300" width="200" height="300">
+              <!-- Body / Skin -->
+              <path id="skin-body" d="M85 100 Q100 110 115 100 L120 180 Q100 190 80 180 Z" fill="#fde047" opacity="0.3"/>
+              <!-- Head shape -->
+              <ellipse cx="100" cy="70" rx="32" ry="38" fill="#fbd5c6"/>
+              <!-- Neck -->
+              <rect x="94" y="102" width="12" height="18" fill="#f8c3b0" rx="4"/>
+              <!-- Eyes -->
+              <ellipse cx="88" cy="68" rx="4" ry="6" fill="#1e1b4b"/>
+              <ellipse cx="112" cy="68" rx="4" ry="6" fill="#1e1b4b"/>
+              <circle cx="89" cy="66" r="1.5" fill="white"/>
+              <circle cx="113" cy="66" r="1.5" fill="white"/>
+              <!-- Lips -->
+              <path id="avatar-lips" d="M94 88 Q100 94 106 88 Q100 90 94 88" fill="#f43f5e"/>
+              <!-- Eyebrows -->
+              <path d="M82 58 Q88 55 94 59" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M106 59 Q112 55 118 58" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+
+            <!-- Dynamic Clothing Layers -->
+            <div id="layer-outfit" class="avatar-layer"></div>
+            <div id="layer-hair" class="avatar-layer"></div>
+            <div id="layer-acc" class="avatar-layer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MINI-GAME VIEW -->
+      <div id="minigame-view" class="view-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="font-size:18px; font-weight:700;">Campus Style Rush</h2>
+          <div style="font-weight:700; color:var(--primary)">Score: <span id="gameScore">0</span></div>
+        </div>
+
+        <div class="game-canvas-wrapper">
+          <canvas id="gameCanvas"></canvas>
+          <div id="gameOverlay" class="game-overlay">
+            <h2 style="font-family:'Playfair Display', serif; font-size:28px;">Style Rush Mini-Game</h2>
+            <p style="font-size:14px; opacity:0.9; max-width:300px;">Catch falling fashion accessories and avoid school homework icons!</p>
+            <button class="action-btn" onclick="startGame()">Start Rush</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. MOOD BOARD & PLANNER -->
+      <div id="planner-view" class="view-pane">
+        <h2 style="font-size:18px; font-weight:700; margin-bottom:16px;">Campus Life & Inspiration Board</h2>
+        <div class="board-grid">
+          <div class="board-card">
+            <div class="board-title"><span>💖</span> Daily Goal</div>
+            <textarea class="note-input" rows="3" placeholder="Write today's vibe or mantra..."></textarea>
+          </div>
+          <div class="board-card">
+            <div class="board-title"><span>🎧</span> Playlist Vibe</div>
+            <div style="font-size:13px; color:var(--text-muted); background:#f8fafc; padding:10px; border-radius:10px;">
+              🎵 Lo-Fi Study Beats - 120 BPM<br>
+              ✨ Chill Aesthetic Vibes
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: Customization Controls -->
+    <div class="controls-panel">
+      <div style="background:var(--card-bg); backdrop-filter:blur(16px); border:1px solid var(--card-border); border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow-sm);">
+        <h3 style="font-size:16px; font-weight:700; margin-bottom:12px;">Wardrobe & Studio</h3>
+        
+        <!-- Category Navigation -->
+        <div class="category-scroll">
+          <button class="cat-chip active" onclick="filterCategory('hair', this)">Hair</button>
+          <button class="cat-chip" onclick="filterCategory('outfit', this)">Outfits</button>
+          <button class="cat-chip" onclick="filterCategory('acc', this)">Accessories</button>
+          <button class="cat-chip" onclick="filterCategory('makeup', this)">Makeup</button>
+        </div>
+
+        <!-- Options Item Grid -->
+        <div class="options-grid" id="optionsGrid" style="margin-top:16px;">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Game Data & Assets
+    const wardrobeData = {
+      hair: [
+        { id: 'h1', name: 'Pastel Waves', icon: '💇‍♀️', svg: '<svg viewBox="0 0 200 300" width="200" height="300"><path d="M68 60 C50 20, 150 20, 132 60 C150 100, 140 160, 135 180 C125 150, 130 90, 125 70 C100 40, 75 70, 75 70 C70 100, 75 150, 65 180 C60 160, 50 100, 68 60 Z" fill="#ec4899"/></svg>' },
+        { id: 'h2', name: 'Cute Space Buns', icon: '👩‍🎤', svg: '<svg viewBox="0 0 200 300" width="200" height="300"><circle cx="68" cy="40" r="18" fill="#8b5cf6"/><circle cx="132" cy="40" r="18" fill="#8b5cf6"/><path d="M70 50 Q100 35 130 50 Q100 65 70 50" fill="#8b5cf6"/></svg>' },
+        { id: 'h3', name: 'Sleek Bob', icon: '💁‍♀️', svg: '<svg viewBox="0 0 200 300" width="200" height="300"><path d="M68 50 Q100 30 132 50 L138 105 Q125 110 120 95 L120 70 Q100 50 80 70 L80 95 Q75 110 62 105 Z" fill="#1e293b"/></svg>' }
+      ],
+      outfit: [
+        { id: 'o1', name: 'Y2K Prep Set', icon: '👗', svg: '<svg viewBox="0 0 200 300" width="200" height="300"><path d="M82 118 L118 118 L125 150 L75 150 Z" fill="#f43f5e"/><path d="M72 152 L128 152 L135 195 L65 195 Z" fill="#3b82f6"/></svg>' },
+        { id: 'o2', name: 'Academia Blazer', icon: '🧥', svg: '<svg viewBox="0 0 200 300" width="200" height="300"><path d="M75 118 L125 118 L130 185 L70 185 Z" fill="#78350f"/><path d="M92 118 L100 140 L108 118 Z" fill="#ffffff"/></svg>' },
+        { id: 'o3', name: 'Streetwear Hoodie', icon: '👚', svg: '<svg viewBox="0 0 200 300" width="200" height="300"><path d="M70 115 Q100 105 130 115 L135 185 L65 185 Z" fill="#10b981"/></svg>' }
+      ],
+      acc: [
+        { id: 'a1', name: 'Star Clip', icon: '⭐', svg: '<svg viewBox="0 0 200 300" width="200" height="300"><polygon points="125,42 128,50 136,50 130,55 132,63 125,58 118,63 120,55 114,50 122,50" fill="#f59e0b"/></svg>' },
+        { id: 'a2', name: 'Cat Headphones', icon: '🎧', svg: '<svg viewBox="0 0 200 300" width="200" height="300"><path d="M65 65 Q100 30 135 65" stroke="#ec4899" stroke-width="6" fill="none"/><rect x="58" y="60" width="12" height="24" rx="4" fill="#ec4899"/><rect x="130" y="60" width="12" height="24" rx="4" fill="#ec4899"/></svg>' }
+      ],
+      makeup: [
+        { id: 'm1', name: 'Gloss Lip', icon: '💄', color: '#f43f5e' },
+        { id: 'm2', name: 'Soft Coral', icon: '💋', color: '#fb923c' },
+        { id: 'm3', name: 'Berry Plum', icon: '✨', color: '#a855f7' }
+      ]
+    };
+
+    let activeCategory = 'hair';
+    let currentStyle = { hair: null, outfit: null, acc: null, makeup: null };
+
+    // Navigation Switcher
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.view-pane').forEach(pane => pane.classList.remove('active'));
+
+      event.currentTarget.classList.add('active');
+      document.getElementById(`${tabId}-view`).classList.add('active');
+
+      if (tabId === 'minigame') {
+        initGameCanvas();
+      }
+    }
+
+    // Wardrobe Category Filter
+    function filterCategory(cat, element) {
+      document.querySelectorAll('.cat-chip').forEach(chip => chip.classList.remove('active'));
+      element.classList.add('active');
+      activeCategory = cat;
+      renderOptions();
+    }
+
+    // Render Customization Options Grid
+    function renderOptions() {
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+
+      const items = wardrobeData[activeCategory] || [];
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = `item-card ${currentStyle[activeCategory] === item.id ? 'selected' : ''}`;
+        card.onclick = () => selectItem(activeCategory, item);
+        
+        card.innerHTML = `
+          <div class="item-preview">${item.icon}</div>
+          <div class="item-name">${item.name}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Select and Apply Item to Character
+    function selectItem(category, item) {
+      currentStyle[category] = item.id;
+      
+      if (category === 'makeup') {
+        document.getElementById('avatar-lips').setAttribute('fill', item.color);
+      } else {
+        const layer = document.getElementById(`layer-${category}`);
+        layer.innerHTML = item.svg || '';
+      }
+
+      renderOptions();
+    }
+
+    /* --- MINI-GAME LOGIC (Canvas Style Rush) --- */
+    let canvas, ctx;
+    let gameLoopReq;
+    let score = 0;
+    let isPlaying = false;
+    let player = { x: 150, y: 380, width: 60, height: 20 };
+    let items = [];
+
+    function initGameCanvas() {
+      canvas = document.getElementById('gameCanvas');
+      ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      // Mouse / Touch Move Control
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        player.x = e.clientX - rect.left - player.width / 2;
+      });
+    }
+
+    function startGame() {
+      document.getElementById('gameOverlay').style.display = 'none';
+      score = 0;
+      document.getElementById('gameScore').innerText = score;
+      items = [];
+      isPlaying = true;
+      gameLoop();
+    }
+
+    function gameLoop() {
+      if (!isPlaying) return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw Player Paddle
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath();
+      ctx.roundRect(player.x, player.y, player.width, player.height, 10);
+      ctx.fill();
+
+      // Spawn Falling Items
+      if (Math.random() < 0.04) {
+        items.push({
+          x: Math.random() * (canvas.width - 30),
+          y: -30,
+          speed: 2 + Math.random() * 3,
+          type: Math.random() > 0.3 ? 'good' : 'bad',
+          emoji: Math.random() > 0.3 ? '💎' : '📚'
+        });
+      }
+
+      // Update & Draw Items
+      for (let i = items.length - 1; i >= 0; i--) {
+        let it = items[i];
+        it.y += it.speed;
+
+        ctx.font = '24px sans-serif';
+        ctx.fillText(it.emoji, it.x, it.y);
+
+        // Collision Check
+        if (
+          it.y >= player.y - 10 &&
+          it.y <= player.y + player.height &&
+          it.x >= player.x - 10 &&
+          it.x <= player.x + player.width
+        ) {
+          if (it.type === 'good') {
+            score += 10;
+            document.getElementById('gemCount').innerText = parseInt(document.getElementById('gemCount').innerText) + 5;
+          } else {
+            score = Math.max(0, score - 15);
+          }
+          document.getElementById('gameScore').innerText = score;
+          items.splice(i, 1);
+          continue;
+        }
+
+        // Remove Offscreen
+        if (it.y > canvas.height + 40) {
+          items.splice(i, 1);
+        }
+      }
+
+      gameLoopReq = requestAnimationFrame(gameLoop);
+    }
+
+    // Initialize Initial View
+    renderOptions();
+  </script>
+</body>
+</html>
