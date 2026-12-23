@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12 Days of Jimothymas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/jimothymas-advent.css">
+</head>
+<body>
+
+<header class="head">
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <h1>12 Days of Jimothymas</h1>
+  <p class="sub" id="sub">A little Jimothy surprise from Dec 13 to Dec 24.</p>
+</header>
+
+<main class="board" id="board">
+  <div class="grid" id="grid" role="list"></div>
+</main>
+
+<footer class="foot"><span id="prog">0 of 12 opened</span><span id="peekTag" hidden></span></footer>
+
+<div class="overlay" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="sheet">
+    <button class="x" id="closeBtn" type="button" aria-label="Close">&times;</button>
+    <p class="eyebrow" id="mEyebrow"></p>
+    <h2 id="mTitle"></h2>
+    <div class="scene" id="scene"></div>
+    <p class="cap" id="cap" role="status" aria-live="polite"></p>
+    <div class="actions" id="actions"></div>
+  </div>
+</div>
+
+<script src="../assets/jimothymas-advent.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

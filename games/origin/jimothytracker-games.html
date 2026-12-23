@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jimothy Games — Play the Latest Jimothy Retro Arcade Online</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Primary SEO Meta -->
+  <meta name="description" 
+        content="Play Jimothy games online — including the latest Jimothy game releases, retro arcade challenges, and new Jimothy adventures. Enjoy free online Jimothy games now.">
+
+  <meta name="keywords" 
+        content="Jimothy games, Jimothy game, online Jimothy game, latest Jimothy game, new Jimothy game, online games, Jimothy retro arcade">
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://jimothytracker.org/games">
+
+  <!-- Open Graph (Facebook, Discord, etc.) -->
+  <meta property="og:title" content="Jimothy Games — Online Retro Arcade" />
+  <meta property="og:description" 
+        content="Play the newest Jimothy games online. Retro arcade fun, new releases, and classic Jimothy adventures." />
+  <meta property="og:url" content="https://jimothytracker.org/games" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://jimothytracker.org/assets/jimothy-games-og.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Jimothy Games — Play Online" />
+  <meta name="twitter:description" 
+        content="Play Jimothy games online — latest releases, retro arcade classics, and new Jimothy adventures." />
+  <meta name="twitter:image" content="https://jimothytracker.org/assets/jimothy-games-og.png" />
+
+  <!--
+  JSON‑LD Structured Data — Game Schema:
+  This tells Google: “This page is a game hub. Index it as a game.”
+  -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Game",
+    "name": "Jimothy Retro Arcade",
+    "url": "https://jimothytracker.org/games",
+    "image": "https://jimothytracker.org/assets/jimothy-games-og.png",
+    "description": "Play Jimothy games online — including the latest Jimothy game releases, retro arcade challenges, and new Jimothy adventures.",
+    "genre": ["Arcade", "Retro", "Online Game"],
+    "operatingSystem": "Any",
+    "applicationCategory": "Game",
+    "author": {
+      "@type": "Organization",
+      "name": "JimothyTracker"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "JimothyTracker"
+    }
+  }
+  </script>
+
+  <!--
+  Breadcrumb Schema (JSON‑LD):
+  Breadcrumbs increase ranking and give Google a clear hierarchy.
+  This helps Google understand the site structure and improves SERP appearance.
+  -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://jimothytracker.org"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Games",
+        "item": "https://jimothytracker.org/games"
+      }
+    ]
+  }
+  </script>
+
+  <!--
+  “Play Online” Action Schema:
+  This is powerful — it tells Google that your page contains a playable online game.
+  This can trigger rich results like “Play” buttons in Google search.
+  -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Jimothy Retro Arcade",
+    "url": "https://jimothytracker.org/games",
+    "applicationCategory": "Game",
+    "browserRequirements": "Requires JavaScript",
+    "potentialAction": {
+      "@type": "PlayAction",
+      "target": "https://jimothytracker.org/games",
+      "name": "Play Jimothy Online"
+    }
+  }
+  </script>
+
+  <!-- Favicon Set -->
+  <link rel="icon" type="image/svg+xml" href="./assets/jimothy-favicon.svg">
+  <link rel="icon" type="image/png" href="./assets/jimothy-favicon.png">
+  <link rel="shortcut icon" href="./assets/jimothy-favicon.ico">
+  <link rel="apple-touch-icon" href="./assets/jimothy-apple-touch-icon.png">
+
+  <!-- Tailwind (matches bio.html) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Retro Arcade Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <!-- Page Styles -->
+  <link rel="stylesheet" href="/assets/games.css">
+</head>
+
+<body>
+
+  <!-- Shared Header -->
+  <header class="flex flex-wrap items-center justify-between px-16 py-6 bg-gradient-to-b from-[#f8f8f7] to-[#f1f0ee] shadow-sm gap-4">
+    <div class="flex items-center gap-3">
+      <h1 class="text-2xl font-serif text-[#34322d]">🦝 Jimothy Retro Arcade</h1>
+    </div>
+    <nav class="flex items-center gap-8 text-sm font-medium text-[#34322d]">
+      <a href="/" class="hover:text-[#a64f3c]">Home</a>
+      <a href="/sightings" class="hover:text-[#a64f3c]">Sightings</a>
+      <a href="/#sightingReportForm" class="hover:text-[#a64f3c]">Report A Sighting</a>
+    </nav>
+  </header>
+
+  <!-- Arcade CRT Section -->
+  <div class="arcade">
+    <div class="arcade-screen">
+
+      <p class="subtitle">
+        SELECT YOUR CHAOS! Jimothy approves this retro arcade and denies responsibility for excessive laughter.
+      </p>
+
+      <!-- Runner -->
+      <div id="runner">🦝</div>
+
+      <!-- Surprise Button -->
+      <div id="surprise">🎲 Surprise Me!</div>
+
+      <!-- Game Grid -->
+      <main class="grid">
+
+        <div class="card is-new" data-link="games/jimothy-santa-selfie-min.html">
+          <h2>Selfie with Santa Claws</h2>
+          <p>Hop on a raccoon Santa's lap, wear a banana costume if you must, and get a holiday photo your family will never stop asking about.</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/jimothy-santa-selfie-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/g20-miami-min.html">
+          <h2>2026 G20 Miami</h2>
+          <p>G20 Miami 2026 — Serious Topics, Serious Fun!</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/g20-miami-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/jimothymas-advent.html">
+          <h2>12 Days of Jimothymas</h2>
+          <p>An advent calendar for a very merry Jimothymas!</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/jimothymas-advent.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/traveling-jimothy.html">
+          <h2>Traveling Jimothy</h2>
+          <p>Help plan shortest route between famous Seattle landmarks! Traveling salesman but it's Jimothy!</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/traveling-jimothy.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/kernel-panic-min.html">
+          <h2>KERNEL PANIC! — GC vs. CS Chaos</h2>
+          <p>You are the Garbage Collector. Deallocate Memory Leaks, Race Conditions, O(n!) Monsters, Null Pointers & Blockchain Tanks before the heap explodes.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/kernel-panic-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/oracle-bone-carver-min.html">
+          <h2>Oracle Bone Carving Research Lab</h2>
+          <p>The glyphs are simplified hand-drawn pictographs inspired by Shang dynasty oracle bone inscriptions (about 1250 to 1050 BCE).</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/oracle-bone-carver-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/jimothy-landfill-exchange-min.html">
+          <h2>Jimothy's Landfill Exchange</h2>
+          <p>Start with a million fries, trade garbage-themed stocks, ... , hygiene not included. $0 commissions to click the "Next day" button on the top left.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/jimothy-landfill-exchange-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/ah-choo-chaos-min.html">
+          <h2>Ah Choo Chaos</h2>
+          <p>Norbert, a man with an enormous nose, keeps getting invited to very quiet places.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/ah-choo-chaos-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/chaos-cashier-min.html">
+          <h2>Chaos Cashier</h2>
+          <p>SCAN IT. BAG IT. YEET IT. SURVIVE THE SHIFT.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/chaos-cashier-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/pigeon-panic-min.html">
+          <h2>Pigeon Panic v3.0: Mayoral Golf-Cart Boss</h2>
+          <p>A feral pigeon in a tin foil hat steals artisanal bread, honks at geese, and fights a bagel-launching Mayor in a golf cart.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/pigeon-panic-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/zero-gravity-knitting-club-min.html">
+          <h2>Grandma Nova's Zero-Gravity Knitting Club</h2>
+          <p>Help an astronaut grandma catch yarn before her cat manager, rogue gravity, and Form 27-B/6 destroy the universe’s most important scarf.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/zero-gravity-knitting-club-min.html">Play</a>
+        </div>
+        <div class="card" data-link="games/sleepy-zoo-parade.html">
+          <h2>Sleepy Zoo Parade</h2>
+          <p>Created specifically for Preschool Kids</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/sleepy-zoo-parade.html">Play</a>
+        </div>
+        <div class="card" data-link="games/elementary-school-math.html">
+          <h2>Sprout Sums</h2>
+          <p>Help Elementary Students Learn Math</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/elementary-school-math.html">Play</a>
+        </div>
+        <div class="card" data-link="games/chill-out-lab-min.html">
+          <h2>Chill Out Lab</h2>
+          <p>Help Student Learn Chemical Reaction</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/chill-out-lab-min.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/magic-square-climb.html">
+          <h2>Magic Square Climb</h2>
+          <p>Make magic squares</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/magic-square-climb.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/bonkers-crossword-min.html">
+          <h2>Honk If You're Wrong: The Bonkers Crossword</h2>
+          <p>A crossword where the clues are goofy, the sound effects are worse, and every wrong letter gets a honk.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/bonkers-crossword-min.html">Play</a>
+        </div>
+        <div class="card" data-link="games/retro-digger-min.html">
+          <h2>Cherry Revenge: The Retro Digger</h2>
+          <p>Tunnel for emeralds, drop gold bags on monsters, and eat one cherry to flip the tables on the Nobbins.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/retro-digger-min.html">Play</a>
+        </div>
+        <div class="card" data-link="games/dig-dash-min.html">
+          <h2>Hot Sauce Hustle: Dig Dash</h2>
+          <p>Drill through the dirt, drop money bags on the Gloopers, and grab the hot sauce to eat them back.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/dig-dash-min.html">Play</a>
+        </div>
+        <div class="card" data-link="games/jellyfall-min.html">
+          <h2>Wobble Drop: Jellyfall</h2>
+          <p>Stack wobbly jelly, pop fizz bombs, and cash in your sugar rush before the whole tower jiggles itself to bits.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/jellyfall-min.html">Play</a>
+        </div>
+        <div class="card" data-link="games/clam-digging-min.html">
+          <h2>Clam Slam: Dash Poin</h2>
+          <p>Tap the squirts, dodge the crabs, and fill your bucket before Puget Sound takes the beach back.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/clam-digging-min.html">Play</a>
+        </div>
+        <div class="card" data-link="games/jimothy-packs-presents.html">
+          <h2>Jimothy Packs Christmas Presents</h2>
+          <p>Help Jimothy and elves pack presents for Santa!</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/jimothy-packs-presents.html">Play</a>
+        </div>
+        <div class="card" data-link="games/bake-santas-cookies.html">
+          <h2>Jimothy Bakes Cookies for Santa</h2>
+          <p>T'was the night before Christmas--Oh no! Jimothy burnt the cookies!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/bake-santas-cookies.html">Play</a>
+        </div>
+        <div class="card" data-link="games/freeze-jimothy.html">
+          <h2>Freeze, Jimothy!</h2>
+          <p>Very round. Very stylish. Very suspicious. Don't get spotted by the dog.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/freeze-jimothy.html">Play</a>
+        </div>
+        <div class="card" data-link="games/launch-lab-min.html">
+          <h2>Launch Lab</h2>
+          <p>Help Student Learn Hyperbolic Physics</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/launch-lab-min.html">Play</a>
+        </div>
+        <div class="card" data-link="games/atom-arcade.html">
+          <h2>Atom Arcade</h2>
+          <p>Help Student Learn Chemistry</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/atom-arcade.html">Play</a>
+        </div>
+        <div class="card" data-link="games/disco.html">
+          <h2>Jimothy Disco</h2>
+          <p>Dance floor chaos and raccoon grooves - don't tickle me.</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/disco.html">Play</a>
+        </div>
+         <div class="card" data-link="games/tickle.html">
+          <h2>Tickle Jimothy</h2>
+          <p>[This game is specifically designed for kids] Try not to laugh while Jimothy giggles uncontrollably.</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/tickle.html">Play</a>
+        </div>
+        <div class="card" data-link="games/ticklev2.html">
+          <h2>Tickle Jimothy v2</h2>
+          <p>Nose is too itching.</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/ticklev2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/snackshooter.html">
+          <h2>Raccoon Jimothy's Snack Shooter</h2>
+          <p>Help Jimothy collect match-3 of his favorite treats!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/snackshooter.html">Play</a>
+        </div>
+        <div class="card" data-link="games/snackshooterv2.html">
+          <h2>Raccoon Jimothy's Snack Shooter v2</h2>
+          <p>Play on phone!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/snackshooterv2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/foxsweep.html">
+          <h2>Jimothy's Fox Den Sweeper</h2>
+          <p>Don't get bit by the fox!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/foxsweep.html">Play</a>
+        </div>
+        <div class="card" data-link="games/foxsweepv2.html">
+          <h2>Jimothy's Fox Den Sweeper v2</h2>
+          <p>Mobile friendly!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/foxsweepv2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/clamhunt.html">
+          <h2>Jimothy's Clam Hunt</h2>
+          <p>Don't get pinched by crabs! Pick rocks wisely!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/clamhunt.html">Play</a>
+        </div>
+        <div class="card" data-link="games/clamhuntv2.html">
+          <h2>Jimothy's Clam Hunt v2</h2>
+          <p>Jimothy wants to eat clams today.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/clamhuntv2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/jimothy-snow-sort.html">
+          <h2>Jimothy's Snow Sort</h2>
+          <p>Jimothy sorts Wintry Snowflakes</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/jimothy-snow-sort.html">Play</a>
+        </div>
+        <div class="card" data-link="games/jimothy-snowflake-sorting.html">
+          <h2>Jimothy's Snow Sort v2</h2>
+          <p>Jimothy sorts more Wintry Snowflakes</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/jimothy-snowflake-sorting.html">Play</a>
+      </div>
+        <div class="card" data-link="games/jimothy-mosquito-shield.html">
+          <h2>Jimothy vs Mosquitos</h2>
+          <p>Save Jimothy, Please! 😭</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/jimothy-mosquito-shield.html">Play</a>
+        </div>
+        <div class="card" data-link="games/pancake-panic.html">
+          <h2>Pancake Panic!</h2>
+          <p>The breakfast rush is raining from the ceiling. Stack 10 pancakes to serve an order!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/pancake-panic.html">Play</a>
+        </div>
+        <div class="card" data-link="games/duck-bonk.html">
+          <h2>Duck Bonk!</h2>
+          <p>The ducks have invaded the garden. They brought tiny hats. You know what to do.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/duck-bonk.html">Play</a>
+        </div>
+        <div class="card" data-link="games/duck-boop.html">
+          <h2>Duck Boop!</h2>
+          <p>The ducks have taken over the pools. They brought tiny hats. You know what to do.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/duck-boop.html">Play</a>
+        </div>
+        <div class="card" data-link="games/wobble-gobble.html">
+          <h2>Wobble Gobble! — The Great Snack Dash!</h2>
+          <p>The snack-riffic space potato is HUNGRY. Catch the tasty stuff, dodge the stinky stuff, and wobble like nobody's watching.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/wobble-gobble.html">Play</a>
+        </div>
+        <div class="card" data-link="games/pancake_panic_flip_stack.html">
+          <h2>Pancake Panic: Flip &amp; Stack!</h2>
+          <p>Catch breakfast, flip pancakes golden-brown mid-air, and dodge rogue kitchen appliances!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/pancake_panic_flip_stack.html">Play</a>
+        </div>
+        <div class="card" data-link="games/slurp-frog.html">
+          <h2>SLURP! — the very hungry frog</h2>
+          <p>ap or click anywhere — your tongue does the rest. Catch fast for combos!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/slurp-frog.html">Play</a>
+        </div>
+        <div class="card" data-link="games/wack-a-coin.html">
+          <h2>Wack-a-Coin! Canvas (Power-Ups + High Score)</h2>
+          <p>Drag your hammer near the bottom and clobber falling coins.
+          Sometimes you’ll get power-ups: <b>MEGA BONK</b> (big points).</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/wack-a-coin.html">Play</a>
+        </div>
+        <div class="card is-new" data-link="games/sudoku.html">
+          <h2>Sudoku</h2>
+          <p>It's really just sudoku...</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/sudoku.html">Play</a>
+        </div>
+        <div class="card" data-link="games/cyberstrike.html">
+          <h2>CyberStrike: Neon Ops</h2>
+          <p>Neon Tactical Arena v2.4</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/cyberstrike.html">Play</a>
+        </div>
+        <div class="card" data-link="games/soil-sort.html">
+          <h2>Soil Sorting</h2>
+          <p>Sort the soil</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/soil-sort.html">Play</a>
+        </div>
+        <div class="card" data-link="games/aurahigh.html">
+          <h2>Aura High</h2>
+          <p>Style, Glam & Campus Life</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/aurahigh.html">Play</a>
+        </div>
+        <div class="card" data-link="games/aurahighv2.html">
+          <h2>Aura High v2</h2>
+          <p>Style, Glam & Campus Life</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/aurahighv2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/aurahighv3.html">
+          <h2>Aura High v3</h2>
+          <p>Style, Glam & Campus Life</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/aurahighv3.html">Play</a>
+        </div>
+        <div class="card" data-link="games/aurahighv4-min.html">
+          <h2>Aura High v4</h2>
+          <p>Japanese Anime Style, Glam & Campus Life</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/aurahighv4-min.html">Play</a>
+        </div>
+        <div class="card" data-link="games/tower-of-hanoi.html">
+          <h2>Tower of Hanoi</h2>
+          <p>Move the plates to the other end. Nuff said.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/tower-of-hanoi.html">Play</a>
+        </div>
+        <div class="card" data-link="games/wonderworld.html">
+          <h2>Wonder World</h2>
+          <p>Pet Rescue and Playground</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/wonderworld.html">Play</a>
+        </div>
+        <div class="card" data-link="games/serenityguarden.html">
+          <h2>Serenity Garden</h2>
+          <p>Mindful Memory Match</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/serenityguarden.html">Play</a>
+        </div>
+        <div class="card" data-link="games/meditation.html">
+          <h2>Meditation</h2>
+          <p>Get some rest between games</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/meditation.html">Play</a>
+        </div>
+        <div class="card" data-link="games/rockskip.html">
+          <h2>Jimothy's Rock Skipping</h2>
+          <p>Soothing rock skipping at Green Lake with Jimothy</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/rockskip.html">Play</a>
+        </div>
+        <div class="card" data-link="games/discoverypark.html">
+          <h2>Discovery Park v1</h2>
+          <p>Explore Seattle’s wild side with Jimothy.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/discoverypark.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/discoveryparkv2.html">
+          <h2>Discovery Park v2</h2>
+          <p>Explore Seattle’s Discovery Park with Jimothy.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/discoveryparkv2.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/discoveryparkv3.html">
+          <h2>Discovery Park v3</h2>
+          <p>Jimothy's Adventure at Seattle Discovery Park.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/discoveryparkv3.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/findbarnaby.html">
+          <h2>Find Friend Barnaby</h2>
+          <p>Help Jimothy reunite with his raccoon friend.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/findbarnaby.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/growflowers.html">
+          <h2>Grow Flowers</h2>
+          <p>Becomes a gentle gardener.</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/growflowers.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/growflowersv2.html">
+          <h2>Grow Flowers v2</h2>
+          <p>Jimothy becomes a chaotic gardener.</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/growflowersv2.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/karaoke.html">
+          <h2>Karaoke Night</h2>
+          <p>Jimothy sings terribly but passionately - Why are you touching me?</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/karaoke.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/scrap.html">
+          <h2>Jimothy's Scrap</h2>
+          <p>Jimothy becomes martial artist.</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/scrap.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/scrapv2.html">
+          <h2>Jimothy's Scrap v2</h2>
+          <p>Jimothy defeats more cans!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/scrapv2.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/seattlesprint.html">
+          <h2>Seattle Sprint</h2>
+          <p>Jimothy grab berries & snacks around Ballard while dodging recycling bins!</p>
+          <div class="difficulty">Difficulty: ⭐⭐</div>
+          <a href="games/seattlesprint.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/snacks.html">
+          <h2>Snack Attack</h2>
+          <p>Jimothy’s Sneaky Snack Dash</p>
+          <div class="difficulty">Difficulty: ⭐</div>
+          <a href="games/snacks.html">Play</a>
+        </div>
+        <div class="card" data-link="games/bossfight.html">
+          <h2>Boss Fight</h2>
+          <p>Jimothy vs. the Mega Trash Titan.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/bossfight.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/bossfightv2.html">
+          <h2>Boss Fight v2</h2>
+          <p>Jimothy vs. the Mega Trash Titan. The Sequel.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/bossfightv2.html">Play</a>
+        </div>
+
+        <div class="card" data-link="games/funnyjoke.html">
+          <h2>Talk to Jimothy</h2>
+          <p>Jimothy is funny when you talk to him. Just don't tickle him. Please. No, really don't.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/funnyjoke.html">Play</a>
+        </div>
+         
+        <div class="card" data-link="games/flycatcher.html">
+          <h2>Jimothy's Fly Catcher</h2>
+          <p>Catch flies with Jimothy!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/flycatcher.html">Play</a>
+        </div>
+        <div class="card" data-link="games/flycatcherv2.html">
+          <h2>Jimothy's Fly Catcher v2</h2>
+          <p>Exterminate more flies with Jimothy!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/flycatcherv2.html">Play</a>
+        </div>
+         <div class="card" data-link="games/nightrun.html">
+          <h2>Jimothy's Night Snack Run</h2>
+          <p>Get Snacks and Avoid Cougars!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/nightrun.html">Play</a>
+        </div>
+        <div class="card" data-link="games/nightrunv2.html">
+          <h2>Jimothy's Night Snack Run v2</h2>
+          <p>Guide Jimothy to his Snacks!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐</div>
+          <a href="games/nightrunv2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/neonpulse.html">
+          <h2>Neon Pulse: Overdrive</h2>
+          <p>Absorb energy shards. Avoid rogue pulse. Master the rhythm of the void.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/neonpulse.html">Play</a>
+        </div>
+        <div class="card" data-link="games/lumina.html">
+          <h2>Lumina: Echo Drift</h2>
+          <p>Absorb glowing light cores. Weave past void pulse...</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/lumina.html">Play</a>
+        </div>
+        <div class="card" data-link="games/treasurehunt.html">
+          <h2>Isle Of Echoes</h2>
+          <p>Explore the forgotten island, locate hidden Obelisks, decipher ancient runes, and unearth the lost Astral Crown.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/treasurehunt.html">Play</a>
+        </div>
+        <div class="card" data-link="games/chronoslice.html">
+          <h2>Chrono Slice</h2>
+          <p>Precision stance-switching combat. Perfect parries trigger Bullet-Time slow motion and reflect projectile barrages back at the boss core.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/chronoslice.html">Play</a>
+        </div>
+        <div class="card" data-link="games/aetherslice.html">
+          <h2>Aether Slice: Neural Link Severed</h2>
+          <p>Precision Combat Action Roguelite. Master frame-perfect parries, dash canceling, and hyper-combos to neutralize enemy waves.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/aetherslice.html">Play</a>
+        </div>
+        <div class="card" data-link="games/rhythm.html">
+          <h2>Rhythm Pulse Pro</h2>
+          <p>Hit the key to the beat of the music.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/rhythm.html">Play</a>
+        </div>
+        <div class="card" data-link="games/tabletennis.html">
+          <h2>Apex Table Tennis</h2>
+          <p>Table Tennis Pro Level.</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/tabletennis.html">Play</a>
+        </div>
+        <div class="card" data-link="games/digger.html">
+          <h2>DUMPSTER DASH</h2>
+          <p>Help Jimothy the Raccoon dig through the waste dump for delicious snacks! Avoid bear traps, volatile bombs, and roaming coyotes!</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/digger.html">Play</a>
+        </div>
+        <div class="card" data-link="games/diggerv2.html">
+          <h2>DUMPSTER DASH v2</h2>
+          <p>Work on touch screen :-)</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/diggerv2.html">Play</a>
+        </div>
+        <!-- div class="card" data-link="games/diggerv3.html">
+          <h2>DUMPSTER DASH v3</h2>
+          <p>Improved version: auto scale and more effects</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/diggerv3.html">Play</a>
+      </div -->
+        <div class="card" data-link="games/archeryv1.html">
+          <h2>Archery v1</h2>
+          <p>Let's Aim It</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/archeryv1.html">Play</a>
+        </div>
+        <div class="card" data-link="games/archeryv2.html">
+          <h2>Archery v2</h2>
+          <p>Let it windy</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/archeryv2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/bowlingv1.html">
+          <h2>Bowling v1</h2>
+          <p>Knock It Down</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/bowlingv1.html">Play</a>
+        </div>
+        <div class="card" data-link="games/bowlingv2.html">
+          <h2>Bowling v2</h2>
+          <p>Strike Arena</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/bowlingv2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/hockeyv1.html">
+          <h2>Hockey v1</h2>
+          <p>Slap shot</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/hockeyv1.html">Play</a>
+        </div>
+        <div class="card" data-link="games/hockeyv2.html">
+          <h2>Hockey v2</h2>
+          <p>Slapshot Showdown</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐⭐</div>
+          <a href="games/hockeyv2.html">Play</a>
+        </div>
+        <div class="card" data-link="games/pickleball.html">
+          <h2>Pickleball</h2>
+          <p>Pickleball Pro Tour</p>
+          <div class="difficulty">Difficulty: ⭐⭐⭐⭐</div>
+          <a href="games/pickleball.html">Play</a>
+        </div>
+        
+      </main>
+
+      <!-- Leaderboard -->
+      <div id="leaderboard">
+        <h2>High Scores</h2>
+        <ul id="scores"></ul>
+      </div>
+
+    </div> <!-- end arcade-screen -->
+  </div> <!-- end arcade -->
+
+  <!-- Shared Footer -->
+  <footer class="text-sm text-gray-800 py-6 text-center">
+    © 2026 Emily Liu · JimothyTracker.org · All rights reserved. Unauthorized use prohibited. Violations may result in DMCA takedown.
+  </footer>
+
+  <!-- Games Script -->
+  <script src="/assets/games.js"></script>
+
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

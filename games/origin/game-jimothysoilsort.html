@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Soil Sort - Soil Science Puzzle</title>
+    <style>
+        :root {
+            --bg-color: #1c1917;
+            --panel-bg: #292524;
+            --text-color: #f5f5f4;
+            --accent-color: #78716c;
+            --accent-hover: #a8a29e;
+            
+            /* Accurate Soil Colors */
+            --color-sand: #eab308;   /* Warm light tan / gold sand */
+            --color-clay: #c2410c;   /* Terracotta / reddish brown clay */
+            --color-silt: #a1a1aa;   /* Smooth grayish silt */
+            --color-loam: #3f2c20;   /* Rich, dark chocolate organic loam */
+            --color-peat: #1a0f0a;   /* Almost black, dense fibrous peat */
+            --color-chalk: #e2e8f0;  /* Off-white / light limestone chalk */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            touch-action: manipulation;
+        }
+
+        html {
+            height: -webkit-fill-available;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: clamp(1.4rem, 5vw, 2rem);
+            margin-bottom: 4px;
+            color: #e7e5e4;
+        }
+
+        .subtitle {
+            font-size: clamp(0.75rem, 3vw, 0.95rem);
+            color: #a8a29e;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        button {
+            background-color: var(--panel-bg);
+            color: var(--text-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            min-height: 44px; /* Touch target requirement */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button:active {
+            transform: scale(0.96);
+            background-color: var(--accent-color);
+            color: #1c1917;
+        }
+
+        @media (hover: hover) {
+            button:hover {
+                background-color: var(--accent-color);
+                color: #1c1917;
+            }
+        }
+
+        /* Test Tube Container Area */
+        .game-board {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+            gap: clamp(10px, 3vw, 24px);
+            max-width: 900px;
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px 0;
+            flex-grow: 1;
+        }
+
+        /* Tube Styling */
+        .tube-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            padding: 5px;
+        }
+
+        .tube-container.selected .tube {
+            border-color: #f59e0b;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.6);
+            transform: translateY(-16px);
+        }
+
+        .tube {
+            width: clamp(38px, 9vw, 52px);
+            height: clamp(150px, 32vw, 200px);
+            border: 3px solid rgba(255, 255, 255, 0.35);
+            border-top: none;
+            border-bottom-left-radius: 26px;
+            border-bottom-right-radius: 26px;
+            display: flex;
+            flex-direction: column-reverse;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(2px);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        /* Tube Lip */
+        .tube::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -4px;
+            right: -4px;
+            height: 6px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Soil Segment */
+        .segment {
+            width: 100%;
+            height: 25%; /* 4 units max per tube */
+            transition: all 0.25s ease;
+            position: relative;
+            box-shadow: inset 0 -2px 4px rgba(0,0,0,0.35), inset 0 2px 2px rgba(255,255,255,0.12);
+        }
+
+        /* Soil Color Utility Classes */
+        .sand  { background-color: var(--color-sand); }
+        .clay  { background-color: var(--color-clay); }
+        .silt  { background-color: var(--color-silt); }
+        .loam  { background-color: var(--color-loam); }
+        .peat  { background-color: var(--color-peat); }
+        .chalk { background-color: var(--color-chalk); }
+
+        /* Soil Legend Box */
+        .legend-container {
+            background-color: var(--panel-bg);
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #44403c;
+            max-width: 800px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .legend-title {
+            font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #a8a29e;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(0.75rem, 2.2vw, 0.85rem);
+        }
+
+        .color-swatch {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex-shrink: 0;
+        }
+
+        /* Win Overlay Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: var(--panel-bg);
+            padding: 24px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid var(--accent-color);
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .modal h2 {
+            font-size: 1.6rem;
+            color: #eab308;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            margin-bottom: 20px;
+            color: #d6d3d1;
+            font-size: 0.95rem;
+        }
+
+        .modal button {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Soil Sort Puzzle</h1>
+        <div class="subtitle">Tap to move soil layers and sort each tube by type.</div>
+        <div class="controls">
+            <button id="restart-btn">Restart</button>
+            <button id="new-game-btn">New Game</button>
+        </div>
+    </header>
+
+    <main class="game-board" id="board"></main>
+
+    <section class="legend-container">
+        <div class="legend-title">Soil Guide</div>
+        <div class="legend-grid">
+            <div class="legend-item"><div class="color-swatch sand"></div> Sand</div>
+            <div class="legend-item"><div class="color-swatch clay"></div> Clay</div>
+            <div class="legend-item"><div class="color-swatch silt"></div> Silt</div>
+            <div class="legend-item"><div class="color-swatch loam"></div> Loam</div>
+            <div class="legend-item"><div class="color-swatch peat"></div> Peat</div>
+            <div class="legend-item"><div class="color-swatch chalk"></div> Chalk</div>
+        </div>
+    </section>
+
+    <div class="modal" id="win-modal">
+        <div class="modal-content">
+            <h2>Puzzle Solved!</h2>
+            <p>All soil types are perfectly separated.</p>
+            <button id="modal-next-btn">Next Game</button>
+        </div>
+    </div>
+
+    <script>
+        const SOIL_TYPES = ['sand', 'clay', 'silt', 'loam', 'peat', 'chalk'];
+        const TUBE_CAPACITY = 4;
+        const NUM_EMPTY_TUBES = 2;
+
+        let tubes = [];
+        let initialTubesState = [];
+        let selectedTubeIndex = null;
+
+        const boardEl = document.getElementById('board');
+        const restartBtn = document.getElementById('restart-btn');
+        const newGameBtn = document.getElementById('new-game-btn');
+        const winModal = document.getElementById('win-modal');
+        const modalNextBtn = document.getElementById('modal-next-btn');
+
+        function initGame() {
+            let units = [];
+            SOIL_TYPES.forEach(soil => {
+                for (let i = 0; i < TUBE_CAPACITY; i++) {
+                    units.push(soil);
+                }
+            });
+
+            // Fisher-Yates shuffle
+            for (let i = units.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [units[i], units[j]] = [units[j], units[i]];
+            }
+
+            tubes = [];
+            for (let i = 0; i < SOIL_TYPES.length; i++) {
+                tubes.push(units.slice(i * TUBE_CAPACITY, (i + 1) * TUBE_CAPACITY));
+            }
+            
+            for (let i = 0; i < NUM_EMPTY_TUBES; i++) {
+                tubes.push([]);
+            }
+
+            initialTubesState = JSON.parse(JSON.stringify(tubes));
+            selectedTubeIndex = null;
+            winModal.style.display = 'none';
+
+            render();
+        }
+
+        function restartLevel() {
+            tubes = JSON.parse(JSON.stringify(initialTubesState));
+            selectedTubeIndex = null;
+            winModal.style.display = 'none';
+            render();
+        }
+
+        function render() {
+            boardEl.innerHTML = '';
+
+            tubes.forEach((tubeContent, index) => {
+                const container = document.createElement('div');
+                container.className = `tube-container ${selectedTubeIndex === index ? 'selected' : ''}`;
+                
+                // Optimized touch/click event handling for mobile response
+                const handleAction = (e) => {
+                    e.preventDefault();
+                    handleTubeClick(index);
+                };
+
+                container.addEventListener('pointerdown', handleAction);
+
+                const tubeEl = document.createElement('div');
+                tubeEl.className = 'tube';
+
+                tubeContent.forEach(soilType => {
+                    const segment = document.createElement('div');
+                    segment.className = `segment ${soilType}`;
+                    tubeEl.appendChild(segment);
+                });
+
+                container.appendChild(tubeEl);
+                boardEl.appendChild(container);
+            });
+        }
+
+        function handleTubeClick(index) {
+            if (selectedTubeIndex === null) {
+                if (tubes[index].length > 0) {
+                    selectedTubeIndex = index;
+                }
+            } else if (selectedTubeIndex === index) {
+                selectedTubeIndex = null;
+            } else {
+                pour(selectedTubeIndex, index);
+                selectedTubeIndex = null;
+            }
+            render();
+            checkWin();
+        }
+
+        function pour(fromIndex, toIndex) {
+            const source = tubes[fromIndex];
+            const target = tubes[toIndex];
+
+            if (source.length === 0 || target.length >= TUBE_CAPACITY) return;
+
+            const movingSoil = source[source.length - 1];
+            const targetTopSoil = target.length > 0 ? target[target.length - 1] : null;
+
+            if (targetTopSoil === null || targetTopSoil === movingSoil) {
+                let countToMove = 0;
+                for (let i = source.length - 1; i >= 0; i--) {
+                    if (source[i] === movingSoil) countToMove++;
+                    else break;
+                }
+
+                const availableSpace = TUBE_CAPACITY - target.length;
+                const actualMoveCount = Math.min(countToMove, availableSpace);
+
+                for (let i = 0; i < actualMoveCount; i++) {
+                    target.push(source.pop());
+                }
+            }
+        }
+
+        function checkWin() {
+            const isWon = tubes.every(tube => {
+                if (tube.length === 0) return true;
+                if (tube.length === TUBE_CAPACITY) {
+                    return tube.every(soil => soil === tube[0]);
+                }
+                return false;
+            });
+
+            if (isWon) {
+                setTimeout(() => {
+                    winModal.style.display = 'flex';
+                }, 250);
+            }
+        }
+
+        restartBtn.addEventListener('click', restartLevel);
+        newGameBtn.addEventListener('click', initGame);
+        modalNextBtn.addEventListener('click', initGame);
+
+        // Prevent accidental double-tap zoom on iOS
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        initGame();
+    </script>
+</body>
+</html>

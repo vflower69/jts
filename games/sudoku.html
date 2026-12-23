@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku</title>
+<meta name="description" content="A playable Sudoku game with four difficulty levels, pencil notes, hints, undo, a timer and best times.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/sudoku.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>Sudoku</h1>
+    <p class="rule">Every row, column and 3×3 box holds the digits 1 to 9 once.</p>
+  </header>
+
+  <div class="play">
+    <section class="boardcol" aria-label="Game">
+      <div class="toolbar">
+        <div class="seg" id="seg" role="group" aria-label="Difficulty"></div>
+        <button class="btn primary" id="newBtn" type="button">New game</button>
+      </div>
+
+      <div class="meta">
+        <span class="time" id="time">00:00</span>
+        <span class="counts"><span id="left"></span> · <span id="hints"></span></span>
+        <button class="btn small" id="pauseBtn" type="button">Pause</button>
+      </div>
+
+      <div class="board" id="board" role="grid" aria-label="Sudoku board">
+        <div class="veil" id="veil" hidden><button class="btn primary" id="resumeBtn" type="button">Resume</button></div>
+      </div>
+
+      <div class="pad" id="pad"></div>
+      <div class="actions">
+        <button class="btn" id="notesBtn" type="button" aria-pressed="false">Notes</button>
+        <button class="btn" id="eraseBtn" type="button">Erase</button>
+        <button class="btn" id="undoBtn" type="button">Undo</button>
+        <button class="btn" id="hintBtn" type="button">Hint</button>
+        <button class="btn" id="checkBtn" type="button">Check</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="win" id="win" hidden>
+        <h2>Solved</h2>
+        <p id="winText"></p>
+        <button class="btn primary" id="againBtn" type="button">Play again</button>
+      </div>
+      <section>
+        <h2 class="label">Best times</h2>
+        <dl class="bests" id="bests"></dl>
+        <p class="note">Only games finished without hints count.</p>
+      </section>
+      <details>
+        <summary>Keyboard shortcuts</summary>
+        <ul>
+          <li><kbd>1</kbd>–<kbd>9</kbd> place a digit, or a pencil note when Notes is on</li>
+          <li><kbd>Backspace</kbd> erase the selected cell</li>
+          <li>Arrow keys move the selection</li>
+          <li><kbd>N</kbd> toggles Notes, <kbd>H</kbd> gives a hint, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+</main>
+<script src="../assets/sudoku.js"></script>
+  <!-- Cloudflare Web Analytics -->
+    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

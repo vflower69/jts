@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ballard Locks Hidden Objects</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --text-light: #ecf0f1;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background-color: #333;
+            overscroll-behavior: none; /* Prevent pull-to-refresh */
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header UI */
+        #ui-bar {
+            background: var(--primary-color);
+            color: var(--text-light);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            z-index: 100;
+            height: 60px;
+            box-sizing: border-box;
+        }
+
+        #title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        #target-counter {
+            font-size: 1rem;
+        }
+
+        #timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        /* Task List (Dropdown style on mobile, sidebar on desktop) */
+        #task-panel {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            background: rgba(44, 62, 80, 0.95);
+            color: white;
+            padding: 15px;
+            box-sizing: border-box;
+            display: none; /* Hidden by default */
+            z-index: 99;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        #task-panel.active {
+            display: block;
+        }
+
+        #task-toggle {
+            background: none;
+            border: 1px solid var(--text-light);
+            color: var(--text-light);
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        #task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        #task-list li {
+            padding: 5px;
+            transition: all 0.3s;
+        }
+
+        #task-list li.found {
+            text-decoration: line-through;
+            color: #95a5a6;
+        }
+
+        /* Image Viewer Area */
+        #viewer-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden; /* Important for zooming */
+            cursor: crosshair;
+            background-color: #000;
+        }
+
+        /* The Image */
+        #game-image {
+            transform-origin: 0 0; /* Zoom relative to container */
+            user-select: none;
+            -webkit-user-drag: none;
+            max-width: none; /* Allow image to be larger than screen */
+            pointer-events: all;
+        }
+
+        /* Overlay for circles */
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none; /* Let clicks pass through to image */
+            transform-origin: 0 0;
+        }
+
+        .found-circle {
+            position: absolute;
+            border: 4px solid var(--success-color);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+            pointer-events: auto; /* So we can detect clicks on existing circles if needed */
+            box-sizing: content-box;
+        }
+
+        /* Interaction Hint (pulsing circle on click) */
+        #click-hint {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--accent-color);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 0.5s ease-out;
+            display: none;
+            pointer-events: none;
+            z-index: 10;
+            box-sizing: content-box;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        /* Game Over Screen */
+        #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            text-align: center;
+        }
+
+        #game-over h2 { font-size: 2rem; color: var(--accent-color); }
+        #game-over p { font-size: 1.2rem; }
+
+        button.restart-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button.restart-btn:hover { background: #219150; }
+
+        /* Desktop specific adjustments */
+        @media (min-width: 768px) {
+            #task-panel {
+                position: relative;
+                top: auto;
+                left: auto;
+                width: 250px;
+                height: 100%;
+                display: block; /* Always visible on desktop */
+                max-height: none;
+                border-right: 2px solid #7f8c8d;
+            }
+
+            #ui-bar {
+                justify-content: center;
+                gap: 30px;
+            }
+
+            #game-container {
+                flex-direction: row;
+            }
+
+            #task-toggle {
+                display: none; /* Hide toggle button on desktop */
+            }
+
+            #task-list {
+                grid-template-columns: 1fr; /* Stack vertically */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Header UI -->
+        <div id="ui-bar">
+            <button id="task-toggle">🎯 Targets</button>
+            <h1 id="title">Ballard Locks</h1>
+            <div id="target-counter">Found: <span id="found-count">0</span>/10</div>
+            <div id="timer">00:00</div>
+        </div>
+
+        <!-- Target List Panel -->
+        <div id="task-panel">
+            <p style="margin-top:0; font-weight:bold;">Find these items:</p>
+            <ul id="task-list">
+                <!-- Filled by JS -->
+            </ul>
+        </div>
+
+        <!-- Image Viewer -->
+        <div id="viewer-container">
+            <img id="game-image" src="https://i.ibb.co/C5wYqgM/image.png" alt="Ballard Locks Illustration" draggable="false">
+            <div id="overlay"></div>
+            <div id="click-hint"></div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="game-over">
+            <h2 id="game-over-msg">Well Done!</h2>
+            <p>Time: <span id="final-time">00:00</span></p>
+            <button class="restart-btn" onclick="initGame()">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Panzoom Library (Required for mobile pinch-zoom and desktop drag-pan) -->
+    <script src="https://unpkg.com/@panzoom/panzoom/dist/panzoom.min.js"></script>
+
+    <script>
+        // --- Configuration ---
+        const TOTAL_ROUNDS = 10;
+        // Normalized coordinates (0-1000) relative to image width/height for accurate hit detection regardless of display size
+        const ALL_OBJECTS = [
+            { name: "The Space Needle", x: 290, y: 190, radius: 30 },
+            { name: "White Raccoon with Bandana", x: 190, y: 650, radius: 60 },
+            { name: "Two Orcas Jumping", x: 690, y: 810, radius: 70 },
+            { name: "Large Fishing Boat 'Pacific Voyager'", x: 600, y: 480, radius: 80 },
+            { name: "Black Swan in the water", x: 895, y: 520, radius: 35 },
+            { name: "Flock of 3 White Seagulls", x: 260, y: 70, radius: 40 },
+            { name: "A Black Crow on a lamppost", x: 110, y: 80, radius: 30 },
+            { name: "Child eating Blue Cotton Candy", x: 830, y: 540, radius: 25 },
+            { name: "Person in a Wheelchair", x: 240, y: 400, radius: 25 },
+            { name: "Sign: 'BOAT ELEVATOR'", x: 520, y: 275, radius: 40 },
+            { name: "Sign: 'FISH LADDER'", x: 880, y: 295, radius: 30 },
+            { name: "Little boy pointing at water", x: 390, y: 650, radius: 25 },
+            { name: "Golden Retriever dog", x: 810, y: 490, radius: 25 },
+            { name: "Seal lounging on rocks", x: 910, y: 670, radius: 50 },
+            { name: "Small Tour Boat approaching locks", x: 760, y: 330, radius: 30 }
+        ];
+
+        // --- Game State Variables ---
+        let currentTargets = [];
+        let foundCount = 0;
+        let startTime;
+        let timerInterval;
+        let panzoomInstance;
+        let isDragging = false; // Flag to distinguish drag from click
+
+        // --- DOM Elements ---
+        const imageElement = document.getElementById('game-image');
+        const containerElement = document.getElementById('viewer-container');
+        const overlayElement = document.getElementById('overlay');
+        const taskListElement = document.getElementById('task-list');
+        const foundCountElement = document.getElementById('found-count');
+        const timerElement = document.getElementById('timer');
+        const gameOverElement = document.getElementById('game-over');
+        const gameOverMsgElement = document.getElementById('game-over-msg');
+        const finalTimeElement = document.getElementById('final-time');
+        const taskPanelElement = document.getElementById('task-panel');
+        const taskToggleBtn = document.getElementById('task-toggle');
+        const clickHintElement = document.getElementById('click-hint');
+
+        // --- Initialization ---
+        function initGame() {
+            // Reset State
+            foundCount = 0;
+            foundCountElement.innerText = foundCount;
+            gameOverElement.style.display = 'none';
+            taskListElement.innerHTML = '';
+            overlayElement.innerHTML = ''; // Clear circles
+            clearInterval(timerInterval);
+
+            // Select 10 random objects
+            const shuffled = [...ALL_OBJECTS].sort(() => 0.5 - Math.random());
+            currentTargets = shuffled.slice(0, TOTAL_ROUNDS);
+
+            // Setup UI List
+            currentTargets.forEach((obj, index) => {
+                const li = document.createElement('li');
+                li.id = `task-${index}`;
+                li.innerText = obj.name;
+                taskListElement.appendChild(li);
+            });
+
+            // Reset Timer
+            timerElement.innerText = "00:00";
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 1000);
+
+            // Initialize Panzoom (enables pinch-to-zoom and mouse drag panning)
+            // Only initialize once
+            if (!panzoomInstance) {
+                panzoomInstance = Panzoom(imageElement, {
+                    maxScale: 4,
+                    minScale: 1,
+                    contain: 'outside', // Keeps image filling area initially
+                    cursor: 'crosshair'
+                });
+
+                // Sync overlay with pan/zoom events
+                containerElement.addEventListener('wheel', panzoomInstance.zoomWithWheel);
+                
+                // Handle interactions on the container (where panzoom lives)
+                containerElement.addEventListener('pointerdown', handleDown);
+                containerElement.addEventListener('pointermove', handleMove);
+                containerElement.addEventListener('pointerup', handleUp);
+            } else {
+                // Reset position if playing again
+                panzoomInstance.reset();
+            }
+            
+            // Ensure image is loaded before attempting to set dimensions, though usually cached
+            if (imageElement.complete) {
+                setupOverlayDimensions();
+            } else {
+                imageElement.onload = setupOverlayDimensions;
+            }
+        }
+
+        // Ensure overlay matches image size after zoom/load
+        function setupOverlayDimensions() {
+            const imgRect = imageElement.getBoundingClientRect();
+            overlayElement.style.width = imgRect.width + 'px';
+            overlayElement.style.height = imgRect.height + 'px';
+            // Since panzoom scales the image, we apply scale to overlay via CSS variables in the animation loop
+            // or manually sync on zoom end. Let's sync on zoom end for simplicity.
+        }
+
+        // --- Interaction Handling (Drag vs Click logic) ---
+        function handleDown(e) {
+            isDragging = false; // Reset on mouse down
+        }
+
+        function handleMove(e) {
+            // If pointer moves while down, it's a drag, not a click
+            if (e.pointerType === 'mouse' && e.buttons !== 1) return; // Not dragging with mouse
+            isDragging = true;
+        }
+
+        function handleUp(e) {
+            if (isDragging) return; // User was panning, not clicking
+
+            // Handle the click
+            checkHit(e);
+        }
+
+        // --- Hit Detection Logic ---
+        function checkHit(e) {
+            const imgRect = imageElement.getBoundingClientRect();
+            const containerRect = containerElement.getBoundingClientRect();
+
+            // Get click position relative to the actual image DOM element
+            // We need to account for the current zoom scale and panning offset
+            const clickX = e.clientX - imgRect.left;
+            const clickY = e.clientY - imgRect.top;
+
+            // Get current scale from panzoom
+            const scale = panzoomInstance.getScale();
+
+            // Calculate normalized coordinates (0-1000)
+            // Divide click position by current rendered size, then multiply by 1000
+            const normX = (clickX / imgRect.width) * 1000;
+            const normY = (clickY / imgRect.height) * 1000;
+
+            // Visual feedback (pulsing circle)
+            showClickHint(e.clientX, e.clientY);
+
+            // Check against targets
+            currentTargets.forEach((target, index) => {
+                if (!target.found) {
+                    // Calculate distance in

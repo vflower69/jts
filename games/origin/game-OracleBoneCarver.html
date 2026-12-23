@@ -1,0 +1,758 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Oracle bone carver</title>
+<meta name="claude:search" content="A browser game where you type an English word or phrase and a cartoon turtle carves it as stylized Chinese oracle bone script (jiaguwen) with cracks, sparks and silly sound effects. Includes a carving workshop and a timed guessing quiz. Works on phones and wide screens. Also called a jiaguwen converter or ancient Chinese writing toy.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&text=日月山水火木人大子女口目雨龟马鱼鸟犬牛羊田王心手酒宀好明林休屎尿屁气笑哭云你我他坏好再见谢抱歉嗨欢迎不请？&display=swap">
+<style>
+/* Layout: a carving bench. Header and tabs on top; a shell-green panel holds the glyph tiles; Old Turtle sits in a sticky side column on wide screens and becomes a compact strip above the panel on narrow ones. */
+:root{
+  --ground:#0e1917; --ground-2:#14262a; --shell:#1f3633; --line:#35544f;
+  --bone:#ece5d2; --bone-dim:#b6b09c; --ember:#ff8a3d; --ember-2:#ffc069;
+  --jade:#63d6b2; --bronze:#b98a3e; --bad:#ff5d6c;
+  --f-display:"Alfa Slab One","Rockwell","Georgia",serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-han:"Noto Serif SC","Songti SC","SimSun","Noto Serif CJK SC",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background-color:var(--ground);
+  background-image:radial-gradient(1100px 560px at 85% -10%,rgba(99,214,178,.13),transparent 60%),radial-gradient(900px 520px at -10% 110%,rgba(255,138,61,.11),transparent 60%);
+  background-attachment:fixed;
+  color:var(--bone);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1120px;margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(1.7rem,5.2vw,3.1rem);line-height:1.05;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--ember)}
+h2{font-family:var(--f-display);font-weight:400;font-size:clamp(1.3rem,3.4vw,1.8rem);margin:0 0 .4rem;text-wrap:balance}
+.top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.top>div{min-width:0}
+.sub{color:var(--bone-dim);margin:.5rem 0 0;max-width:56ch}
+button{font:inherit;cursor:pointer;color:var(--bone);background:var(--shell);border:1px solid var(--line);border-radius:10px;padding:.55rem 1rem;min-height:44px}
+button:hover{background:#2a4742}
+button:focus-visible,input:focus-visible,.tile:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+.primary,.tab[aria-selected="true"]{background:var(--ember);color:#1b0d02;border-color:var(--ember);font-weight:700}
+.primary:hover{background:var(--ember-2)}
+.tabs{display:flex;gap:8px;margin-block:18px 14px;flex-wrap:wrap}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}
+.panel{background:linear-gradient(180deg,var(--shell),var(--ground-2));border:1px solid var(--line);border-radius:18px;padding:clamp(12px,3vw,22px);min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 220px;min-width:0;font:inherit;font-size:1.05rem;color:var(--bone);background:var(--ground);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;min-height:48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:36px;padding:.25rem .8rem;border-radius:999px;font-size:.88rem;background:transparent;color:var(--bone-dim)}
+.board{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.tile{margin:0;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;position:relative;overflow:hidden;min-width:0;
+  background:radial-gradient(circle at 50% 30%,#2e4d47,#1a2e2b 72%);transition:transform .15s}
+.tile:hover{transform:translateY(-2px) rotate(-1deg)}
+.tile.fresh{animation:popin .35s ease-out}
+.glyph{aspect-ratio:1;width:100%;max-width:100%}
+.glyph svg,.qglyph svg{width:100%;height:100%;display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.stroke{stroke:var(--bone);transition:stroke .5s}
+.tile.fresh .stroke{stroke-dasharray:100 100;stroke-dashoffset:101;animation:draw .45s ease-out forwards;animation-delay:calc(var(--i)*.38s)}
+.tile.fresh:not(.hot):not(.done) .stroke{stroke:#9fb6ad}
+.tile.hot .stroke{stroke:var(--ember-2);filter:drop-shadow(0 0 4px var(--ember))}
+.cap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.en{font-weight:700;overflow-wrap:anywhere}
+.han{font-family:var(--f-han);color:var(--ember-2);font-size:1.2rem}
+.py{color:var(--bone-dim);font-size:.85rem}
+.result{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--bone-dim);min-height:44px}
+.result b{color:var(--bone);font-family:var(--f-han);font-size:1.3rem;user-select:all}
+.mascot{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.turtle{width:100%;max-width:210px;height:auto;overflow:visible}
+.turtle .m{display:none}
+.turtle.idle .m-idle,.turtle.happy .m-happy,.turtle.shock .m-shock,.turtle.sad .m-sad{display:block}
+.turtle .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.turtle.shock .eyes{animation:none;transform:scale(1.3)}
+.turtle.happy{animation:bounce .5s 2}
+.turtle.shock{animation:wob .5s}
+.turtle.sad{animation:droop 1s}
+.bubble{position:relative;background:var(--bone);color:#18211d;border-radius:14px;padding:.65rem .85rem;font-size:.92rem;font-weight:600;min-height:3.4em;width:100%}
+.bubble::after{content:"";position:absolute;left:50%;top:-8px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--bone)}
+.hud{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;color:var(--bone-dim);font-size:.95rem}
+.hud b{color:var(--bone);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--ground);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:calc(var(--p,1)*100%);background:linear-gradient(90deg,var(--jade),var(--ember));transition:width .1s linear}
+.qglyph{width:min(300px,64vw,42vh);aspect-ratio:1;margin:14px auto;padding:14px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(circle at 50% 30%,#2e4d47,#1a2e2b 72%)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:56px;font-size:1.05rem;text-transform:capitalize}
+.opt small{color:var(--bone-dim);margin-right:6px}
+.opt.right{background:var(--jade);color:#04251b;border-color:var(--jade);font-weight:700}
+.opt.wrong{background:var(--bad);color:#2b0509;border-color:var(--bad)}
+.qmsg{min-height:1.6em;margin:12px 0 0;color:var(--bone-dim)}
+.big{font-family:var(--f-display);font-size:clamp(2rem,8vw,3.4rem);color:var(--ember);margin:.2rem 0;font-variant-numeric:tabular-nums}
+.note{color:var(--bone-dim);font-size:.85rem;max-width:70ch;margin-top:22px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#flash.go{animation:flash .35s ease-out}
+.shake{animation:shake .45s}
+.wob{animation:wob .6s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes popin{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-8px,4px) rotate(-.4deg)}40%{transform:translate(7px,-5px) rotate(.4deg)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+@keyframes wob{0%{transform:none}25%{transform:scale(1.15) rotate(-8deg)}50%{transform:scale(.9) rotate(7deg)}75%{transform:scale(1.08) rotate(-3deg)}100%{transform:none}}
+@keyframes bounce{0%,100%{transform:none}50%{transform:translateY(-14px) scale(1.05)}}
+@keyframes droop{0%{transform:none}30%{transform:translateY(8px) scaleY(.94)}100%{transform:none}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+@media (max-width:820px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .mascot{position:static;flex-direction:row;order:-1;align-items:center}
+  .turtle{width:96px;flex:none}
+  .bubble{width:auto;flex:1}
+  .bubble::after{left:-8px;top:50%;margin:-8px 0 0;border:8px solid transparent;border-left:0;border-right-color:var(--bone)}
+}
+@media (max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}.hud{gap:10px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #flash{display:none}
+}
+</style>
+
+<div id="flash"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="top">
+      <div>
+        <h1>Oracle <em>bone</em> carver</h1>
+        <p class="sub">Type English. A very old turtle burns it into 3,000-year-old picture writing, with cracks, sparks and questionable sound effects.</p>
+      </div>
+      <button id="mute" type="button" aria-pressed="false">Sound on</button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Game mode">
+      <button class="tab" id="tab-carve" role="tab" aria-selected="true" aria-controls="p-carve" type="button">Carve</button>
+      <button class="tab" id="tab-quiz" role="tab" aria-selected="false" aria-controls="p-quiz" type="button">Quiz</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <main>
+      <section class="panel" id="p-carve" role="tabpanel" aria-labelledby="tab-carve">
+        <form id="form" class="row" autocomplete="off">
+          <label class="sr" for="phrase">English word or phrase</label>
+          <input id="phrase" name="phrase" maxlength="48" value="hello big dog" placeholder="Type a word or phrase" enterkeyhint="go">
+          <button class="primary" type="submit" id="go">Carve it!</button>
+        </form>
+        <div class="chips" id="chips" aria-label="Try one of these"></div>
+        <div class="board" id="board"></div>
+        <div class="result" id="result"></div>
+      </section>
+
+      <section class="panel" id="p-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <div id="qstart">
+          <h2>Name that bone</h2>
+          <p class="sub">10 glyphs, 12 seconds each. Streaks earn bonus points. Wrong answers earn trombone. Keys 1 to 4 work too.</p>
+          <p><button class="primary" id="qgo" type="button">Start</button></p>
+          <p id="qbest" class="qmsg"></p>
+        </div>
+        <div id="qplay" hidden>
+          <div class="hud"><span>Round <b id="qno">1/10</b></span><span>Score <b id="qscore">0</b></span><span>Streak <b id="qstreak">0</b></span></div>
+          <div class="bar"><i id="qbar"></i></div>
+          <div class="qglyph" id="qglyph"></div>
+          <div class="opts" id="qopts"></div>
+          <p class="qmsg" id="qmsg" aria-live="polite"></p>
+        </div>
+        <div id="qend" hidden>
+          <h2 id="qrank">Oracle intern</h2>
+          <div class="big" id="qfinal">0</div>
+          <p class="sub" id="qsum"></p>
+          <p><button class="primary" id="qagain" type="button">Play again</button></p>
+        </div>
+      </section>
+    </main>
+
+    <aside class="mascot" aria-label="Old Turtle, your oracle">
+      <svg id="turtle" class="turtle idle" viewBox="0 0 200 170" role="img" aria-label="Old Turtle">
+        <g fill="#4ba98a" stroke="#2d6e58" stroke-width="3"><ellipse cx="44" cy="134" rx="19" ry="13"/><ellipse cx="156" cy="134" rx="19" ry="13"/></g>
+        <path d="M26 112C26 36 174 36 174 112Z" fill="#b98a3e" stroke="#6b4a1c" stroke-width="4"/>
+        <path d="M100 46V112M66 58L72 112M134 58L128 112M38 84H162" fill="none" stroke="#6b4a1c" stroke-width="3"/>
+        <path d="M96 40L88 68L104 80" fill="none" stroke="#ffc069" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="100" cy="128" rx="36" ry="30" fill="#4ba98a" stroke="#2d6e58" stroke-width="3"/>
+        <g class="eyes"><circle cx="86" cy="120" r="10" fill="#fff"/><circle cx="114" cy="120" r="10" fill="#fff"/><circle cx="88" cy="122" r="4.5" fill="#111"/><circle cx="112" cy="122" r="4.5" fill="#111"/></g>
+        <path class="m m-idle" d="M88 141Q100 148 112 141" fill="none" stroke="#17352b" stroke-width="3" stroke-linecap="round"/>
+        <path class="m m-happy" d="M84 136Q100 160 116 136Z" fill="#7a1f2b" stroke="#17352b" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse class="m m-shock" cx="100" cy="144" rx="7" ry="9" fill="#7a1f2b"/>
+        <path class="m m-sad" d="M88 150Q100 136 112 150" fill="none" stroke="#17352b" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="bubble" id="bubble" aria-live="polite">Type a word and I will burn it into a bone. Try "pizza" if you like chaos.</div>
+    </aside>
+  </div>
+
+  <p class="note">The glyphs are simplified hand-drawn pictographs inspired by Shang dynasty oracle bone inscriptions (about 1250 to 1050 BCE). Real forms varied from carver to carver. Some entries here (poop, pee, fart, laugh, cry, 你, 他, 坏 and the greetings) have no attested oracle bone form, so they are playful inventions in the same picture style.</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+/* ---------- glyph dictionary: strokes in a 100x100 box ---------- */
+const G = {
+  sun:{han:'日',py:'rì',name:'sun',p:['M32 14H68Q78 14 78 24V76Q78 86 68 86H32Q22 86 22 76V24Q22 14 32 14Z','M36 50H64']},
+  moon:{han:'月',py:'yuè',name:'moon',p:['M66 10C26 22 24 76 66 90','M66 10C46 30 46 70 66 90','M50 46V58']},
+  mountain:{han:'山',py:'shān',name:'mountain',p:['M12 86H88','M12 86L30 48L42 66L52 14L62 66L72 48L88 86']},
+  water:{han:'水',py:'shuǐ',name:'water',p:['M50 8C42 34 58 60 46 92','M24 26C16 40 22 54 32 62','M76 26C84 40 78 54 68 62','M12 48L16 56','M88 48L84 56']},
+  fire:{han:'火',py:'huǒ',name:'fire',p:['M50 90C22 84 22 54 38 36C42 48 48 50 52 40C56 26 50 18 54 8C74 26 82 52 76 72C72 84 62 88 50 90Z','M50 90V62']},
+  tree:{han:'木',py:'mù',name:'tree',p:['M50 8V92','M50 34L22 14','M50 34L78 14','M50 66L24 90','M50 66L76 90']},
+  person:{han:'人',py:'rén',name:'person',p:['M42 10Q60 28 50 56L36 92','M52 32L76 48L72 66']},
+  big:{han:'大',py:'dà',name:'big',p:['M50 10V58','M12 38L50 30L88 38','M50 58L24 92','M50 58L76 92']},
+  child:{han:'子',py:'zǐ',name:'child',p:['M50 8C72 8 72 36 50 36C28 36 28 8 50 8Z','M50 36V72','M18 52L50 46L82 52','M50 72L38 92','M50 72L62 92']},
+  woman:{han:'女',py:'nǚ',name:'woman',p:['M52 10C64 26 60 42 46 54','M20 40L70 68','M72 36L30 70','M46 54L34 88L64 90']},
+  mouth:{han:'口',py:'kǒu',name:'mouth',p:['M26 32Q50 24 74 32Q80 50 74 68Q50 76 26 68Q20 50 26 32Z']},
+  eye:{han:'目',py:'mù',name:'eye',p:['M8 50Q50 12 92 50Q50 88 8 50Z','M50 36C60 36 60 64 50 64C40 64 40 36 50 36Z']},
+  rain:{han:'雨',py:'yǔ',name:'rain',p:['M14 14H86','M14 28H86','M30 28L26 42','M52 28L48 42','M74 28L70 42','M32 58L28 72','M56 58L52 72','M78 58L74 72']},
+  cloud:{han:'云',py:'yún',name:'cloud',p:['M24 72C8 72 8 46 28 46C28 26 56 22 62 40C82 36 92 62 76 72Z','M34 60C40 54 48 62 54 56'],sfx:'whoosh',quip:w=>'"'+w+'" floats by. Very fluffy. Very Shang.'},
+  turtle:{han:'龟',py:'guī',name:'turtle',p:['M30 30C30 8 70 8 70 30V62C70 88 30 88 30 62Z','M30 48H70','M50 22V76','M30 36L14 24','M70 36L86 24','M30 66L14 80','M70 66L86 80'],quip:w=>'"'+w+'"? That is my family business.'},
+  horse:{han:'马',py:'mǎ',name:'horse',p:['M24 46H74','M30 46V86','M42 46V86','M62 46V86','M74 46V86','M74 46L82 16L96 28','M78 24L66 16','M72 36L60 30','M24 46L8 74']},
+  fish:{han:'鱼',py:'yú',name:'fish',p:['M14 50C32 24 66 24 82 50C66 76 32 76 14 50Z','M82 50L96 34','M82 50L96 66','M30 46V54','M50 38L58 50L50 62']},
+  bird:{han:'鸟',py:'niǎo',name:'bird',p:['M24 58C24 38 54 34 66 48C70 40 78 36 86 40L96 46L84 50C84 62 72 78 52 78C34 78 24 70 24 58Z','M44 78V94','M58 77V94','M70 36L74 22'],sfx:'bawk'},
+  dog:{han:'犬',py:'quǎn',name:'dog',p:['M24 48H76','M30 48V86','M44 48V86','M64 48V86','M76 48L86 28L96 40','M24 48C8 42 6 22 18 14']},
+  ox:{han:'牛',py:'niú',name:'ox',p:['M18 12C22 40 38 46 50 46C62 46 78 40 82 12','M50 46V94','M32 66H68']},
+  sheep:{han:'羊',py:'yáng',name:'sheep',p:['M24 12C6 30 20 52 50 50C80 52 94 30 76 12','M50 50V94','M36 68H64']},
+  field:{han:'田',py:'tián',name:'field',p:['M18 18H82V82H18Z','M18 50H82','M50 18V82']},
+  king:{han:'王',py:'wáng',name:'king',p:['M18 88H82','M50 12V88','M28 88C24 52 38 32 50 32C62 32 76 52 72 88']},
+  heart:{han:'心',py:'xīn',name:'heart',p:['M50 88C20 68 14 38 32 28C42 24 50 34 50 42C50 34 58 24 68 28C86 38 80 68 50 88Z','M50 42V68']},
+  hand:{han:'手',py:'shǒu',name:'hand',p:['M50 92V46','M50 46L24 16','M50 44L38 8','M50 46L62 10','M50 52L84 24']},
+  wine:{han:'酒',py:'jiǔ',name:'wine',p:['M36 12H64','M43 12V30','M57 12V30','M43 30C18 42 18 80 50 92C82 80 82 58 57 30','M30 64H70']},
+  house:{han:'宀',py:'mián',name:'house',p:['M8 46L50 12L92 46','M22 44V90','M78 44V90','M22 90H78','M44 90V64H58V90']},
+  poop:{han:'屎',py:'shǐ',name:'poop',p:['M20 88C14 76 26 66 50 66C74 66 86 76 80 88Z','M30 66C26 56 36 48 50 48C64 48 74 56 70 66','M40 48C38 40 44 34 52 34C58 34 62 40 60 48','M54 34C54 26 58 20 62 16','M14 40L20 46','M86 36L80 42','M10 62L16 64'],sfx:'plop',quip:w=>'"'+w+'". The Shang were not ready for this.'},
+  pee:{han:'尿',py:'niào',name:'pee',p:['M40 10Q58 26 50 50L38 80','M50 50L66 56','M66 56C76 60 80 70 80 82','M72 90L72 94','M86 88L86 92','M76 76L76 80'],sfx:'trickle',quip:w=>'"'+w+'" carved. Please wash your claws.'},
+  fart:{han:'屁',py:'pì',name:'fart',p:['M12 40C12 20 48 20 48 40C48 60 12 60 12 40Z','M52 40C52 20 88 20 88 40C88 60 52 60 52 40Z','M50 66C44 72 54 78 46 86','M28 68C26 76 32 80 28 90','M72 68C74 76 68 80 72 90'],sfx:'raspberry',quip:w=>'"'+w+'". That echoed through three dynasties.'},
+  air:{han:'气',py:'qì',name:'air',p:['M14 26C34 14 66 38 86 26','M14 50C34 38 66 62 86 50','M14 74C34 62 66 86 86 74'],sfx:'whoosh',quip:w=>'"'+w+'" is just three wiggly lines. Easy money.'},
+  laugh:{han:'笑',py:'xiào',name:'laugh',p:['M50 12C74 12 88 30 88 50C88 72 72 88 50 88C28 88 12 72 12 50C12 30 26 12 50 12Z','M28 42Q35 32 42 42','M58 42Q65 32 72 42','M26 58Q50 90 74 58Z'],sfx:'hehe',quip:w=>'"'+w+'"! Even the oracle bones are cracking up.'},
+  cry:{han:'哭',py:'kū',name:'cry',p:['M50 12C74 12 88 30 88 50C88 72 72 88 50 88C28 88 12 72 12 50C12 30 26 12 50 12Z','M30 42L40 46','M70 42L60 46','M34 72Q50 58 66 72','M30 54C26 62 28 70 30 76','M70 54C74 62 72 70 70 76'],sfx:'womp',quip:w=>'"'+w+'". Somebody get this bone a tissue.'},
+  good:{han:'好',py:'hǎo',name:'good',parts:['woman','child']},
+  bright:{han:'明',py:'míng',name:'bright',parts:['sun','moon']},
+  forest:{han:'林',py:'lín',name:'forest',parts:['tree','tree']},
+  rest:{han:'休',py:'xiū',name:'rest',parts:['person','tree']},
+  me:{han:'我',py:'wǒ',name:'me',p:['M50 8V94','M50 22H90L84 38H50','M90 22L97 14','M84 38L92 46','M50 94L36 86'],sfx:'boing',quip:w=>'"'+w+'" is a weapon with teeth. Very confident.'},
+  you:{han:'你',py:'nǐ',name:'you',parts:['person',['M50 92V46','M50 46L24 16','M50 44L38 8','M50 46L62 10','M50 52L84 24']],sfx:'pop',quip:w=>'"'+w+'"! Yes, you. The turtle is pointing.'},
+  him:{han:'他',py:'tā',name:'him',parts:['person',['M16 86C34 70 14 60 32 48C50 36 30 26 48 16','M48 16L62 14L56 26']],sfx:'bawk',quip:w=>'"'+w+'" is a person next to a snake. Suspicious.'},
+  bad:{han:'坏',py:'huài',name:'bad',p:['M50 88C20 68 14 38 32 28C42 24 50 34 50 42L42 56L56 64L46 76','M50 42C50 34 58 24 68 28C86 38 80 68 50 88','M50 6L44 20L54 20L48 32'],sfx:'womp',quip:w=>'"'+w+'". A broken heart with lightning. Dramatic.'},
+  hello:{han:'你好',py:'nǐ hǎo',name:'hello',parts:['hand','mouth'],sfx:'ding',quip:w=>'"'+w+'": a hand waves and a mouth talks. Very polite.'},
+  hi:{han:'嗨',py:'hāi',name:'hi',parts:['mouth','hand'],sfx:'pop',quip:w=>'"'+w+'!" Short and sweet. The bone approves.'},
+  bye:{han:'再见',py:'zài jiàn',name:'goodbye',parts:['hand','eye'],sfx:'whoosh',quip:w=>'"'+w+'": a wave and a watchful eye. Come back soon.'},
+  thanks:{han:'谢谢',py:'xiè xie',name:'thanks',parts:['hand','heart'],sfx:'ding',quip:w=>'"'+w+'": a hand offering a heart. Aww.'},
+  sorry:{han:'抱歉',py:'bào qiàn',name:'sorry',parts:['heart','cry'],sfx:'womp',quip:w=>'"'+w+'": a sad heart and a crying face. Very sincere.'},
+  welcome:{han:'欢迎',py:'huān yíng',name:'welcome',parts:['person','house'],sfx:'fanfare',quip:w=>'"'+w+'": a person at a door. Come in, the bone is warm.'},
+  please:{han:'请',py:'qǐng',name:'please',parts:['mouth','heart'],sfx:'boing',quip:w=>'"'+w+'": a mouth with a heart. Polite and cunning.'},
+  no:{han:'不',py:'bù',name:'no',p:['M50 14C30 14 24 36 38 44L50 50L62 44C76 36 70 14 50 14Z','M50 50V92'],sfx:'raspberry',quip:w=>'"'+w+'"? Rude. Carved anyway.'}
+};
+const ENTRIES = Object.keys(G).map(id => Object.assign({ id }, G[id]));
+const SYN = {};
+const reg = (id, words) => words.split(' ').forEach(w => { SYN[w] = id; });
+reg('sun','sun sunny day today sunshine morning');
+reg('moon','moon month night tonight evening');
+reg('mountain','mountain hill mount volcano hike');
+reg('water','water river sea ocean lake swim wet flood');
+reg('fire','fire hot burn flame spicy warm lit');
+reg('tree','tree wood plant leaf');
+reg('person','person people human man guy dude someone everyone');
+reg('big','big large huge giant great tall fat');
+reg('child','child kid son baby children little small');
+reg('woman','woman girl mom mother lady wife she her');
+reg('mouth','mouth eat speak talk say food hungry lunch dinner sing shout');
+reg('eye','eye eyes see look watch view spy');
+reg('rain','rain rainy storm drizzle weather');
+reg('cloud','cloud clouds sky fog heaven snow');
+reg('turtle','turtle tortoise shell slow old ancient oracle');
+reg('horse','horse ride fast pony run race');
+reg('fish','fish sushi shark whale seafood');
+reg('bird','bird fly chicken duck owl eagle wing');
+reg('dog','dog puppy doggo pet wolf bark');
+reg('ox','ox cow cattle beef bull steak milk');
+reg('sheep','sheep lamb goat wool sweater');
+reg('field','field farm land rice garden work');
+reg('king','king queen boss ruler president chief leader emperor');
+reg('heart','heart love feel soul care like kind');
+reg('hand','hand give take grab wave help high');
+reg('wine','wine beer drink party cheers celebrate cocktail');
+reg('house','house home family room roof shelter building');
+reg('poop','poop poo shit crap toilet turd');
+reg('pee','pee piss urine wee');
+reg('fart','fart toot butt gas stinky smelly');
+reg('air','air breath wind breeze sigh steam sneeze');
+reg('laugh','laugh lol haha laughing smile joke funny giggle lmao');
+reg('cry','cry crying sad tears tear sob weep boo');
+reg('good','good nice happy well fine awesome cool');
+reg('bright','bright smart clever clear light shine idea');
+reg('forest','forest woods jungle trees nature');
+reg('rest','rest sleep nap relax tired lazy sit weekend');
+reg('me','i me we us myself mine my our ours');
+reg('you','you your yours u ya yall');
+reg('him','he him his they them their');
+reg('bad','bad evil awful terrible worse worst sucks wrong nasty mean angry');
+reg('hello','hello greetings howdy hola');
+reg('hi','hi hey yo sup hiya');
+reg('bye','bye goodbye farewell later cya');
+reg('thanks','thanks thank thx grateful');
+reg('sorry','sorry oops pardon apologies apologize');
+reg('welcome','welcome');
+reg('please','please pls');
+reg('no','no nope nah never');
+const STOP = new Set('a an the is am are was were be of to and in on at for with it its this that do does under over by from as or but so if not'.split(' '));
+function lookup(w) {
+  if (SYN[w]) return SYN[w];
+  if (w.endsWith('s') && SYN[w.slice(0, -1)]) return SYN[w.slice(0, -1)];
+  if (w.endsWith('es') && SYN[w.slice(0, -2)]) return SYN[w.slice(0, -2)];
+  return null;
+}
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function vibeEntry(word) {
+  const r = mulberry(hash(word)), P = [], n = 3 + Math.floor(r() * 3);
+  const X = () => Math.round(16 + r() * 68);
+  for (let k = 0; k < n; k++) {
+    const t = Math.floor(r() * 4);
+    if (t === 0) P.push(`M${X()} ${X()}L${X()} ${X()}`);
+    else if (t === 1) P.push(`M${X()} ${X()}Q${X()} ${X()} ${X()} ${X()}`);
+    else if (t === 2) { const rad = Math.round(6 + r() * 10), cx = Math.round(30 + r() * 40), cy = Math.round(30 + r() * 40); P.push(`M${cx - rad} ${cy}a${rad} ${rad} 0 1 0 ${2 * rad} 0a${rad} ${rad} 0 1 0 ${-2 * rad} 0`); }
+    else { const x = X(), y = Math.round(16 + r() * 40); P.push(`M${x} ${y}l12 12l-12 12l12 12`); }
+  }
+  return { name: word, han: '？', py: 'vibes', p: P, vibe: true };
+}
+
+/* ---------- SVG builder ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function buildSVG(e) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('aria-hidden', 'true');
+  let i = 0;
+  const add = (parent, d) => {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d); p.setAttribute('pathLength', '100'); p.setAttribute('class', 'stroke');
+    p.style.setProperty('--i', i++); parent.appendChild(p);
+  };
+  if (e.parts) {
+    e.parts.forEach((pid, k) => {
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('transform', `translate(${k ? 52 : -2} 24) scale(.5)`);
+      g.setAttribute('stroke-width', '9');
+      (Array.isArray(pid) ? pid : G[pid].p).forEach(d => add(g, d));
+      svg.appendChild(g);
+    });
+  } else {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('stroke-width', '5.5');
+    e.p.forEach(d => add(g, d));
+    svg.appendChild(g);
+  }
+  svg.dataset.n = i;
+  return svg;
+}
+
+/* ---------- audio: everything is synthesized ---------- */
+let AC = null, master = null, muted = store.get('obc-muted') === '1';
+function ac() {
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    try {
+      AC = new C(); master = AC.createGain(); master.gain.value = .55;
+      const comp = AC.createDynamicsCompressor(); master.connect(comp); comp.connect(AC.destination);
+    } catch (e) { AC = null; return null; }
+  }
+  if (AC.state === 'suspended') AC.resume().catch(() => {});
+  return AC;
+}
+function osc(type, f0, f1, t0, dur, vol, o = {}) {
+  const a = AC, os = a.createOscillator(), g = a.createGain();
+  os.type = type; os.frequency.setValueAtTime(f0, t0);
+  if (f1) os.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + (o.a || .01));
+  g.gain.setValueAtTime(vol, t0 + dur * (o.hold || .5));
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  let node = os;
+  if (o.lp) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; os.connect(f); node = f; }
+  node.connect(g); g.connect(master);
+  if (o.vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = o.vibRate || 8; lg.gain.value = o.vib; l.connect(lg); lg.connect(os.frequency); l.start(t0); l.stop(t0 + dur + .05); }
+  os.start(t0); os.stop(t0 + dur + .05);
+}
+function noise(t0, dur, vol, o = {}) {
+  const a = AC, n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(); s.buffer = b;
+  const f = a.createBiquadFilter(); f.type = o.type || 'bandpass';
+  f.frequency.setValueAtTime(o.f0 || 2000, t0);
+  if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t0 + dur);
+  f.Q.value = o.q || 1;
+  const g = a.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t0);
+}
+const S = {
+  scratch(t) { noise(t, .12, .35, { f0: 2500, f1: 4800, q: 3 }); },
+  crack(t) { noise(t, .18, .5, { type: 'lowpass', f0: 3200, f1: 400 }); osc('sine', 90, 40, t, .25, .5); },
+  boing(t) { osc('sine', 220, 900, t, .14, .4, { hold: .9 }); osc('sine', 900, 260, t + .14, .4, .4, { vib: 40, vibRate: 14, hold: .6 }); },
+  raspberry(t) {
+    const a = AC, o = a.createOscillator(), g = a.createGain(), l = a.createOscillator(), lg = a.createGain(), f = a.createBiquadFilter(), e = a.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(70, t + .55);
+    f.type = 'lowpass'; f.frequency.value = 800; g.gain.value = .35;
+    l.type = 'square'; l.frequency.value = 32; lg.gain.value = .3; l.connect(lg); lg.connect(g.gain);
+    e.gain.setValueAtTime(.8, t); e.gain.linearRampToValueAtTime(0, t + .55);
+    o.connect(f); f.connect(g); g.connect(e); e.connect(master);
+    o.start(t); l.start(t); o.stop(t + .6); l.stop(t + .6);
+  },
+  bawk(t) { for (let i = 0; i < 3; i++) osc('sawtooth', 720 + i * 70, 340, t + i * .12, .1, .22, { lp: 1800 }); },
+  hehe(t) { for (let i = 0; i < 5; i++) osc('square', 520 + (i % 2) * 120, 440 + (i % 2) * 100, t + i * .1, .07, .12, { lp: 2200 }); },
+  plop(t) { osc('sine', 420, 90, t, .18, .5); osc('sine', 300, 70, t + .22, .22, .5); noise(t + .02, .08, .15, { f0: 600, q: 2 }); },
+  trickle(t) { noise(t, .7, .22, { f0: 3400, f1: 1300, q: 4 }); for (let i = 0; i < 4; i++) osc('sine', 900 + i * 150, 500, t + .1 + i * .15, .06, .15); },
+  whoosh(t) { noise(t, .5, .3, { f0: 400, f1: 3000, q: .8 }); },
+  womp(t) {
+    osc('sawtooth', 311, 305, t, .28, .32, { lp: 700, hold: .9 });
+    osc('sawtooth', 293, 288, t + .3, .28, .32, { lp: 700, hold: .9 });
+    osc('sawtooth', 277, 272, t + .6, .28, .32, { lp: 700, hold: .9 });
+    osc('sawtooth', 261, 190, t + .9, .8, .32, { lp: 700, vib: 6, vibRate: 7, hold: .7 });
+  },
+  airhorn(t) {
+    const blast = (s, d) => [466, 587, 698].forEach((f, i) => osc('sawtooth', f * 1.08, f * (1 + i * .002), s, d, .16, { a: .02, hold: .85, lp: 3200 }));
+    blast(t, .22); blast(t + .26, .22); blast(t + .52, .7);
+  },
+  gong(t) { [110, 165, 220, 277, 331].forEach((f, i) => osc('sine', f, f * .99, t, 1.9 - i * .2, .22 / (i + 1), { a: .005, hold: .1 })); },
+  ding(t) { osc('sine', 1318, 1310, t, .5, .3, { hold: .1 }); osc('sine', 1976, 1970, t, .4, .15, { hold: .1 }); },
+  pop(t) { osc('sine', 650, 150, t, .09, .4); },
+  fanfare(t) { [523, 659, 784, 1046].forEach((f, i) => osc('square', f, f, t + i * .12, .2, .12, { lp: 2400, hold: .8 })); }
+};
+function sfx(name) {
+  if (muted || !S[name]) return;
+  if (!ac()) return;
+  try { S[name](AC.currentTime + .01); } catch (e) {}
+}
+
+/* ---------- visual effects canvas ---------- */
+const cv = $('#fx'), cx = cv.getContext('2d');
+let W = 0, H = 0, amb = [];
+const parts = [], cracks = [];
+const EMB = ['#ff8a3d', '#ffc069', '#ffe2a8', '#ff5b2e'];
+const CONF = ['#ece5d2', '#ff8a3d', '#63d6b2', '#e0b04c', '#ff5d6c'];
+function resize() {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  cx.setTransform(d, 0, 0, d, 0, 0);
+  const n = RM ? 0 : Math.round(clamp(W * H / 26000, 10, 48));
+  amb = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: rnd(10, 36), s: rnd(1, 2.6), ph: Math.random() * 6 }));
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(document.documentElement);
+resize();
+
+function branch(segs, x, y, a, len, d, t0) {
+  let px = x, py = y;
+  const steps = Math.max(3, Math.floor(len / 14));
+  for (let s = 0; s < steps; s++) {
+    a += rnd(-.5, .5);
+    const l = len / steps, nx = px + Math.cos(a) * l, ny = py + Math.sin(a) * l;
+    segs.push({ x1: px, y1: py, x2: nx, y2: ny, t: t0 + s * .035, w: Math.max(.8, 3 - d) });
+    if (d < 2 && Math.random() < .28) branch(segs, nx, ny, a + rnd(-1.1, 1.1), len * .5, d + 1, t0 + s * .035);
+    px = nx; py = ny;
+  }
+}
+const fx = {
+  crack(x, y) {
+    const segs = [], n = 5 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) branch(segs, x, y, i / n * Math.PI * 2 + rnd(-.3, .3), rnd(70, 150), 0, 0);
+    cracks.push({ segs, t: 0 });
+  },
+  burst(x, y, n = 26) {
+    const k = RM ? Math.round(n / 3) : n;
+    for (let i = 0; i < k; i++) parts.push({ k: 'e', x, y, vx: rnd(-140, 140), vy: rnd(-260, -40), g: 220, life: 0, max: rnd(.7, 1.6), s: rnd(1.5, 4), c: pick(EMB) });
+    parts.push({ k: 'r', x, y, life: 0, max: .5, r0: 6, r1: 110, c: '#ffc069' });
+    for (let i = 0; i < k / 3; i++) parts.push({ k: 's', x, y, vx: rnd(-220, 220), vy: rnd(-300, -60), g: 700, rot: rnd(0, 6), vr: rnd(-9, 9), w: rnd(4, 9), h: rnd(2, 4), c: '#ece5d2', life: 0, max: rnd(.8, 1.4) });
+  },
+  confetti() {
+    const k = RM ? 30 : 100;
+    for (let i = 0; i < k; i++) parts.push({ k: 's', x: rnd(0, W), y: -10, vx: rnd(-120, 120), vy: rnd(80, 300), g: 420, rot: rnd(0, 6), vr: rnd(-10, 10), w: rnd(6, 12), h: rnd(3, 6), c: pick(CONF), life: 0, max: rnd(2.2, 3.6) });
+    for (let i = 0; i < k / 3; i++) {
+      const left = i % 2 === 0;
+      parts.push({ k: 's', x: left ? 0 : W, y: H, vx: (left ? 1 : -1) * rnd(150, 520), vy: -rnd(500, 900), g: 900, rot: rnd(0, 6), vr: rnd(-12, 12), w: rnd(6, 12), h: rnd(3, 6), c: pick(CONF), life: 0, max: rnd(2, 3.2) });
+    }
+  },
+  flash() { if (RM) return; const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); },
+  shake() { if (RM) return; const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
+};
+let last = 0;
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  cx.clearRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'lighter';
+  for (const a of amb) {
+    a.y -= a.v * dt; a.x += Math.sin(t / 1000 + a.ph) * 10 * dt;
+    if (a.y < -6) { a.y = H + 6; a.x = Math.random() * W; }
+    cx.globalAlpha = .35; cx.fillStyle = '#ff8a3d';
+    cx.beginPath(); cx.arc(a.x, a.y, a.s, 0, 6.2832); cx.fill();
+  }
+  for (let ci = cracks.length - 1; ci >= 0; ci--) {
+    const c = cracks[ci]; c.t += dt;
+    const alpha = c.t < .7 ? 1 : Math.max(0, 1 - (c.t - .7) / 1.1);
+    if (alpha <= 0) { cracks.splice(ci, 1); continue; }
+    cx.lineCap = 'round';
+    for (const s of c.segs) {
+      const p = clamp((c.t - s.t) / .06, 0, 1);
+      if (p <= 0) continue;
+      const ex = s.x1 + (s.x2 - s.x1) * p, ey = s.y1 + (s.y2 - s.y1) * p;
+      cx.globalAlpha = .28 * alpha; cx.strokeStyle = '#ff8a3d'; cx.lineWidth = s.w * 4;
+      cx.beginPath(); cx.moveTo(s.x1, s.y1); cx.lineTo(ex, ey); cx.stroke();
+      cx.globalAlpha = alpha; cx.strokeStyle = '#ffe2a8'; cx.lineWidth = s.w;
+      cx.beginPath(); cx.moveTo(s.x1, s.y1); cx.lineTo(ex, ey); cx.stroke();
+    }
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life += dt;
+    if (p.life >= p.max) { parts.splice(i, 1); continue; }
+    const f = p.life / p.max;
+    if (p.k === 'e') {
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      cx.globalAlpha = 1 - f; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.s * (1 - f * .5), 0, 6.2832); cx.fill();
+    } else if (p.k === 's') {
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      cx.globalCompositeOperation = 'source-over';
+      cx.globalAlpha = f > .75 ? (1 - f) * 4 : 1; cx.fillStyle = p.c;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+      cx.globalCompositeOperation = 'lighter';
+    } else {
+      cx.globalAlpha = (1 - f) * .8; cx.strokeStyle = p.c; cx.lineWidth = 3;
+      cx.beginPath(); cx.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * f, 0, 6.2832); cx.stroke();
+    }
+  }
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- Old Turtle ---------- */
+const turtle = $('#turtle'), bubble = $('#bubble');
+let moodT = 0;
+function mood(m, text, ms = 2400) {
+  turtle.setAttribute('class', 'turtle ' + m);
+  if (text) bubble.textContent = text;
+  clearTimeout(moodT);
+  if (m !== 'idle') moodT = setTimeout(() => turtle.setAttribute('class', 'turtle idle'), ms);
+}
+const QUIPS = [
+  w => 'Behold: "' + w + '". Carved in only three hours.',
+  w => 'Ow, claw cramp. "' + w + '" is done.',
+  w => 'The ancestors rate "' + w + '" eight cracks out of ten.',
+  w => 'Nobody will ever misread "' + w + '". Probably.',
+  w => '"' + w + '" has serious Shang energy.'
+];
+const FUNNY = ['boing', 'raspberry', 'bawk', 'pop', 'ding'];
+const FORTUNES = [
+  'The cracks say: you will find a sock you lost in 2019.',
+  'Divination result: the Wi-Fi will betray you at the worst moment.',
+  'Great fortune! Also, drink some water.',
+  'The bone is hot. So is your take. Be careful.',
+  'Ancestors approve. They ask: what is a "phone"?',
+  'Lucky day. Do not text your ex.',
+  'Tomorrow, ordering takeout will be the correct decision.'
+];
+
+/* ---------- carve mode ---------- */
+const board = $('#board'), result = $('#result'), input = $('#phrase'), app = $('#app');
+let run = 0;
+function pokeTile(t, e) {
+  t.classList.remove('wob'); void t.offsetWidth; t.classList.add('wob');
+  const r = t.getBoundingClientRect();
+  fx.burst(r.left + r.width / 2, r.top + r.height / 2, 14);
+  sfx(e.sfx || pick(FUNNY));
+  mood('shock', 'Hey! That tickles. Do not poke the bone.', 1800);
+}
+function makeTile(e, fresh) {
+  const t = el('figure', 'tile' + (fresh ? ' fresh' : ' done'));
+  const gl = el('div', 'glyph'), svg = buildSVG(e);
+  gl.appendChild(svg); t.dataset.n = svg.dataset.n; t.dataset.han = e.han;
+  const cap = el('figcaption', 'cap');
+  cap.append(el('span', 'en', e.word || e.name), el('span', 'han', e.han), el('span', 'py', e.py));
+  t.append(gl, cap);
+  t.tabIndex = 0; t.setAttribute('role', 'button');
+  t.setAttribute('aria-label', (e.word || e.name) + ', ' + e.han + '. Activate to poke.');
+  t.addEventListener('click', () => pokeTile(t, e));
+  t.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); pokeTile(t, e); } });
+  return t;
+}
+function toEntry(w) {
+  const id = lookup(w);
+  return id ? Object.assign({}, G[id], { id, word: w }) : Object.assign(vibeEntry(w), { word: w });
+}
+function showExample() {
+  board.replaceChildren();
+  ['hello', 'big', 'dog'].forEach(w => board.appendChild(makeTile(toEntry(w), false)));
+  result.textContent = 'Example bone. Press "Carve it!" to burn a real one.';
+}
+async function carve(text) {
+  const id = ++run;
+  const words = (text.toLowerCase().match(/[a-z]+/g) || []);
+  board.replaceChildren(); result.replaceChildren();
+  if (!words.length) { sfx('womp'); mood('sad', 'Type something! The bone is hungry.'); return; }
+  const ignored = [], chars = [];
+  let n = 0, over = false;
+  mood('idle', 'Warming up the bronze rod...');
+  for (const w of words) {
+    if (id !== run) return;
+    if (STOP.has(w)) { ignored.push(w); continue; }
+    if (n >= 8) { over = true; break; }
+    const e = toEntry(w), tile = makeTile(e, true);
+    board.appendChild(tile); n++; chars.push(e.han);
+    tile.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+    const sc = +tile.dataset.n;
+    for (let i = 0; i < sc; i++) setTimeout(() => { if (id === run) sfx('scratch'); }, i * 380 + 120);
+    mood('idle', e.vibe ? 'Never heard of "' + w + '". Carving pure vibes.' : 'Carving "' + w + '"...');
+    await sleep(sc * 380 + 520); if (id !== run) return;
+    tile.classList.add('hot');
+    const r = tile.getBoundingClientRect(), px = r.left + r.width / 2, py = r.top + r.height / 2;
+    fx.crack(px, py); fx.burst(px, py); sfx('crack'); fx.shake();
+    await sleep(450); if (id !== run) return;
+    tile.classList.remove('hot'); tile.classList.add('done');
+    const s = e.sfx || pick(FUNNY);
+    sfx(s);
+    if (s === 'raspberry' || s === 'plop') fx.flash();
+    mood(s === 'womp' ? 'sad' : 'happy', e.quip ? e.quip(w) : e.vibe ? '"' + w + '" is unknown to the Shang. I carved a vibe instead.' : pick(QUIPS)(w));
+    await sleep(350);
+  }
+  if (id !== run) return;
+  if (!n) { sfx('womp'); mood('sad', 'Those words are too boring to carve. Try a noun.'); result.textContent = 'The ancestors refused to carve: ' + ignored.join(', ') + '.'; return; }
+  const msg = el('span', null, 'Carved ' + n + (n === 1 ? ' glyph. ' : ' glyphs. ') + (ignored.length ? 'The ancestors skipped: ' + ignored.join(', ') + '. ' : '') + (over ? 'Only 8 fit on one bone. ' : ''));
+  const modern = el('b', null, chars.join(''));
+  const copy = el('button', null, 'Copy characters'); copy.type = 'button';
+  copy.addEventListener('click', () => {
+    const done = () => { copy.textContent = 'Copied'; };
+    try { navigator.clipboard.writeText(chars.join('')).then(done, () => { copy.textContent = 'Select the characters'; }); }
+    catch (e) { copy.textContent = 'Select the characters'; }
+  });
+  result.append(msg, modern, copy);
+  fx.confetti(); fx.flash();
+  if (n >= 3) { sfx('gong'); setTimeout(() => sfx('airhorn'), 350); } else { sfx('fanfare'); }
+  mood('happy', pick(FORTUNES), 5000);
+}
+$('#form').addEventListener('submit', ev => { ev.preventDefault(); ac(); carve(input.value); });
+['hello big dog', 'hi you', 'i love you', 'he is bad', 'goodbye and thanks', 'sorry good dog', 'fart cloud', 'poop and pee', 'laugh then cry', 'pizza party'].forEach(p => {
+  const c = el('button', 'chip', p); c.type = 'button';
+  c.addEventListener('click', () => { ac(); input.value = p; carve(p); });
+  $('#chips').appendChild(c);
+});
+
+/* ---------- quiz mode ---------- */
+const Q = { on: false, list: [], i: 0, score: 0, streak: 0, right: 0, timer: 0, left: 12, locked: false, token: 0, cur: null };
+let best = +store.get('obc-best') || 0;
+const show = (id, on) => { $(id).hidden = !on; };
+function qBest() { $('#qbest').textContent = best ? 'Best score: ' + best : ''; }
+qBest();
+function startQuiz() {
+  ac(); Q.token++; Q.on = true; Q.list = shuffle(ENTRIES).slice(0, 10);
+  Q.i = 0; Q.score = 0; Q.streak = 0; Q.right = 0;
+  show('#qstart', false); show('#qend', false); show('#qplay', true);
+  sfx('pop'); round();
+}
+function hud() { $('#qscore').textContent = Q.score; $('#qstreak').textContent = Q.streak; $('#qno').textContent = (Q.i + 1) + '/' + Q.list.length; }
+function round() {
+  Q.locked = false; Q.left = 12;
+  const e = Q.list[Q.i]; Q.cur = e;
+  hud(); $('#qmsg').textContent = '';
+  $('#qglyph').replaceChildren(buildSVG(e));
+  const opts = shuffle([e].concat(shuffle(ENTRIES.filter(x => x.id !== e.id)).slice(0, 3)));
+  const box = $('#qopts'); box.replaceChildren();
+  opts.forEach((o, k) => {
+    const b = el('button', 'opt'); b.type = 'button'; b.dataset.id = o.id;
+    b.append(el('small', null, String(k + 1)), document.createTextNode(o.name));
+    b.addEventListener('click', () => answer(o.id));
+    box.appendChild(b);
+  });
+  mood('idle', 'What does this bone say? Quick, the ancestors are waiting.');
+  clearInterval(Q.timer);
+  $('#qbar').style.setProperty('--p', 1);
+  const tok = Q.token;
+  Q.timer = setInterval(() => {
+    if (tok !== Q.token) { clearInterval(Q.timer); return; }
+    Q.left -= .1; $('#qbar').style.setProperty('--p', clamp(Q.left / 12, 0, 1));
+    if (Q.left <= 0) answer(null);
+  }, 100);
+}
+function answer(id) {
+  if (Q.locked || !Q.on) return;
+  Q.locked = true; clearInterval(Q.timer);
+  const e = Q.cur, ok = id === e.id, tok = Q.token;
+  document.querySelectorAll('#qopts .opt').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.id === e.id) b.classList.add('right'); else if (b.dataset.id === id) b.classList.add('wrong');
+  });
+  const r = $('#qglyph').getBoundingClientRect(), px = r.left + r.width / 2, py = r.top + r.height / 2;
+  if (ok) {
+    Q.streak++; Q.right++;
+    const pts = 100 + (Q.streak - 1) * 25 + Math.round(Q.left * 5);
+    Q.score += pts;
+    sfx(Q.streak >= 3 ? 'airhorn' : 'ding'); fx.burst(px, py, Q.streak >= 3 ? 50 : 24);
+    if (Q.streak >= 3) { fx.confetti(); fx.flash(); }
+    mood('happy', Q.streak >= 3 ? Q.streak + ' in a row! The ancestors are screaming.' : 'Correct! The cracks approve.');
+    $('#qmsg').textContent = '+' + pts + ' points';
+  } else {
+    Q.streak = 0; sfx(pick(['womp', 'raspberry'])); fx.shake();
+    mood('sad', id ? 'Wrong! That was "' + e.name + '".' : 'Too slow! That was "' + e.name + '".');
+    $('#qmsg').textContent = 'It was ' + e.name + ' (' + e.han + ', ' + e.py + ').';
+  }
+  hud();
+  setTimeout(() => {
+    if (tok !== Q.token || !Q.on) return;
+    Q.i++; if (Q.i >= Q.list.length) endQuiz(); else round();
+  }, ok ? 1100 : 1900);
+}
+function endQuiz() {
+  Q.on = false; clearInterval(Q.timer);
+  show('#qplay', false); show('#qend', true);
+  const s = Q.score, rank = s < 300 ? 'Oracle intern' : s < 700 ? 'Shell polisher' : s < 1100 ? 'Court diviner' : 'Chief turtle burner';
+  $('#qrank').textContent = rank; $('#qfinal').textContent = s;
+  const isBest = s > best; if (isBest) { best = s; store.set('obc-best', String(s)); }
+  $('#qsum').textContent = Q.right + ' of ' + Q.list.length + ' right.' + (isBest ? ' New best score!' : '');
+  qBest(); sfx(s >= 700 ? 'airhorn' : 'womp'); if (s >= 700) { fx.confetti(); fx.flash(); }
+  mood(s >= 700 ? 'happy' : 'sad', s >= 700 ? 'Promotion! You now outrank the turtle.' : 'The ancestors are disappointed, but they are always disappointed.', 4000);
+}
+$('#qgo').addEventListener('click', startQuiz);
+$('#qagain').addEventListener('click', startQuiz);
+document.addEventListener('keydown', ev => {
+  if (!Q.on || Q.locked || $('#p-quiz').hidden) return;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const k = +ev.key;
+  if (k >= 1 && k <= 4) { const b = $('#qopts').children[k - 1]; if (b) answer(b.dataset.id); }
+});
+
+/* ---------- tabs and sound toggle ---------- */
+function tab(which) {
+  const quiz = which === 'quiz';
+  $('#tab-carve').setAttribute('aria-selected', String(!quiz));
+  $('#tab-quiz').setAttribute('aria-selected', String(quiz));
+  show('#p-carve', !quiz); show('#p-quiz', quiz);
+  if (!quiz) { Q.token++; Q.on = false; clearInterval(Q.timer); show('#qplay', false); show('#qend', false); show('#qstart', true); }
+  ac(); sfx('pop');
+  mood('idle', quiz ? 'Quiz time. Do not embarrass the ancestors.' : 'Back to the carving bench.');
+}
+$('#tab-carve').addEventListener('click', () => tab('carve'));
+$('#tab-quiz').addEventListener('click', () => tab('quiz'));
+const muteBtn = $('#mute');
+function paintMute() { muteBtn.textContent = muted ? 'Sound off' : 'Sound on'; muteBtn.setAttribute('aria-pressed', String(muted)); }
+muteBtn.addEventListener('click', () => { muted = !muted; store.set('obc-muted', muted ? '1' : '0'); paintMute(); if (!muted) { ac(); sfx('pop'); } });
+paintMute();
+showExample();
+})();
+</script>
+
+</body></html>

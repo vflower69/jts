@@ -1,0 +1,86 @@
+<!-- © 2026 Jimothytracker.org. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="copyright" content="© 2026 Jimothytracker.org. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jimothy's Landfill Exchange</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/jimothy-landfill-exchange.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <canvas id="mascot" width="64" height="64" role="img" aria-label="Jimothy the raccoon in a tiny top hat"></canvas>
+    <div><h1>Landfill Exchange</h1><p class="tag">Central Landfill, est. 1923</p></div>
+  </div>
+  <div class="clock">
+    <span class="day" id="dayTxt">Day 0 of 252</span>
+    <div class="ctrl" role="group" aria-label="Time controls">
+      <button type="button" id="bPause" class="cb on" title="Pause (Space)" aria-label="Pause">&#10074;&#10074;</button>
+      <button type="button" id="bPlay" class="cb" title="Play" aria-label="Play">&#9654;</button>
+      <button type="button" id="bFast" class="cb" title="Fast" aria-label="Fast forward">&#9654;&#9654;</button>
+      <button type="button" id="bNext" class="cb wide" title="Skip to the next day (N)">⏭ <span class="lbl">Next day</span></button>
+    </div>
+  </div>
+  <div class="eq"><span class="lbl">Net worth</span><b id="eqTxt">&#127839;1,000,000</b><span id="eqChg" class="chg"></span></div>
+  <div class="tools">
+    <button type="button" class="cb" id="bHelp" title="Glossary and how to play" aria-label="Help and glossary">?</button>
+    <button type="button" class="cb" id="bMenu" title="Menu" aria-label="Menu">&#8943;</button>
+  </div>
+</header>
+
+<div class="tape" aria-hidden="true"><div class="tapein" id="tapeIn"></div></div>
+
+<div class="quipbar">
+  <p class="quip" id="quip" role="status" aria-live="polite">&#129437; Jimothy: Welcome to the landfill. Everything here is 40% off, 60% expired.</p>
+  <label class="pn"><input type="checkbox" id="pauseNews" checked> Pause on breaking news</label>
+</div>
+
+<main class="layout" id="layout">
+  <section class="panel p-market" id="pMarket" aria-label="Market">
+    <div class="ph"><h2>Market</h2>
+      <div class="seg" id="typeTabs" role="tablist">
+        <button type="button" class="on" data-k="stock">Stocks</button><button type="button" data-k="etf">ETFs</button><button type="button" data-k="fund">Funds</button>
+      </div>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Search ticker or name" aria-label="Search securities" autocomplete="off">
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="panel p-trade" id="pTrade" aria-label="Trade"><div class="scroll" id="tradeBody"></div></section>
+
+  <section class="panel p-port" id="pPort" aria-label="Portfolio"><div class="scroll" id="portBody"></div></section>
+
+  <section class="panel p-news" id="pNews" aria-label="News"><div class="ph"><h2>Landfill Gazette</h2><span class="small" id="newsCount"></span></div><div class="scroll" id="newsBody"></div></section>
+
+  <section class="panel p-wild" id="pWild" aria-label="Wildlife leaderboard"><div class="ph"><h2>Landfill Leaderboard</h2></div><div class="scroll" id="wildBody"></div></section>
+</main>
+
+<nav class="nav" id="nav" aria-label="Sections">
+  <button type="button" data-p="pMarket" class="on">Market</button>
+  <button type="button" data-p="pTrade">Trade</button>
+  <button type="button" data-p="pPort">Mine</button>
+  <button type="button" data-p="pWild">Rivals</button>
+  <button type="button" data-p="pNews">News<i id="navDot" hidden></i></button>
+</nav>
+
+<div class="overlay" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button type="button" class="x" id="mClose" aria-label="Close">&times;</button>
+    <h2 id="mTitle"></h2>
+    <div class="mbody" id="mBody"></div>
+    <div class="mact" id="mAct"></div>
+  </div>
+</div>
+
+
+<p class="foot-copy">© 2026 Jimothytracker.org. All rights reserved.</p>
+<script src="../assets/jimothy-landfill-exchange.js"></script>
+<!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

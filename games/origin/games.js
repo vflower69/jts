@@ -74,13 +74,24 @@ cards.forEach(card => {
 /* ---------------------------------------------------------
    Runner movement + hover sound (with scroll offset + pulse)
 --------------------------------------------------------- */
+let perchedCard = cards[0];
+
+// Sit the runner on top of a card. offsetLeft/Top are measured from
+// .arcade-screen (the same box the runner is positioned in) and ignore
+// the card's hover animation.
+function perch(card) {
+  perchedCard = card;
+  runner.style.left = card.offsetLeft + card.offsetWidth / 2 + "px";
+  runner.style.top = card.offsetTop - runner.offsetHeight + 8 + "px";
+}
+
+// Start on the first card, and follow it when the layout changes
+// (window resize, phone rotation, font loading)
+new ResizeObserver(() => perch(perchedCard)).observe(document.querySelector(".arcade .grid"));
+
 cards.forEach(card => {
   card.addEventListener("mouseenter", () => {
-    const rect = card.getBoundingClientRect();
-
-    // Center runner above card (with scroll offset)
-    runner.style.left = rect.left + rect.width / 2 + window.scrollX + "px";
-    runner.style.top = rect.top - 40 + window.scrollY + "px";
+    perch(card);
 
     // Trigger CRT pulse animation
     runner.classList.remove("pulse");

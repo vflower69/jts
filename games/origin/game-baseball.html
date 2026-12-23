@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Diamond Showdown - Commercial Baseball</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #090d16;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.85);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 4px solid #30363d;
+            background: #121824;
+        }
+        canvas {
+            display: block;
+            background: #1e4620;
+            cursor: crosshair;
+        }
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+        .score-box {
+            font-size: 24px;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        #score { color: #58a6ff; }
+        #stats-container {
+            text-align: center;
+            background: rgba(0,0,0,0.65);
+            padding: 8px 22px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        #inning {
+            font-size: 20px;
+            color: #f0f6fc;
+        }
+        #count {
+            font-size: 12px;
+            color: #f85149;
+            margin-top: 2px;
+        }
+        #menu-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(9, 13, 22, 0.92);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.3s ease;
+        }
+        h1 {
+            font-size: 42px;
+            margin: 0 0 10px 0;
+            background: linear-gradient(45deg, #3fb950, #58a6ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        p {
+            color: #8b949e;
+            font-size: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 420px;
+            line-height: 1.5;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+        }
+        .btn {
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 14px 36px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(35, 134, 54, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:hover {
+            background: #2ea043;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(35, 134, 54, 0.6);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-danger {
+            background: #da3633;
+            box-shadow: 0 4px 12px rgba(218, 54, 51, 0.4);
+        }
+        .btn-danger:hover {
+            background: #f85149;
+            box-shadow: 0 6px 16px rgba(248, 81, 73, 0.6);
+        }
+        #controls-hint {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #8b949e;
+            text-align: center;
+            border-top: 1px solid #30363d;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="ui-overlay">
+            <div class="score-box">Runs: <span id="score">0</span></div>
+            <div id="stats-container">
+                <div id="inning">Inning 1 (Top)</div>
+                <div id="count">Outs: 0 | Strikes: 0</div>
+            </div>
+            <div class="score-box">Hits: <span id="hits">0</span></div>
+        </div>
+
+        <div id="menu-overlay">
+            <h1>Diamond Showdown</h1>
+            <p>Step up to the plate! Time your swings precisely using Mouse, Touch, or Spacebar. Hit line drives, home runs, and rack up points!</p>
+            <div class="btn-group">
+                <button class="btn" id="start-btn">Play Ball</button>
+                <button class="btn btn-danger" id="exit-btn" style="display:none;">Exit Game</button>
+            </div>
+            <div id="controls-hint">
+                <strong>Controls:</strong> Click / Tap / Spacebar to **Swing Bat**<br>
+                <strong>Goal:</strong> Hit incoming pitches right on the sweet spot for Home Runs!
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="500"></canvas>
+    </div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// --- SYNTHESIZED WEB AUDIO API SOUND ENGINE ---
+let audioCtx = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+const SoundFX = {
+    playPitch: function() {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.3);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+    },
+    playBatHit: function(power = 1) {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(800 * power, now);
+        osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+        gain.gain.setValueAtTime(0.4 * power, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+    },
+    playHomerun: function() {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + (i * 0.08));
+            gain.gain.setValueAtTime(0.25, now + (i * 0.08));
+            gain.gain.exponentialRampToValueAtTime(0.01, now + (i * 0.08) + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + (i * 0.08));
+            osc.stop(now + (i * 0.08) + 0.25);
+        });
+    },
+    playCheer: function() {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        // White noise burst for crowd cheer / excitement
+        let bufferSize = audioCtx.sampleRate * 0.6;
+        let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        let output = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            output[i] = Math.random() * 2 - 1;
+        }
+        let whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = buffer;
+        let filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1000, now);
+        filter.Q.setValueAtTime(1.5, now);
+
+        let gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+
+        whiteNoise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        whiteNoise.start(now);
+    },
+    playUmpireCall: function(isStrike) {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        if (isStrike) {
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.setValueAtTime(160, now + 0.15);
+        } else {
+            osc.frequency.setValueAtTime(400, now);
+            osc.frequency.setValueAtTime(520, now + 0.15);
+        }
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+    },
+    playExit: function() {
+        if (!audioCtx) return;
+        let now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.4);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+    }
+};
+
+// Game State & Metrics
+let gameState = 'MENU'; // MENU, PITCHING, BATCHECK, FLYING, GAMEOVER
+let runs = 0;
+let hits = 0;
+let outs = 0;
+let strikes = 0;
+let inning = 1;
+let isTopInning = true;
+
+// Pitch & Ball physics
+let pitchTimer = 0;
+let pitchSpeed = 4.5;
+let ball = {
+    x: 450,
+    y: 120,
+    z: 0, // 0 = pitcher mound, 1 = home plate
+    vx: 0,
+    vy: 0,
+    active: false,
+    hit: false,
+    radius: 8
+};
+
+// Batter state
+let batter = {
+    x: 420,
+    y: 420,
+    swinging: false,
+    swingTimer: 0
+};
+
+// Event Listeners
+window.addEventListener('keydown', e => {
+    if (e.code === 'Space') {
+        triggerSwing();
+    }
+});
+
+canvas.addEventListener('mousedown', () => {
+    triggerSwing();
+});
+
+canvas.addEventListener('touchstart', e => {
+    triggerSwing();
+    e.preventDefault();
+}, { passive: false });
+
+document.getElementById('start-btn').addEventListener('click', () => {
+    initAudio();
+    SoundFX.playCheer();
+    startGame();
+});
+
+document.getElementById('exit-btn').addEventListener('click', () => {
+    initAudio();
+    SoundFX.playExit();
+    exitGame();
+});
+
+function startGame() {
+    document.getElementById('menu-overlay').style.opacity = '0';
+    setTimeout(() => {
+        document.getElementById('menu-overlay').style.display = 'none';
+        document.getElementById('exit-btn').style.display = 'inline-block';
+    }, 300);
+    runs = 0;
+    hits = 0;
+    outs = 0;
+    strikes = 0;
+    inning = 1;
+    isTopInning = true;
+    updateScoreboard();
+    gameState = 'PITCHING';
+    startNewPitch();
+    requestAnimationFrame(gameLoop);
+}
+
+function exitGame() {
+    gameState = 'MENU';
+    let overlay = document.getElementById('menu-overlay');
+    overlay.style.display = 'flex';
+    overlay.style.opacity = '1';
+    overlay.querySelector('h1').textContent = 'Diamond Showdown';
+    overlay.querySelector('p').textContent = 'Game exited. Step up to the plate! Time your swings precisely using Mouse, Touch, or Spacebar.';
+    document.getElementById('start-btn').textContent = 'Play Ball';
+    document.getElementById('exit-btn').style.display = 'none';
+}
+
+function startNewPitch() {
+    ball.x = 450;
+    ball.y = 120;
+    ball.z = 0;
+    ball.vx = (Math.random() - 0.5) * 1.5;
+    ball.vy = 3.8;
+    ball.active = true;
+    ball.hit = false;
+    pitchSpeed = 4.2 + Math.random() * 2.0;
+    SoundFX.playPitch();
+}
+
+function triggerSwing() {
+    if (gameState !== 'PITCHING') return;
+    batter.swinging = true;
+    batter.swingTimer = 15;
+
+    // Check hit accuracy based on ball distance 'z' (0 to 1, optimal sweet spot around 0.82 to 0.95)
+    if (ball.active && !ball.hit) {
+        if (ball.z >= 0.78 && ball.z <= 0.98) {
+            // GOOD HIT / HOMERUN or BASE HIT
+            ball.hit = true;
+            hits++;
+            let quality = 1.0 - Math.abs(ball.z - 0.88);
+            if (quality > 0.8) {
+                runs += 4; // Home Run!
+                SoundFX.playHomerun();
+                SoundFX.playCheer();
+                showOverlayMessage("Home Run!", "Absolute grand slam launched into the bleachers!");
+            } else {
+                runs += 1; // Base hit
+                SoundFX.playBatHit(1.5);
+                SoundFX.playCheer();
+                showOverlayMessage("Base Hit!", "Clean line drive into the outfield!");
+            }
+            updateScoreboard();
+            setTimeout(nextPlay, 2000);
+        } else {
+            // SWING AND MISS
+            SoundFX.playBatHit(0.5);
+            strikes++;
+            checkCount();
+        }
+    }
+}
+
+function checkCount() {
+    updateScoreboard();
+    if (strikes >= 3) {
+        strikes = 0;
+        outs++;
+        SoundFX.playUmpireCall(true);
+        showOverlayMessage("Strikeout!", "Batter caught swinging for out #" + outs);
+        if (outs >= 3) {
+            endInning();
+        } else {
+            setTimeout(nextPlay, 1800);
+        }
+    }
+}
+
+function endInning() {
+    outs = 0;
+    strikes = 0;
+    if (isTopInning) {
+        isTopInning = false;
+    } else {
+        isTopInning = true;
+        inning++;
+    }
+    if (inning > 3) {
+        gameState = 'GAMEOVER';
+        showGameOver();
+        return;
+    }
+    updateScoreboard();
+    showOverlayMessage(`End of Inning ${inning}`, "Switching sides. Get ready!");
+    setTimeout(nextPlay, 2200);
+}
+
+function showOverlayMessage(title, subtitle) {
+    let overlay = document.getElementById('menu-overlay');
+    overlay.style.display = 'flex';
+    overlay.style.opacity = '1';
+    overlay.querySelector('h1').textContent = title;
+    overlay.querySelector('p').textContent = subtitle;
+    document.getElementById('start-btn').style.display = 'none';
+    document.getElementById('exit-btn').style.display = 'inline-block';
+}
+
+function nextPlay() {
+    let overlay = document.getElementById('menu-overlay');
+    overlay.style.opacity = '0';
+    setTimeout(() => {
+        overlay.style.display = 'none';
+        document.getElementById('start-btn').style.display = 'inline-block';
+    }, 300);
+    startNewPitch();
+    gameState = 'PITCHING';
+}
+
+function showGameOver() {
+    let overlay = document.getElementById('menu-overlay');
+    overlay.style.display = 'flex';
+    overlay.style.opacity = '1';
+    overlay.querySelector('h1').textContent = 'Final Score';
+    overlay.querySelector('p').textContent = `Game Over! Total Runs: ${runs} | Total Hits: ${hits}`;
+    document.getElementById('start-btn').textContent = 'Play Again';
+    document.getElementById('exit-btn').style.display = 'inline-block';
+}
+
+function updateScoreboard() {
+    document.getElementById('score').textContent = runs;
+    document.getElementById('hits').textContent = hits;
+    document.getElementById('inning').textContent = `Inning ${inning} (${isTopInning ? 'Top' : 'Bot'})`;
+    document.getElementById('count').textContent = `Outs: ${outs} | Strikes: ${strikes}`;
+}
+
+// Main Game Loop
+function gameLoop() {
+    update();
+    render();
+    if (gameState !== 'GAMEOVER') {
+        requestAnimationFrame(gameLoop);
+    }
+}
+
+function update() {
+    if (gameState === 'PITCHING' && ball.active) {
+        ball.z += 0.018 * (pitchSpeed / 4);
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        // Passed home plate without swing
+        if (ball.z > 1.05 && !ball.hit) {
+            ball.active = false;
+            strikes++;
+            SoundFX.playUmpireCall(false);
+            checkCount();
+            if (gameState === 'PITCHING') {
+                setTimeout(nextPlay, 1500);
+            }
+        }
+    }
+
+    if (batter.swinging) {
+        batter.swingTimer--;
+        if (batter.swingTimer <= 0) {
+            batter.swinging = false;
+        }
+    }
+}
+
+// Render Baseball Diamond Graphics
+function render() {
+    ctx.clearRect(0, 0, 900, 500);
+
+    // Outfield Grass
+    ctx.fillStyle = '#1e4620';
+    ctx.fillRect(0, 0, 900, 500);
+
+    // Infield Dirt Arc
+    ctx.fillStyle = '#8b5a2b';
+    ctx.beginPath();
+    ctx.arc(450, 150, 320, 0, Math.PI);
+    ctx.fill();
+
+    // Infield Grass Diamond
+    ctx.fillStyle = '#2d6a32';
+    ctx.beginPath();
+    ctx.moveTo(450, 150);
+    ctx.lineTo(620, 310);
+    ctx.lineTo(450, 460);
+    ctx.lineTo(280, 310);
+    ctx.closePath();
+    ctx.fill();
+
+    // Pitcher's Mound
+    ctx.fillStyle = '#a67c52';
+    ctx.beginPath();
+    ctx.arc(450, 170, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Home Plate Dirt cutout
+    ctx.beginPath();
+    ctx.arc(450, 430, 35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Home Plate
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(450, 420);
+    ctx.lineTo(462, 430);
+    ctx.lineTo(462, 442);
+    ctx.lineTo(438, 442);
+    ctx.lineTo(438, 430);
+    ctx.closePath();
+    ctx.fill();
+
+    // Draw Pitcher
+    ctx.fillStyle = '#21262d';
+    ctx.beginPath();
+    ctx.arc(450, 140, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw Ball in Flight (scales up as it approaches home plate)
+    if (ball.active) {
+        let drawX = 450 + (ball.x - 450) * (ball.z * 1.5 + 0.5);
+        let drawY = 140 + (430 - 140) * ball.z;
+        let currentRadius = ball.radius * (0.6 + ball.z * 0.8);
+
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#f0f6fc';
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, currentRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+
+    // Draw Batter at Home Plate
+    ctx.fillStyle = '#1f6feb';
+    ctx.beginPath();
+    ctx.arc(batter.x, batter.y, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Batter Helmet
+    ctx.fillStyle = '#111111';
+    ctx.beginPath();
+    ctx.arc(batter.x, batter.y - 6, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Baseball Bat Swing Animation
+    ctx.strokeStyle = '#d2a8ff';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (batter.swinging) {
+        ctx.moveTo(batter.x - 15, batter.y);
+        ctx.lineTo(batter.x + 40, batter.y - 35);
+    } else {
+        ctx.moveTo(batter.x - 15, batter.y);
+        ctx.lineTo(batter.x - 25, batter.y - 35);
+    }
+    ctx.stroke();
+}
+</script>
+
+</body>
+</html>
