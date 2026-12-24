@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Art of Honk</title>
+<meta name="claude:search" content="The Art of Honk is a comic strategy game for practicing Sun Tzu's Art of War. You command a duck army against a warlord goose, pick a tactic in each battle, time your strike, and review the principles you missed. It has cartoon animations and silly synthesized sounds.">
+<style>
+:root{--ink:#2b1d12;--paper:#fff4d6;--red:#c8372d;--gold:#ffbd2e;--jade:#1f8a70;--night:#1b1430}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--night);color:var(--ink);font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #4cc9f0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px;color:var(--paper);font-weight:bold;font-size:clamp(12px,2.4vmin,17px)}
+header h1{font-size:1.15em;color:var(--gold);margin-right:auto}
+header button{background:#3a2c5c;color:#fff;border:0;border-radius:99px;padding:4px 11px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+#stage{position:relative;flex:1 1 40%;min-height:130px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#panel{flex:0 1 auto;max-height:62%;overflow-y:auto;background:var(--paper);border-top:6px solid var(--gold);padding:clamp(10px,2.2vmin,20px);font-size:clamp(14px,2.3vmin,19px);line-height:1.4}
+#inner{max-width:980px;margin:0 auto}
+@media (orientation:landscape) and (min-width:640px) and (max-height:640px){
+ main{flex-direction:row}#stage{flex:1 1 50%}#panel{flex:1 1 50%;max-height:none;border-top:0;border-left:6px solid var(--gold);font-size:clamp(13px,3vmin,17px)}
+}
+</style>
+<style>
+h2{font-size:1.35em;color:var(--red);margin-bottom:6px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:9px;margin-top:11px}
+.btn{background:#fff;border:3px solid var(--ink);border-radius:13px;padding:10px 13px;text-align:left;box-shadow:0 4px 0 var(--ink);transition:transform .1s}
+.btn:hover{transform:translateY(-2px);background:#fff8e8}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.big{background:var(--red);color:#fff;font-weight:bold;text-align:center;margin-top:12px;min-width:min(240px,100%)}
+blockquote{border-left:5px solid var(--jade);background:#e6f6ee;padding:8px 12px;margin:9px 0;border-radius:0 10px 10px 0}
+blockquote small{display:block;opacity:.7}
+#meter{position:relative;height:38px;border:3px solid var(--ink);border-radius:20px;background:linear-gradient(90deg,#e76f51 0 30%,#ffd166 30% 43%,#2bb673 43% 57%,#ffd166 57% 70%,#e76f51 70%);margin-top:10px;overflow:hidden}
+#needle{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:var(--ink);left:0}
+ul{list-style:none}li{margin:6px 0}
+ol{padding-left:1.3em}
+#help{margin:auto;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;background:var(--paper);color:var(--ink);border:5px solid var(--gold);border-radius:18px;padding:18px;line-height:1.4;font-size:clamp(14px,2.4vmin,18px)}
+#help::backdrop{background:#1b1430cc}
+</style>
+<div id="app">
+<header>
+ <h1>🦆 The Art of Honk</h1>
+ <span id="hud"></span>
+ <button id="hlp" aria-haspopup="dialog">❓ How to play</button>
+ <button id="snd" aria-pressed="true">🔊 Sound</button>
+ <button id="mus" aria-pressed="true">🎵 Music</button>
+</header>
+<main>
+ <div id="stage"><canvas id="cv" aria-label="Animated battlefield"></canvas></div>
+ <section id="panel" aria-live="polite"><div id="inner"></div></section>
+</main>
+</div>
+<dialog id="help" aria-labelledby="helpt">
+ <h2 id="helpt" tabindex="-1" autofocus>❓ How to play</h2>
+ <p><b>Goal:</b> win back the bread from Warlord Honk by using Sun Tzu's ideas.</p>
+ <ol>
+  <li><b>Pick a mode:</b> full campaign (14 battles) or quick skirmish (5).</li>
+  <li><b>Choose a tactic:</b> click or tap it, or press A, B, C (or 1, 2, 3).</li>
+  <li><b>Strike:</b> after a right choice, press STRIKE! (or Space) while the needle is in the green. Listen to the war drums: the big BOOM means the needle is dead centre.</li>
+  <li><b>Learn:</b> Master Panda 🐼 shows the Sun Tzu line behind each battle.</li>
+  <li><b>Practice:</b> at the end, use "Drill my mistakes" to replay the battles you lost.</li>
+ </ol>
+ <p style="margin-top:8px"><b>Scoring:</b> a win is 100 points. Good timing adds 50, perfect timing adds 100. Each extra win in a row adds 10 more. A wrong choice breaks the streak, and a longer streak makes the needle faster. A mistimed strike still wins.</p>
+ <p style="margin-top:8px"><b>Extras:</b> click the battlefield for silliness. Sound and music have their own buttons up top.</p>
+ <button class="btn big" id="helpx">Got it!</button>
+</dialog>
+<script>
+// Quotes: Lionel Giles translation (1910). Each: title, scene, right answer, two wrong answers with their punchlines, quote, ref, lesson
+const L=[
+["The Fortress of Snacks","Warlord Honk holds the Bread Fortress. Your ducks outnumber his geese three to one and are screaming for a charge.","Surround him with picnics and offer his hungry geese jobs",[["CHAAARGE! Beaks first!","You win, but the bread is now crumbs and half your ducks need a nap."],["Catapult yourself over the wall","Magnificent flight. Terrible landing. Solo army of one."]],"Supreme excellence consists in breaking the enemy's resistance without fighting.","III.2","The best victory takes the prize intact, without a battle."],
+["The Suspicious Duck","Your army is strong and ready. A goose scout is peeking through the reeds.","Act sleepy and sick: cough, limp, snore loudly",[["Flex every wing and show off the cannons","The scout takes notes. Honk doubles his guard."],["Hand the scout your battle plan, laminated","He says thank you. He even rates it five stars."]],"All warfare is based on deception. Hence, when able to attack, we must seem unable.","I.18–19","Hide your strength so the enemy drops his guard."],
+["Who Even Are We?","Battle is tomorrow. You have not counted your troops, and you know nothing about Honk's.","Count your own ducks AND study Honk's army",[["Study only Honk. You already know you're awesome","Surprise: 40 of your ducks are decorative lawn ornaments."],["Consult the magic breadstick","The breadstick says nothing. It is a breadstick."]],"If you know the enemy and know yourself, you need not fear the result of a hundred battles.","III.18","Intelligence on both sides beats confidence."],
+["The Iron Gate","Honk has 200 geese at the front gate. The back door is guarded by one goose watching videos.","Flow around like water and hit the back door",[["Smash the front gate. Bravery!","200 geese honk at once. Your ears resign."],["Wait at the gate until it feels bad","The gate has no feelings. It remains a gate."]],"In war, the way is to avoid what is strong and to strike at what is weak.","VI.30","Avoid strength; strike weakness."],
+["The Forever War","The siege is in week 47. Bread is moldy, ducks are knitting, and morale is a puddle.","End it fast: take a quick, decisive win or make peace",[["Dig in for another 47 weeks","Your army is now a knitting club. Lovely scarves."],["Declare a second war to cheer everyone up","Two soggy wars. Zero cheer."]],"There is no instance of a country having benefited from prolonged warfare.","II.6","Long wars drain everyone. Speed matters."],
+["The Cornered Goose","You have Honk's geese completely trapped. They look VERY desperate.","Leave them an escape route",[["Seal every gap. No goose leaves!","Desperate geese fight like blenders with wings."],["Trap them and also insult their mothers","Now they are desperate AND personal."]],"When you surround an army, leave an outlet free. Do not press a desperate foe too hard.","VII.36","An enemy with no way out fights to the end."],
+["The Rude Honk","Honk called you a 'soggy crouton' in front of everyone. Your feathers are boiling.","Breathe, and fight only if it actually gains you something",[["ATTACK NOW. NOBODY CALLS ME CROUTON!","That was exactly his plan. Splash. Ambush."],["Write a 90-verse diss track and attack at verse 3","The rhymes were weak. So was the flank."]],"No general should fight a battle simply out of pique.","XII.18","Anger is a terrible strategist."],
+["Secret Pigeon","A pigeon offers to report where Honk sleeps, eats and hides. It costs one bagel.","Pay the bagel. Foreknowledge is priceless",[["Keep the bagel. Guess instead","You attack Honk's location: a random bush."],["Eat the bagel in front of the pigeon","The pigeon now works for Honk. Out of spite."]],"What enables the wise sovereign and the good general to strike and conquer is foreknowledge.","XIII.4","Good spies are worth far more than they cost."],
+["Race to the Hill","A nice sunny hill decides the battle. Honk's geese are still finishing breakfast.","Get there first and rest while you wait",[["Nap now, sprint up later","Your ducks arrive wheezing. Honk brought lawn chairs."],["Let Honk have it, to be polite","Very polite. He is now pelting you with acorns."]],"Whoever is first in the field and awaits the coming of the enemy, will be fresh for the fight.","VI.1","Arrive first; make the enemy come to you tired."],
+["Grumpy Ducklings","Your troops are cold, muddy and grumbling. Big march tomorrow.","Look after them as you would your own children",[["Yell 'MOTIVATION!' through a megaphone","Motivation not found. Megaphone thrown in pond."],["Take the only blanket. You're the general","At dawn, your army is one general and a blanket."]],"Regard your soldiers as your children, and they will follow you into the deepest valleys.","X.25","Loyalty grows from care."],
+["The Sneaky Sandwich","Honk expects a frontal charge. He always expects a frontal charge.","Engage in front, then win with a surprise flank",[["Give him the frontal charge. Don't disappoint","He is not disappointed. You are."],["Flank with everyone and leave the front empty","Honk strolls in the front and takes your snacks."]],"In all fighting, the direct method may be used for joining battle, but indirect methods will be needed in order to secure victory.","V.5","Fix them with the expected, win with the unexpected."],
+["Morning Honkers","At sunrise the geese are fired up and LOUD. By dusk they are yawny and homesick.","Wait until dusk, when their spirit is sluggish",[["Attack at sunrise while they're loudest","You are honked into next Tuesday."],["Attack at lunch. Interrupt the sandwiches","Never come between a goose and a sandwich."]],"A clever general avoids an army when its spirit is keen, but attacks it when it is sluggish.","VII.29","Timing is about the enemy's morale."],
+["Free Groceries","Your supplies are far behind. Honk's enormous grain cart is right over there.","Forage on the enemy: borrow Honk's grain",[["Haul grain from home, 900 miles by snail","The snail will arrive in spring. Of next year."],["March hungry. Hunger builds character","Your characters have built up and left."]],"A wise general makes a point of foraging on the enemy.","II.15","Using enemy resources saves your own many times over."],
+["Come At Me","Before attacking anyone, you notice your own camp has no fence and the guard is a frog.","First make yourself unbeatable, then await your chance",[["Attack anyway. Best defense is vibes","While you're out, a raccoon conquers your camp."],["Promote the frog","General Frog is proud. The camp is still wide open."]],"The good fighters of old first put themselves beyond the possibility of defeat.","IV.1","Secure your defense before seeking victory."]
+];
+const $=i=>document.getElementById(i),inner=$('inner'),panel=$('panel'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={queue:[],n:0,score:0,streak:0,wins:0,missed:[],view:'title',order:[]},picked=null,mraf=0;
+
+/* ---------- sound ---------- */
+let AC,master,soundOn=true,musicOn=true,noiseBuf,beat=0,timer;
+function audio(){
+ try{
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
+   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+   timer=setInterval(music,240)}
+  AC.resume();
+ }catch(e){}
+}
+function tone(f,dur,o={}){
+ if(!AC||!soundOn)return;const t=AC.currentTime+(o.at||0),osc=AC.createOscillator(),g=AC.createGain();
+ osc.type=o.type||'square';osc.frequency.setValueAtTime(f,t);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+ let out=g;if(o.band){const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=o.band;b.Q.value=4;g.connect(b);out=b}
+ if(o.wob){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.wob;lg.gain.value=f*.08;l.connect(lg);lg.connect(osc.frequency);l.start(t);l.stop(t+dur)}
+ g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(o.vol||.2,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ osc.connect(g);out.connect(master);osc.start(t);osc.stop(t+dur+.02);
+}
+function noise(dur,freq,vol=.4,at=0){
+ if(!AC||!soundOn)return;const t=AC.currentTime+at,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+ s.buffer=noiseBuf;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(60,t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur);
+}
+const sfx={
+ quack(at=0){tone(420,.18,{type:'sawtooth',to:230,band:1100,vol:.9,at})},
+ honk(at=0){tone(233,.35,{type:'sawtooth',to:196,band:800,vol:1,at,wob:28});tone(311,.35,{type:'square',to:262,band:1200,vol:.4,at})},
+ boing(){tone(120,.6,{type:'sine',to:520,wob:18,vol:.5})},
+ slide(){tone(1400,.8,{type:'sine',to:200,vol:.3,at:.1})},
+ boom(){noise(.9,2400,.8);tone(110,.6,{type:'sine',to:30,vol:.7})},
+ sad(){[311,294,277].forEach((f,i)=>tone(f,.32,{type:'sawtooth',band:700,vol:.8,at:.3+i*.36}));tone(262,1,{type:'sawtooth',band:600,vol:.8,wob:6,at:1.38})},
+ win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i==5?.6:.14,{vol:.15,at:i*.13}));for(let i=0;i<4;i++)sfx.quack(.9+i*.14)},
+ gong(){[98,147,211,263].forEach(f=>tone(f,2,{type:'sine',vol:.25,wob:3}));noise(.3,900,.3)},
+ blip(){tone(700,.08,{to:1100,vol:.1})},
+ drum(step){
+  const hit=(f,v,at=0,d=.28)=>{tone(f,d,{type:'sine',to:f*.4,vol:v,at});tone(f*1.6,.09,{type:'triangle',to:f,vol:v*.5,at});noise(.07,1400,v*.6,at)};
+  if(step==2||step==6){hit(110,1,0,.5);noise(.3,500,.6)}                      // BOOM: needle is centred
+  else if(step==3){hit(190,.5);hit(190,.5,.09)}                                 // ba-dum
+  else if(step==7){tone(180,.25,{type:'sine',to:420,wob:25,vol:.5});sfx.quack(.1)} // rubber drum and a duck "HUP!"
+  else hit(step%2?220:160,.45);
+ },
+ march(){for(let i=0;i<8;i++)noise(.08,i%2?500:900,.35,i*.11)}
+};
+function music(){
+ if(!AC||!soundOn||!musicOn||document.hidden||S.view=='strike')return;
+ const m=[392,0,440,523,0,440,392,0,330,0,294,330,392,0,0,0,523,0,587,523,440,0,392,0,330,294,262,0,294,0,0,0],f=m[beat%m.length];
+ if(f)tone(f,.3,{type:'triangle',vol:.09});
+ if(beat%4==0)tone(beat%8?98:131,.25,{type:'sine',vol:.18});
+ if(beat%8==6)noise(.05,3000,.08);
+ beat++;
+}
+
+/* ---------- visuals ---------- */
+const cv=$('cv'),g=cv.getContext('2d');
+let W=300,H=200,parts=[],words=[],shake=0,flash=0,drumPulse=0,act=null,actT=0,T=0;
+function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(cv.parentElement);
+function emoji(e,x,y,s,rot=0,flip=false){g.save();g.translate(x,y);g.rotate(rot);if(flip)g.scale(-1,1);g.font=s+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(e,0,0);g.restore()}
+function burst(x,y,list,n,pow=1){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-6,6)*pow,vy:rnd(-11,-2)*pow,e:pick(list),s:rnd(.5,1.2),r:rnd(0,6),vr:rnd(-.2,.2),life:rnd(60,120)})}
+function word(t,x,y,c){words.length=0;words.push({t,x,y,c,age:0})}
+function setAct(a){act=a;actT=0}
+function draw(){
+ T++;actT++;g.save();g.clearRect(0,0,W,H);
+ if(shake>.5&&!reduce){g.translate(rnd(-shake,shake),rnd(-shake,shake));shake*=.9}
+ const u=Math.max(18,Math.min(W/13,H/6,64)),gy=H*.68;
+ const sky=g.createLinearGradient(0,0,0,H);const lost=act=='lose';
+ sky.addColorStop(0,lost?'#4a4e69':'#6ec6ff');sky.addColorStop(1,lost?'#9a8c98':'#ffe3b3');g.fillStyle=sky;g.fillRect(-20,-20,W+40,H+40);
+ emoji(lost?'🌧️':'🌞',W*.5,H*.16,u*1.2,lost?0:T/90);
+ for(let i=0;i<3;i++)emoji('☁️',((T*(.3+i*.15)+i*W*.4)%(W+120))-60,H*(.1+i*.09),u);
+ g.fillStyle='#7bbf6a';g.beginPath();g.moveTo(-20,gy);for(let x=-20;x<=W+40;x+=20)g.lineTo(x,gy-Math.sin(x/90)*H*.05-H*.04);g.lineTo(W+40,H+20);g.lineTo(-20,H+20);g.fill();
+ g.fillStyle='#4f9d55';g.fillRect(-20,H*.78,W+40,H*.25);
+ emoji('🏯',W*.91,gy-u*1.1,u*2.1);emoji('⛺',W*.08,gy-u*.9,u*1.7);
+ const k=Math.min(actT/55,1),ease=k*k*(3-2*k);
+ for(let i=0;i<9;i++){
+  const col=i%3,row=i/3|0,bob=Math.abs(Math.sin(T/11+i))*u*.25;
+  let dx=W*.12+col*u*.95+row*u*.3,dy=gy+row*u*.6-bob,gx=W*.88-col*u*.95-row*u*.3,ey=gy+row*u*.6-Math.abs(Math.sin(T/13+i*2))*u*.2,dr=0,gr=0;
+  if(act=='win'){dx+=ease*W*.28;gx+=ease*W*.3;gr=ease*(T/6+i);ey-=Math.sin(k*3.14)*H*(.25+i*.025);dy-=Math.abs(Math.sin(T/7+i))*u*.6}
+  if(act=='lose'){gx-=ease*W*.28;dx-=ease*W*.1;dr=ease*3.14;dy-=Math.sin(k*3.14)*H*(.2+i*.02)}
+  emoji('🦆',dx,dy,u,dr,true);emoji('🪿',gx,ey,u,gr);
+ }
+ emoji('🫡',W*.1,gy+u*1.6,u*.9);
+ emoji('👑',W*.77,gy-u*1.75+Math.sin(T/15)*5,u*.8);emoji('🪿',W*.77,gy-u*.6,u*1.7);
+ emoji('🐼',W*.5,H*.9-Math.abs(Math.sin(T/30))*5,u*1.3);
+ if(S.view=='strike'){const z=u*(1.8+drumPulse*.8);emoji('🥁',W*.3,H*.88-drumPulse*8,z,-drumPulse*.15);emoji('🥁',W*.7,H*.88-drumPulse*8,z,drumPulse*.15);drumPulse*=.9}
+ if(act=='win'&&actT%14==0&&actT<150){const x=rnd(W*.2,W*.8),y=rnd(H*.15,H*.5);burst(x,y,['✨','🎉','🍞','⭐'],14,.7);noise(.25,3500,.2)}
+ if(act=='lose'&&actT%4==0&&actT<160)parts.push({x:rnd(0,W),y:-20,vx:0,vy:rnd(2,6),e:pick(['💧','💧','🥖','🧦']),s:.6,r:0,vr:.05,life:90});
+ parts=parts.filter(p=>p.life-->0&&p.y<H+60);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.r+=p.vr;emoji(p.e,p.x,p.y,u*p.s,p.r)}
+ words=words.filter(w=>w.age++<75);
+ for(const w of words){const s=Math.min(w.age/9,1)*Math.max(20,Math.min(W/11,H/5,70));g.save();g.translate(w.x,w.y-w.age*.4);g.rotate(Math.sin(w.age/5)*.09);g.font='900 '+s+'px Impact,"Arial Black",sans-serif';g.textAlign='center';g.lineWidth=s/6;g.lineJoin='round';g.strokeStyle='#2b1d12';
+  const m=Math.min(1,(W-20)/(g.measureText(w.t).width||1));g.scale(m,m);g.strokeText(w.t,0,0);g.fillStyle=w.c;g.fillText(w.t,0,0);g.restore()}
+ if(flash>.02){g.fillStyle='rgba(255,255,255,'+(reduce?0:flash)+')';g.fillRect(-20,-20,W+40,H+40);flash*=.85}
+ g.restore();requestAnimationFrame(draw);
+}
+
+/* ---------- game ---------- */
+function hud(){$('hud').textContent=S.view=='title'||S.view=='end'?'':`Battle ${S.n+1}/${S.queue.length} · ⭐ ${S.score} · 🔥 ${S.streak}`}
+function show(html){cancelAnimationFrame(mraf);inner.innerHTML=html;panel.scrollTop=0;hud()}
+function on(id,fn){$(id).onclick=()=>{audio();fn()}}
+function title(){
+ S.view='title';setAct(null);
+ show(`<h2>Warlord Honk has stolen all the bread.</h2>
+ <p>Command the Duck Army using Sun Tzu's <i>Art of War</i>. Master Panda 🐼 will judge you.</p>
+ <p style="margin-top:6px"><b>How to play:</b> 1️⃣ Read the battle. 2️⃣ Choose a tactic. 3️⃣ Press STRIKE! when the needle is in the green. Tap ❓ for full rules.</p>
+ <button class="btn big" id="go">⚔️ Full campaign (${L.length} battles)</button> <button class="btn big" id="quick">⚡ Quick skirmish (5)</button>`);
+ on('go',()=>start(shuffle(L.map((_,i)=>i))));on('quick',()=>start(shuffle(L.map((_,i)=>i)).slice(0,5)));
+}
+function start(q){S={queue:q,n:0,score:0,streak:0,wins:0,missed:[],view:'ask',order:[]};sfx.gong();word('TO WAR!',W/2,H*.45,'#ffbd2e');ask()}
+function ask(){
+ S.view='ask';setAct(null);const l=L[S.queue[S.n]];
+ S.order=shuffle([0,1,2]);
+ show(`<h2>${l[0]}</h2><p>${l[1]}</p><div class="choices">${S.order.map((c,i)=>`<button class="btn" id="c${i}"><b>${'ABC'[i]}.</b> ${c?l[3][c-1][0]:l[2]}</button>`).join('')}</div>`);
+ S.order.forEach((c,i)=>on('c'+i,()=>c?lose(c):strike()));
+}
+function strike(){
+ S.view='strike';sfx.boing();
+ show(`<h2>Wise choice! Now time your strike 🦅</h2><p>Momentum is everything. Press the button (or Space) when the needle is in the <b>green</b>.</p><div id="meter"><div id="needle"></div></div><button class="btn big" id="hit">STRIKE!</button>`);
+ let pos=0,beatStep=-1,last=0,t0=performance.now();const period=Math.max(1100,2200-S.streak*150);
+ const move=t=>{if($('help').open){t0+=t-(last||t);last=t;mraf=requestAnimationFrame(move);return}last=t;const p=((t-t0)/period)%1;pos=p<.5?p*2:2-p*2;const step=p*8|0;if(step!==beatStep){beatStep=step;sfx.drum(step);const big=step==2||step==6;drumPulse=big?1:.5;if(big)shake=6}const n=$('needle');if(!n)return;n.style.left=pos*100+'%';mraf=requestAnimationFrame(move)};
+ mraf=requestAnimationFrame(move);
+ on('hit',()=>{const d=Math.abs(pos-.5);win(d<=.07?100:d<=.2?50:0)});$('hit').focus({preventScroll:true});
+}
+function win(bonus){
+ S.streak++;S.wins++;const pts=100+bonus+(S.streak-1)*10;S.score+=pts;
+ setAct('win');flash=.7;shake=14;sfx.march();setTimeout(()=>{sfx.boom();sfx.win();shake=22},450);
+ word(bonus==100?'PERFECT QUACK!':bonus?'NICE BONK!':'VICTORY-ISH!',W/2,H*.4,'#ffbd2e');
+ setTimeout(()=>burst(W*.65,H*.6,['🪶','💥','🥖','🍞'],40),500);
+ result(true,`+${pts} points. ${bonus==100?'A flawless swoop.':bonus?'Good timing.':'Right plan, wobbly timing.'}`);
+}
+function lose(c){
+ const i=S.queue[S.n];S.streak=0;S.missed.push(i);setAct('lose');flash=.4;shake=18;sfx.honk();sfx.honk(.4);sfx.slide();sfx.sad();
+ word(pick(['HONKED!','BONK!','OH NO.','SPLOOSH!']),W/2,H*.4,'#ff6b6b');burst(W*.25,H*.65,['🪶','💫','🩴'],35);
+ result(false,L[i][3][c-1][1]);
+}
+function result(ok,msg){
+ S.view='result';S.last=[ok,msg];const l=L[S.queue[S.n]],end=S.n+1>=S.queue.length;
+ show(`<h2>${ok?'🎉 The ducks prevail!':'🪿 Honk laughs at you'}</h2><p>${msg}</p>${ok?'':`<p style="margin-top:6px"><b>Better move:</b> ${l[2]}.</p>`}
+ <blockquote>🐼 “${l[4]}”<small>Sun Tzu, ${l[5]} (trans. Giles)</small><b>${l[6]}</b></blockquote><button class="btn big" id="nx">${end?'See my rank 🏆':'Next battle ➜'}</button>`);
+ on('nx',()=>{sfx.blip();if(end)finish();else{S.n++;ask()}});
+}
+function finish(){
+ S.view='end';const p=S.wins/S.queue.length;setAct(p>=.6?'win':'lose');p>=.6?sfx.win():sfx.sad();
+ const rank=p==1?['🏆 Supreme Sage of the Pond','Sun Tzu would like your autograph.']:p>=.75?['🎖️ General Mighty Beak','Honk is checking moving-van prices.']:p>=.5?['🪖 Captain Semi-Soggy','Promising. Slightly damp.']:['🍞 Official Crouton','Reread the scroll, brave snack.'];
+ word(p>=.6?'BREAD IS OURS!':'MORE TRAINING!',W/2,H*.4,'#ffbd2e');
+ const m=[...new Set(S.missed)];
+ show(`<h2>${rank[0]}</h2><p>${rank[1]} You won <b>${S.wins} of ${S.queue.length}</b> and scored <b>${S.score}</b>.</p>
+ ${m.length?`<h2 style="margin-top:10px">Lessons to practice</h2><ul>${m.map(i=>`<li>📜 <b>${L[i][0]}:</b> ${L[i][6]}</li>`).join('')}</ul><button class="btn big" id="re">🔁 Drill my mistakes (${m.length})</button> `:''}<button class="btn big" id="ag">🏠 New campaign</button>`);
+ if(m.length)on('re',()=>start(shuffle(m)));on('ag',title);
+}
+function toggle(id,label,icons,get,set){on(id,()=>{set(!get());$(id).textContent=(get()?icons[0]:icons[1])+' '+label+(get()?'':' off');$(id).setAttribute('aria-pressed',get())})}
+on('hlp',()=>$('help').showModal());on('helpx',()=>$('help').close());
+toggle('snd','Sound',['🔊','🔇'],()=>soundOn,v=>{soundOn=v;if(AC)master.gain.value=v?.5:0});
+toggle('mus','Music',['🎵','🎵'],()=>musicOn,v=>musicOn=v);
+cv.addEventListener('pointerdown',e=>{audio();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;pick([sfx.quack,sfx.quack,sfx.honk,sfx.boing])();burst(x,y,['🪶','🦆','💨'],8,.6)});
+addEventListener('keydown',e=>{
+ if($('help').open)return;
+ if(S.view=='ask'){const i='abc'.indexOf(e.key.toLowerCase());const j=i>=0?i:'123'.indexOf(e.key);if(j>=0&&e.key.length==1)$('c'+j)?.click()}
+ else if(S.view=='strike'&&e.code=='Space'&&!e.repeat){e.preventDefault();$('hit').click()}
+});
+window.claude?.hot?.snapshot?.(()=>S);
+function boot(d){
+ resize();requestAnimationFrame(draw);
+ if(d&&d.queue&&d.queue.length){S=d;if(S.view=='ask'||S.view=='strike')ask();else if(S.view=='result')result(...S.last);else if(S.view=='end')finish();else title()}else title();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
