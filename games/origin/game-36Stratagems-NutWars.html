@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>36 Stratagems: Nut Wars</title>
+<meta name="claude:search" content="A comic strategy game for practicing the Thirty-Six Stratagems. A squirrel army battles chipmunks for the Golden Acorn: read a situation, pick the stratagem that fits, and time an acorn launch. It has six chapters, a reference scroll, cartoon animations and silly synthesized sounds.">
+<style>
+:root{--ink:#24170f;--paper:#fdf0d5;--red:#b23a2f;--gold:#f2a93b;--leaf:#3d7a46;--bark:#2e1d14}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bark);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #3aa9e0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;padding:6px 10px;color:var(--paper);font-weight:bold;font-size:clamp(12px,2.3vmin,16px)}
+header h1{font-size:1.15em;color:var(--gold);margin-right:auto}
+header button{background:#5a3b28;color:#fff;border:0;border-radius:99px;padding:4px 10px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+#stage{position:relative;flex:1 1 38%;min-height:120px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#panel{flex:0 1 auto;max-height:64%;overflow-y:auto;background:var(--paper);border-top:6px solid var(--gold);padding:clamp(10px,2.2vmin,20px);font-size:clamp(14px,2.2vmin,18px);line-height:1.4}
+#inner{max-width:980px;margin:0 auto}
+@media (orientation:landscape) and (min-width:640px) and (max-height:640px){
+ main{flex-direction:row}#stage,#panel{flex:1 1 50%}#panel{max-height:none;border-top:0;border-left:6px solid var(--gold);font-size:clamp(13px,3vmin,16px)}
+}
+</style>
+<style>
+h2{font-size:1.3em;color:var(--red);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:9px;margin-top:11px}
+.btn{background:#fff;border:3px solid var(--ink);border-radius:13px;padding:9px 12px;text-align:left;box-shadow:0 4px 0 var(--ink)}
+.btn:hover{background:#fff7e3}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.big{background:var(--red);color:#fff;font-weight:bold;text-align:center;margin-top:11px;margin-right:6px}
+.btn small{display:block;opacity:.75}
+blockquote{border-left:5px solid var(--leaf);background:#e9f3df;padding:8px 12px;margin:9px 0;border-radius:0 10px 10px 0}
+#meter{position:relative;height:38px;border:3px solid var(--ink);border-radius:20px;background:linear-gradient(90deg,#d9644a 0 30%,#f7cf5c 30% 43%,#5aaa4f 43% 57%,#f7cf5c 57% 70%,#d9644a 70%);margin-top:10px;overflow:hidden}
+#needle{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:var(--ink);left:0}
+ul,ol{padding-left:1.3em}li{margin:5px 0}
+dialog{margin:auto;width:min(600px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;background:var(--paper);color:var(--ink);border:5px solid var(--gold);border-radius:18px;padding:18px;line-height:1.4;font-size:clamp(14px,2.3vmin,17px)}
+dialog::backdrop{background:#2e1d14cc}
+dialog h3{margin:12px 0 2px;color:var(--leaf)}
+</style>
+<div id="app">
+<header>
+ <h1>🌰 Nut Wars</h1>
+ <span id="hud"></span>
+ <button id="hlp">❓ How to play</button>
+ <button id="scr">📜 Scroll</button>
+ <button id="snd" aria-pressed="true">🔊 Sound</button>
+ <button id="mus" aria-pressed="true">🎵 Music</button>
+</header>
+<main>
+ <div id="stage"><canvas id="cv" aria-label="Animated battlefield of squirrels and chipmunks"></canvas></div>
+ <section id="panel" aria-live="polite"><div id="inner"></div></section>
+</main>
+</div>
+<dialog id="help" aria-labelledby="helpt">
+ <h2 id="helpt" tabindex="-1" autofocus>❓ How to play</h2>
+ <p><b>Goal:</b> win the Golden Acorn from General Chip and his chipmunks.</p>
+ <ol>
+  <li><b>Pick a battle set:</b> one of six chapters, a quick raid of 6 random ones, or all 36.</li>
+  <li><b>Read the situation</b> and choose the stratagem that fits (tap, or press A, B, C or 1, 2, 3).</li>
+  <li><b>Stuck?</b> "Owl hint" explains all three choices, but the win is worth 50 fewer points.</li>
+  <li><b>Launch:</b> after a right choice, press FIRE! (or Space) while the needle is in the green. The big BOOM means dead centre.</li>
+  <li><b>Practice:</b> replay your mistakes at the end, or open 📜 Scroll to study all 36.</li>
+ </ol>
+ <p><b>Scoring:</b> 100 per win, plus 50 for good timing or 100 for perfect, plus 10 for each extra win in a row. A mistimed launch still wins.</p>
+ <button class="btn big" data-close>Got it!</button>
+</dialog>
+<dialog id="scroll" aria-labelledby="scrt">
+ <h2 id="scrt" tabindex="-1" autofocus>📜 The Thirty-Six Stratagems</h2>
+ <div id="codex"></div>
+ <button class="btn big" data-close>Close</button>
+</dialog>
+<script>
+const CH=["Winning (when you're ahead)","Facing the enemy","Attacking","Chaos","Gaining ground","Desperate"];
+// [name, meaning, situation]
+const L=[
+["Deceive the heavens to cross the sea","Hide your real move inside an everyday routine.","The chipmunks watch your daily nut parade and are now bored of it. You want to slip into their pantry."],
+["Besiege Wei to rescue Zhao","Don't meet the attack head on; strike something the attacker must defend.","Chip's army is raiding your cousin's tree. Chip's own burrow is unguarded."],
+["Kill with a borrowed knife","Get a third party to do the fighting for you.","A grumpy woodpecker hates noise, and the chipmunks live under his trunk. Your paws can stay clean."],
+["Wait at ease while the enemy labours","Rest and prepare while the enemy tires himself out.","Chip is marching his troops up three hills in the heat to reach you."],
+["Loot a burning house","Strike while the enemy is busy with a disaster.","A sprinkler has flooded the chipmunk burrow and everyone is bailing with thimbles."],
+["Make a sound in the east, strike in the west","Feint in one place, attack another.","Chip rushes every guard toward any loud noise. His stash is on the west side."],
+["Create something from nothing","Make an illusion so convincing that the enemy acts on it.","You have zero catapults, but plenty of cardboard and paint."],
+["Secretly march to Chencang","Show an obvious slow preparation while quietly taking another route.","Chip expects you to finish building your bridge to his side. You know an old mole tunnel."],
+["Watch the fires across the river","Stay out while your enemies exhaust each other.","The chipmunks and the crows have started a huge fight. Neither has noticed you."],
+["Hide a knife behind a smile","Win trust with friendliness while preparing to strike.","Chip loves compliments. You arrive with a pie, a big grin and a plan for later."],
+["Sacrifice the plum to save the peach","Give up something small to protect something bigger.","Chipmunks will find one of your two stashes: the stale peanuts or the winter walnuts."],
+["Pilfer a goat in passing","Grab any small opportunity that appears.","On your way somewhere else, you spot an unattended hazelnut on Chip's porch."],
+["Beat the grass to startle the snake","Poke around first to see how the enemy reacts.","The bushes are suspiciously quiet. There may be an ambush in there."],
+["Borrow a corpse to return the soul","Revive something old and abandoned for a new purpose.","A forgotten, broken toy truck sits in the weeds. It could become your war chariot."],
+["Lure the tiger down from the mountain","Draw the enemy away from his strong position.","Chip is unbeatable on top of Stump Fortress, but he cannot resist a free sample stall."],
+["To catch, first let go","Give the enemy slack so he relaxes or surrenders willingly.","You capture a chipmunk captain who could win his whole clan over to you, if treated kindly."],
+["Toss a brick to get a jade","Offer something of little value to gain something precious.","You have a shiny bottle cap. Chip's scout knows the map to the Golden Acorn and loves shiny things."],
+["Catch the king to catch the bandits","Take out the leader and the rest fall apart.","The chipmunks can't even tie their shoes without General Chip shouting instructions."],
+["Pull the firewood from under the pot","Remove the source of the enemy's strength.","The chipmunk army is fierce only because of its daily espresso beans."],
+["Muddy the water to catch the fish","Create confusion, then take advantage of it.","Release 500 dandelion puffs so nobody can tell squirrel from chipmunk, then grab the prize."],
+["The golden cicada sheds its shell","Leave a decoy behind and slip away.","You are being watched on your branch. You have a spare fur coat and a mop."],
+["Shut the door to catch the thief","Trap a small enemy with no way to escape.","One little chipmunk raider is inside your hollow log, which has exactly one exit."],
+["Befriend the far, attack the near","Ally with distant powers while dealing with the neighbour.","The rabbits live across the park. The chipmunks live next door."],
+["Borrow a road to conquer Guo","Use an ally's passage to beat one target, then turn on the ally.","The voles let you march through their garden to reach the chipmunks. Their garden also looks tasty."],
+["Replace the beams with rotten timber","Quietly swap out the enemy's key supports so he collapses.","Chip's watchtower stands on sturdy twigs. You own a large supply of soggy noodles."],
+["Point at the mulberry, scold the locust","Criticise indirectly: aim at one so another gets the message.","Your best general is slacking, but scolding him openly would be awkward. His intern is right there."],
+["Play the fool without losing your head","Act silly so you are underestimated.","Chip is nervous about you. Wearing a teapot as a hat might calm him right down."],
+["Remove the ladder after they climb up","Lure the enemy in, then cut off the retreat.","The chipmunks are climbing a ladder to your roof snacks. The ladder is very light."],
+["Deck the tree with false blossoms","Use decorations to look far stronger than you are.","You have twelve soldiers and 200 fluffy pinecones that look a lot like squirrel tails."],
+["Turn the guest into the host","Start as a helper or visitor, then gradually take charge.","Chip invites you to help organise his pantry. Then the schedule. Then the keys."],
+["The beauty trap","Use an irresistible charm to distract the leader.","General Chip goes completely starry-eyed for glamorous tap dancers."],
+["The empty fort","When weak, show open calm so the enemy suspects a trap.","You are home alone, 90 chipmunks are coming, and you have one banjo."],
+["Turn the enemy's spy against him","Feed the enemy's spy false news to sow distrust.","You catch Chip's spy listening behind your mushroom. He thinks you haven't noticed."],
+["Hurt yourself to win trust","Fake your own side's mistreatment so the enemy believes your defector.","Your scout will join Chip wearing fake bandages and a sad story about being kicked out."],
+["Chain the stratagems","Link several tricks so each sets up the next.","One trick won't beat Chip. A decoy, then a trap, then a snack diversion might."],
+["If all else fails, run away","Retreat to save your strength and fight another day.","It's 3 squirrels against 400 chipmunks and a very angry goat."]
+];
+// pairs that are too alike to offer against each other
+const NEAR=[[1,6],[1,8],[6,8],[1,21],[2,19],[3,9],[4,9],[5,12],[5,20],[7,29],[7,32],[10,16],[10,30],[10,27],[13,6],[15,28],[18,19],[19,25],[21,36],[22,28],[24,30],[14,7],[17,12],[16,17],[33,7],[34,10],[35,28],[31,15],[32,29]];
+const OOPS=["The chipmunks laugh so hard they snort acorn dust.","An acorn bonks you squarely on the head.","General Chip does a victory wiggle. It is unbearable.","Your army trips over its own tails.","A chipmunk steals your snack and your dignity.","Your battle plan is now lining a chipmunk nest."];
+const $=i=>document.getElementById(i),inner=$('inner'),panel=$('panel'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ALL=L.map((_,i)=>i),anyOpen=()=>$('help').open||$('scroll').open;
+let S={view:'title',queue:[],n:0,score:0,streak:0,wins:0,missed:[],opts:[],hint:false,label:''},best={},raf=0;
+try{best=JSON.parse(localStorage.getItem('nutwars-best'))||{}}catch(e){}
+
+/* sound */
+let AC,master,soundOn=true,musicOn=true,buf,beat=0;
+function audio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;setInterval(music,200)}AC.resume()}catch(e){}}
+function tone(f,dur,o={}){if(!AC||!soundOn)return;const t=AC.currentTime+(o.at||0),a=AC.createOscillator(),g=AC.createGain();a.type=o.type||'square';a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+ if(o.wob){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.wob;lg.gain.value=f*.1;l.connect(lg);lg.connect(a.frequency);l.start(t);l.stop(t+dur)}
+ g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(o.vol||.2,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);a.connect(g);g.connect(master);a.start(t);a.stop(t+dur+.02)}
+function noise(dur,freq,vol=.4,at=0){if(!AC||!soundOn)return;const t=AC.currentTime+at,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(60,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur)}
+const sfx={
+ squeak(at=0){tone(1300,.09,{type:'triangle',to:2200,vol:.35,at});tone(1800,.11,{type:'triangle',to:1100,vol:.3,at:at+.1})},
+ chitter(at=0){for(let i=0;i<9;i++)tone(rnd(1400,2300),.04,{vol:.08,at:at+i*.055})},
+ bonk(at=0){tone(650,.12,{type:'sine',to:180,vol:.7,at});noise(.05,2500,.4,at)},
+ whee(){tone(300,.7,{type:'sine',to:1700,vol:.25,wob:14})},
+ kazoo(){[330,311,294].forEach((f,i)=>tone(f,.28,{type:'sawtooth',vol:.14,wob:30,at:.35+i*.3}));tone(233,1,{type:'sawtooth',to:150,vol:.16,wob:8,at:1.25})},
+ fanfare(){[392,523,659,523,659,784].forEach((f,i)=>tone(f,i==5?.55:.13,{vol:.13,at:i*.12}));sfx.chitter(.8)},
+ volley(){for(let i=0;i<7;i++){tone(rnd(500,900),.25,{type:'sine',to:1600,vol:.12,at:i*.07});sfx.bonk(.55+i*.09)}},
+ // hollow log war drums
+ drum(k){const log=(f,v,at=0)=>{tone(f,.2,{type:'sine',to:f*.55,vol:v,at});noise(.04,1800,v*.5,at)};
+  if(k==2||k==6){log(95,1);tone(60,.5,{type:'sine',to:40,vol:.8});noise(.3,450,.6)}else if(k==3){log(420,.4);log(330,.4,.08)}else if(k==7){tone(200,.22,{type:'sine',to:600,wob:30,vol:.45});sfx.squeak(.08)}else log(k%2?300:230,.45)}
+};
+function music(){if(!AC||!soundOn||!musicOn||document.hidden||S.view=='strike')return;const m=[523,0,659,0,587,523,440,0,523,587,659,784,659,0,587,0],f=m[beat%16];if(f)tone(f,.14,{type:'triangle',vol:.08});if(beat%4==0)tone(beat%8?165:131,.2,{type:'sine',vol:.16});if(beat%4==2)noise(.04,5000,.07);beat++}
+
+/* drawing: original cartoon squirrels and chipmunks */
+const cv=$('cv'),g=cv.getContext('2d');let W=300,H=200,T=0,parts=[],banner=null,shake=0,flash=0,act=null,actT=0,pulse=0;
+function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(cv.parentElement);
+function oval(x,y,rx,ry,c,rot=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,7);g.fill()}
+function critter(kind,x,y,s,{rot=0,face=1,dizzy=false,crown=false}={}){
+ const sq=kind=='sq',fur=sq?'#c4561d':'#c99a5b',dark=sq?'#8f3a10':'#4a2c17',belly='#fbe3bd';
+ g.save();g.translate(x,y);g.rotate(rot);g.scale(face*s/100,s/100);
+ const sway=Math.sin(T/10+x)*.12;
+ if(sq){oval(-38,-12,27,48,fur,-.35+sway);oval(-27,-52,22,19,fur);oval(-36,-16,12,32,'#e98a3c',-.35+sway)}
+ else{oval(-38,-4,11,33,fur,-.7+sway);oval(-38,-4,3,30,dark,-.7+sway)}
+ oval(0,12,25,32,fur);oval(8,18,14,22,belly);
+ if(!sq){g.strokeStyle=dark;g.lineWidth=5;g.lineCap='round';for(const o of[0,11]){g.beginPath();g.moveTo(-20+o,-6);g.quadraticCurveTo(-24+o,14,-14+o,34);g.stroke()}}
+ oval(-8,43,14,6,dark);oval(16,43,14,6,dark);
+ for(const ex of[-4,26]){oval(ex,-48,8,sq?16:10,fur);oval(ex,-47,4,sq?9:5,'#f2a9a0')}
+ oval(12,-25,26,23,fur);oval(25,-17,15,12,belly);
+ if(!sq){g.strokeStyle=dark;g.lineWidth=4;g.beginPath();g.moveTo(-10,-28);g.quadraticCurveTo(6,-44,30,-38);g.stroke()}
+ if(dizzy){g.strokeStyle='#24170f';g.lineWidth=2.5;g.beginPath();g.moveTo(14,-34);g.lineTo(23,-25);g.moveTo(23,-34);g.lineTo(14,-25);g.stroke()}
+ else{oval(19,-29,5.5,6.5,'#24170f');oval(21,-31,2,2,'#fff')}
+ oval(39,-20,4,3.5,'#24170f');g.fillStyle='#fff';g.fillRect(30,-9,7,9);
+ oval(22,8,8,6,dark);
+ if(crown){g.fillStyle='#ffd23f';g.beginPath();g.moveTo(-5,-45);g.lineTo(-7,-68);g.lineTo(3,-56);g.lineTo(11,-72);g.lineTo(19,-56);g.lineTo(29,-68);g.lineTo(27,-45);g.fill()}
+ g.restore();
+}
+function acorn(x,y,s,rot=0,gold=false){g.save();g.translate(x,y);g.rotate(rot);oval(0,s*.15,s*.38,s*.46,gold?'#ffcf33':'#b9772f');oval(0,-s*.2,s*.44,s*.24,gold?'#e09b12':'#6b4020');g.fillStyle=gold?'#e09b12':'#6b4020';g.fillRect(-s*.05,-s*.55,s*.1,s*.18);g.restore()}
+function burst(x,y,n,kinds,pow=1){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-6,6)*pow,vy:rnd(-11,-2)*pow,k:pick(kinds),r:rnd(0,6),vr:rnd(-.2,.2),s:rnd(.5,1.1),life:rnd(60,110)})}
+function shout(t,c){banner={t,c,age:0}}
+function setAct(a){act=a;actT=0}
+function part(p,u){const s=u*p.s*.7;if(p.k=='acorn')acorn(p.x,p.y,s,p.r);else if(p.k=='leaf'){oval(p.x,p.y,s*.55,s*.25,p.r%2>1?'#e2762c':'#d9a520',p.r)}else{g.font=s+'px sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText(p.k,p.x,p.y)}}
+function draw(){
+ T++;actT++;g.save();g.clearRect(0,0,W,H);
+ if(shake>.5&&!reduce){g.translate(rnd(-shake,shake),rnd(-shake,shake));shake*=.89}
+ const u=Math.max(22,Math.min(W/9,H/4.6,88)),gy=H*.7,lose=act=='lose';
+ const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,lose?'#55506b':'#f7a860');sky.addColorStop(1,lose?'#a89bab':'#ffe9b8');g.fillStyle=sky;g.fillRect(-30,-30,W+60,H+60);
+ oval(W*.5,H*.22,u*.5,u*.5,lose?'#cfc8d6':'#fff3a8');
+ for(const [tx,sc] of[[.04,1.2],[.96,1.35],[.36,.6],[.66,.7]]){const x=W*tx,r=u*sc;g.fillStyle='#6b4226';g.fillRect(x-r*.16,gy-r*1.6,r*.32,r*1.8);for(const [dx,dy,c] of[[0,-2,'#c8611f'],[-.5,-1.6,'#d98a1f'],[.5,-1.6,'#b4471b']])oval(x+dx*r,gy+dy*r,r*.62,r*.55,c)}
+ g.fillStyle='#8aa844';g.fillRect(-30,gy,W+60,H);g.fillStyle='#6f8e33';g.fillRect(-30,H*.84,W+60,H);
+ if(T%24==0)parts.push({x:rnd(0,W),y:-10,vx:rnd(-.5,.5),vy:.5,k:'leaf',r:rnd(0,6),vr:.03,s:.6,life:200,float:true});
+ // the Golden Acorn
+ const k=Math.min(actT/70,1),e=k*k*(3-2*k);
+ let ax=W*.5,ay=gy-u*.35+Math.sin(T/20)*4;
+ if(act=='win'){ax=W*(.5-.3*e);ay-=Math.sin(k*3.14)*H*.35}if(lose){ax=W*(.5+.3*e);ay-=Math.sin(k*3.14)*H*.35}
+ for(let i=0;i<8;i++){const a=T/40+i*.785;g.strokeStyle='#fff6';g.lineWidth=3;g.beginPath();g.moveTo(ax+Math.cos(a)*u*.45,ay+Math.sin(a)*u*.45);g.lineTo(ax+Math.cos(a)*u*.7,ay+Math.sin(a)*u*.7);g.stroke()}
+ acorn(ax,ay,u*.75,Math.sin(T/15)*.15,true);
+ for(let i=5;i>=0;i--){
+  const col=i%3,row=i/3|0,hop=Math.abs(Math.sin(T/10+i*1.7))*u*.15,d=W*.34-col*u*.82-row*u*.3,y=gy+row*u*.62-u*.25;
+  let sx=d,sy=y-hop,cx=W-d,cy=y-hop*.7,sr=0,cr=0,sdz=false,cdz=false;
+  if(act=='win'){sy=y-Math.abs(Math.sin(T/6+i))*u*.6;if(actT>35){const f=Math.min((actT-35)/45,1);cx+=f*u*1.2;cy-=Math.sin(f*3.14)*H*(.2+i*.03);cr=f*6.283+f*1.6;cdz=true}}
+  if(lose){cy=y-Math.abs(Math.sin(T/6+i))*u*.6;if(actT>35){const f=Math.min((actT-35)/45,1);sx-=f*u*.6;sy-=Math.sin(f*3.14)*H*(.2+i*.03);sr=-(f*6.283+f*1.6);sdz=true}}
+  critter('sq',sx,sy,u*.8,{rot:sr,dizzy:sdz});critter('chip',cx,cy,u*.72,{face:-1,rot:cr,dizzy:cdz,crown:i==0});
+ }
+ g.font=u*.75+'px sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText('🦉',W*.5,H*.95);
+ if(S.view=='strike'){const r=u*(.5+pulse*.2);for(const x of[W*.3,W*.7]){const y=H*.9;g.fillStyle='#7a4a24';g.fillRect(x-r,y-r*.45,r*2,r*.9);oval(x-r,y,r*.22,r*.45,'#e2b77a');oval(x+r,y,r*.22,r*.45,'#5d3517');g.strokeStyle='#4a2c17';g.lineWidth=r*.12;g.lineCap='round';for(const d of[-1,1]){g.beginPath();g.moveTo(x+d*r*.3,y-r*.5-pulse*r*.3);g.lineTo(x+d*r*.9,y-r*1.3-(1-pulse)*r*.4);g.stroke()}}pulse*=.88}
+ if(act&&actT<40&&actT%2==0){const from=act=='win'?W*.22:W*.78,dir=act=='win'?1:-1;parts.push({x:from,y:gy-u*.5,vx:dir*W*.011+rnd(-1,1),vy:rnd(-11,-7),k:'acorn',r:0,vr:.3,s:.8,life:70})}
+ if(act=='win'&&actT>50&&actT%16==0&&actT<160){burst(rnd(W*.2,W*.8),rnd(H*.15,H*.45),12,['✨','🎉','⭐','acorn'],.7);noise(.2,3500,.2)}
+ parts=parts.filter(p=>p.life-->0&&p.y<H+50);
+ for(const p of parts){p.x+=p.float?p.vx+Math.sin(T/25+p.r)*.6:p.vx;p.y+=p.vy;if(!p.float)p.vy+=.3;p.r+=p.vr;part(p,u)}
+ if(banner&&banner.age++<80){const s=Math.min(banner.age/9,1)*Math.max(22,Math.min(W/10,H/5,70));g.save();g.translate(W/2,H*.42);g.rotate(Math.sin(banner.age/5)*.08);g.font='900 '+s+'px Impact,"Arial Black",sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=s/6;g.strokeStyle='#24170f';const m=Math.min(1,(W-20)/(g.measureText(banner.t).width||1));g.scale(m,m);g.strokeText(banner.t,0,0);g.fillStyle=banner.c;g.fillText(banner.t,0,0);g.restore()}
+ if(flash>.02){if(!reduce){g.fillStyle='rgba(255,255,255,'+flash+')';g.fillRect(-30,-30,W+60,H+60)}flash*=.85}
+ g.restore();requestAnimationFrame(draw);
+}
+
+/* game */
+function hud(){$('hud').textContent=['ask','strike','result'].includes(S.view)?`${S.n+1}/${S.queue.length} · ⭐${S.score} · 🔥${S.streak}`:''}
+function show(h){cancelAnimationFrame(raf);inner.innerHTML=h;panel.scrollTop=0;hud()}
+function on(id,fn){$(id).onclick=()=>{audio();fn()}}
+function title(){
+ S.view='title';setAct(null);
+ show(`<h2>The chipmunks have eyes on the Golden Acorn.</h2><p>Lead the squirrels with the <b>Thirty-Six Stratagems</b>. Read the situation, pick the trick that fits, then fire your acorns when the needle is in the green. New here? Tap ❓.</p>
+ <div class="grid">${CH.map((c,i)=>`<button class="btn" id="ch${i}"><b>${i+1}. ${c}</b><small>Stratagems ${i*6+1}–${i*6+6}${best[i]!=null?` · best ${best[i]}/6`:''}</small></button>`).join('')}</div>
+ <button class="btn big" id="quick">⚡ Quick raid (6 random)</button><button class="btn big" id="full">👑 All 36</button>`);
+ CH.forEach((c,i)=>on('ch'+i,()=>start(shuffle(ALL.slice(i*6,i*6+6)),String(i))));
+ on('quick',()=>start(shuffle(ALL).slice(0,6),''));on('full',()=>start(shuffle(ALL),''));
+}
+function start(q,label){S={view:'ask',queue:q,n:0,score:0,streak:0,wins:0,missed:[],opts:[],hint:false,label};sfx.whee();shout('CHARGE!','#ffd23f');next()}
+function next(){
+ const a=S.queue[S.n],bad=i=>NEAR.some(p=>p.includes(a+1)&&p.includes(i+1));
+ S.opts=shuffle([a,...shuffle(ALL.filter(i=>i!=a&&!bad(i))).slice(0,2)]);S.hint=false;ask();
+}
+function ask(){
+ S.view='ask';setAct(null);const a=S.queue[S.n];
+ show(`<h2>🌰 Situation</h2><p>${L[a][2]}</p><div class="grid">${S.opts.map((c,i)=>`<button class="btn" id="c${i}"><b>${'ABC'[i]}. ${L[c][0]}</b>${S.hint?`<small>${L[c][1]}</small>`:''}</button>`).join('')}</div>${S.hint?'':'<button class="btn big" id="hint">🦉 Owl hint (−50)</button>'}`);
+ S.opts.forEach((c,i)=>on('c'+i,()=>c==a?strike():lose(c)));
+ if(!S.hint)on('hint',()=>{S.hint=true;sfx.squeak();ask()});
+}
+function strike(){
+ S.view='strike';sfx.squeak();
+ show(`<h2>Clever! Now fire the acorns 🌰</h2><p>Press FIRE! (or Space) when the needle is in the <b>green</b>. BOOM means dead centre.</p><div id="meter"><div id="needle"></div></div><button class="btn big" id="hit">FIRE!</button>`);
+ let pos=0,step=-1,last=0,t0=performance.now();const period=Math.max(1100,2200-S.streak*130);
+ const move=t=>{if(anyOpen()){t0+=t-(last||t);last=t;raf=requestAnimationFrame(move);return}last=t;
+  const p=(Math.max(0,t-t0)/period)%1;pos=p<.5?p*2:2-p*2;const k=p*8|0;if(k!==step){step=k;sfx.drum(k);const big=k==2||k==6;pulse=big?1:.5;if(big)shake=6}
+  const n=$('needle');if(!n)return;n.style.left=pos*100+'%';raf=requestAnimationFrame(move)};
+ raf=requestAnimationFrame(move);
+ on('hit',()=>{const d=Math.abs(pos-.5);win(d<=.07?100:d<=.2?50:0)});$('hit').focus({preventScroll:true});
+}
+function win(b){
+ S.streak++;S.wins++;const pts=100+b+(S.streak-1)*10-(S.hint?50:0);S.score+=pts;
+ setAct('win');flash=.7;shake=14;sfx.volley();setTimeout(()=>{sfx.fanfare();shake=20},600);
+ shout(b==100?'NUT-TASTIC!':b?'ACORN BONK!':'CLOSE ENOUGH!','#ffd23f');
+ result(true,`+${pts} points. ${b==100?'A flawless launch.':b?'Good timing.':'Right trick, wobbly aim.'}`);
+}
+function lose(c){
+ const a=S.queue[S.n];S.streak=0;S.missed.push(a);setAct('lose');flash=.4;shake=18;sfx.chitter();sfx.volley();sfx.kazoo();
+ shout(pick(['CHIPPED!','OH, NUTS!','BONKED!','TAIL-SPIN!']),'#ff8069');burst(W*.25,H*.6,14,['💫','🍂','acorn']);
+ result(false,`${pick(OOPS)} <br><b>You chose “${L[c][0]}”:</b> ${L[c][1]}`);
+}
+function result(ok,msg){
+ S.view='result';S.last=[ok,msg];const a=S.queue[S.n],end=S.n+1>=S.queue.length;
+ show(`<h2>${ok?'🎉 Squirrels win!':'🐿️ The chipmunks cheer'}</h2><p>${msg}</p><blockquote>🦉 <b>Stratagem ${a+1}: ${L[a][0]}</b><br>${L[a][1]}</blockquote><button class="btn big" id="nx">${end?'See my rank 🏆':'Next battle ➜'}</button>`);
+ on('nx',()=>{sfx.bonk();if(end)finish();else{S.n++;next()}});
+}
+function finish(){
+ S.view='end';const p=S.wins/S.queue.length;
+ if(S.label!==''){best[S.label]=Math.max(best[S.label]||0,S.wins);try{localStorage.setItem('nutwars-best',JSON.stringify(best))}catch(e){}}
+ setAct(p>=.6?'win':'lose');p>=.6?sfx.fanfare():sfx.kazoo();shout(p>=.6?'THE ACORN IS OURS!':'REGROUP!','#ffd23f');
+ const rank=p==1?'🏆 Grand Master of the Canopy':p>=.75?'🎖️ General Fluffytail':p>=.5?'🪖 Sergeant Half-Nut':'🥜 Honorary Peanut';
+ const m=[...new Set(S.missed)];
+ show(`<h2>${rank}</h2><p>You won <b>${S.wins} of ${S.queue.length}</b> and scored <b>${S.score}</b>.</p>${m.length?`<h2 style="margin-top:10px">Stratagems to practice</h2><ul>${m.map(i=>`<li><b>${i+1}. ${L[i][0]}:</b> ${L[i][1]}</li>`).join('')}</ul><button class="btn big" id="re">🔁 Drill my mistakes (${m.length})</button>`:''}<button class="btn big" id="ag">🏠 Main menu</button>`);
+ if(m.length)on('re',()=>start(shuffle(m),''));on('ag',title);
+}
+$('codex').innerHTML=CH.map((c,i)=>`<h3>${c}</h3><ol start="${i*6+1}">${L.slice(i*6,i*6+6).map(x=>`<li><b>${x[0]}.</b> ${x[1]}</li>`).join('')}</ol>`).join('');
+on('hlp',()=>$('help').showModal());on('scr',()=>$('scroll').showModal());
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+on('snd',()=>{soundOn=!soundOn;if(AC)master.gain.value=soundOn?.5:0;$('snd').textContent=soundOn?'🔊 Sound':'🔇 Sound off';$('snd').setAttribute('aria-pressed',soundOn)});
+on('mus',()=>{musicOn=!musicOn;$('mus').textContent=musicOn?'🎵 Music':'🎵 Music off';$('mus').setAttribute('aria-pressed',musicOn)});
+cv.addEventListener('pointerdown',e=>{audio();const r=cv.getBoundingClientRect();pick([sfx.squeak,sfx.chitter,sfx.bonk,sfx.whee])();burst(e.clientX-r.left,e.clientY-r.top,7,['acorn','leaf','💨'],.6)});
+addEventListener('keydown',e=>{if(anyOpen())return;
+ if(S.view=='ask'&&e.key.length==1){let i='abc'.indexOf(e.key.toLowerCase());if(i<0)i='123'.indexOf(e.key);if(i>=0)$('c'+i)?.click()}
+ else if(S.view=='strike'&&e.code=='Space'&&!e.repeat){e.preventDefault();$('hit').click()}});
+window.claude?.hot?.snapshot?.(()=>S);
+function boot(d){resize();requestAnimationFrame(draw);if(d&&d.queue&&d.queue.length){S=d;if(S.view=='ask'||S.view=='strike')ask();else if(S.view=='result')result(...S.last);else if(S.view=='end')finish();else title()}else title()}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
