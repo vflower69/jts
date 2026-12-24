@@ -1,0 +1,40 @@
+# Keeps images.json in sync with the files in /images, so the Jimothy Gallery
+# never has to call the rate-limited GitHub API.
+name: Update gallery list
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'images/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build images.json
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          names = sorted(
+              f for f in os.listdir('images')
+              if re.search(r'\.(jpe?g|png|webp|gif)$', f, re.I)
+          )
+          with open('images.json', 'w') as fh:
+              json.dump({'images': names}, fh, indent=1)
+              fh.write('\n')
+          print(len(names), 'images listed')
+          PY
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images.json
+          git diff --cached --quiet || (git commit -m "Update gallery list" && git push)
