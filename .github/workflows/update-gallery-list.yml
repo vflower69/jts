@@ -1,5 +1,5 @@
-# Keeps images.json in sync with the files in /images, so the Jimothy Gallery
-# never has to call the rate-limited GitHub API.
+# Keeps images.json (and thumbnails) in sync with the files in /images, so the
+# Jimothy Gallery never has to call the rate-limited GitHub API.
 name: Update gallery list
 
 on:
@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - 'images/**'
+      - '!images/thumbs/**'
+      - 'captions.json'
   workflow_dispatch:
 
 permissions:
@@ -17,24 +19,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so "date added" is correct
 
-      - name: Build images.json
-        run: |
-          python3 - <<'PY'
-          import json, os, re
-          names = sorted(
-              f for f in os.listdir('images')
-              if re.search(r'\.(jpe?g|png|webp|gif)$', f, re.I)
-          )
-          with open('images.json', 'w') as fh:
-              json.dump({'images': names}, fh, indent=1)
-              fh.write('\n')
-          print(len(names), 'images listed')
-          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow (thumbnails)
+        run: pip install pillow
+
+      - name: Build images.json and thumbnails
+        run: python3 make-images-json.py
 
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add images.json
+          git add images.json images/thumbs
           git diff --cached --quiet || (git commit -m "Update gallery list" && git push)
