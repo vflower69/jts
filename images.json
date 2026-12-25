@@ -1,21 +1,72 @@
 {
  "images": [
-  "ballard-6-conf.jpg",
-  "ballard-6-day-group.jpg",
-  "ballard-6-night.jpg",
-  "ballard-6-picniclunch.jpg",
-  "jimothy-baby.jpg",
-  "jimothy-ballardlock2.jpg",
-  "jimothy-butterfly1.jpg",
-  "jimothy-campusfountain2.jpg",
-  "jimothy-dance1.jpg",
-  "jimothy-discoverypark3.jpg",
-  "jimothy-green-lake3.jpg",
-  "jimothy-morningstretch.jpg",
-  "jimothy-recyclebinfight2.jpg",
-  "jimothy-rosegardenn1c.jpg",
-  "jimothy-salmon1.jpg",
-  "jimothy-woodlandparkzoo2.jpg",
-  "jimothycookie-tradedeal.jpg"
+  {
+   "file": "ballard-6-night.jpg",
+   "thumb": "thumbs/ballard-6-night.jpg"
+  },
+  {
+   "file": "jimothycookie-tradedeal.jpg",
+   "thumb": "thumbs/jimothycookie-tradedeal.jpg"
+  },
+  {
+   "file": "ballard-6-picniclunch.jpg",
+   "thumb": "thumbs/ballard-6-picniclunch.jpg"
+  },
+  {
+   "file": "ballard-6-conf.jpg",
+   "thumb": "thumbs/ballard-6-conf.jpg"
+  },
+  {
+   "file": "ballard-6-day-group.jpg",
+   "thumb": "thumbs/ballard-6-day-group.jpg"
+  },
+  {
+   "file": "jimothy-butterfly1.jpg",
+   "thumb": "thumbs/jimothy-butterfly1.jpg"
+  },
+  {
+   "file": "jimothy-dance1.jpg",
+   "thumb": "thumbs/jimothy-dance1.jpg"
+  },
+  {
+   "file": "jimothy-discoverypark3.jpg",
+   "thumb": "thumbs/jimothy-discoverypark3.jpg"
+  },
+  {
+   "file": "jimothy-rosegardenn1c.jpg",
+   "thumb": "thumbs/jimothy-rosegardenn1c.jpg"
+  },
+  {
+   "file": "jimothy-salmon1.jpg",
+   "thumb": "thumbs/jimothy-salmon1.jpg"
+  },
+  {
+   "file": "jimothy-baby.jpg",
+   "thumb": "thumbs/jimothy-baby.jpg"
+  },
+  {
+   "file": "jimothy-morningstretch.jpg",
+   "thumb": "thumbs/jimothy-morningstretch.jpg"
+  },
+  {
+   "file": "jimothy-recyclebinfight2.jpg",
+   "thumb": "thumbs/jimothy-recyclebinfight2.jpg"
+  },
+  {
+   "file": "jimothy-ballardlock2.jpg",
+   "thumb": "thumbs/jimothy-ballardlock2.jpg"
+  },
+  {
+   "file": "jimothy-campusfountain2.jpg",
+   "thumb": "thumbs/jimothy-campusfountain2.jpg"
+  },
+  {
+   "file": "jimothy-green-lake3.jpg",
+   "thumb": "thumbs/jimothy-green-lake3.jpg"
+  },
+  {
+   "file": "jimothy-woodlandparkzoo2.jpg",
+   "thumb": "thumbs/jimothy-woodlandparkzoo2.jpg"
+  }
  ]
 }
