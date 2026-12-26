@@ -105,7 +105,7 @@ const mapmodule = (() => {
     requestAnimationFrame(step);
   }
 
-  // Pulse ring (used for the newest sighting only)
+  // Pulse ring (the "heartbeat"), used on the newest sighting only
   function addPulseEffect(marker) {
     removePulse(marker);
     const div = document.createElement("div");
@@ -126,7 +126,7 @@ const mapmodule = (() => {
     overlay.onRemove = function () {
       if (this.div) { this.div.remove(); this.div = null; }
     };
-    overlay.setMap(marker.getMap());
+    overlay.setMap(map);   // always the main map, even when the marker is handed to the clusterer
     marker.pulseOverlay = overlay;
   }
 
@@ -158,8 +158,8 @@ const mapmodule = (() => {
     const marker = new google.maps.Marker({
       position: { lat: loc.lat, lng: loc.lng },
       map: withMap ? map : null,
-      label: J_LABEL,
-      title: loc.title || "Jimothy sighting"
+      optimized: false,   // as in the original: keeps the "J" centred on Google's standard pin
+      label: J_LABEL
     });
     attachTooltip(marker, loc.tooltip || loc.note || "No note");
     return marker;
@@ -196,15 +196,18 @@ const mapmodule = (() => {
   }
 
   // ---------------------------------------------------------
-  // DRAW ALL MARKERS (clustered, with the count on each cluster; no pulse here)
+  // DRAW ALL MARKERS (clustered, with the count on each cluster).
+  // `pulseIndex` = the newest sighting: it stays out of the clusters so it is always visible and pulsing.
   // ---------------------------------------------------------
-  function drawAllMarkers(locations) {
+  function drawAllMarkers(locations, pulseIndex = 0) {
     clearSightings();
     const bounds = new google.maps.LatLngBounds();
     const clustered = !!(window.markerClusterer && window.markerClusterer.MarkerClusterer);
 
-    allMarkers = locations.map(loc => {
-      const marker = makeMarker(loc, !clustered); // the clusterer adds markers to the map itself
+    allMarkers = locations.map((loc, i) => {
+      const standalone = !clustered || i === pulseIndex;     // the clusterer adds the others itself
+      const marker = makeMarker(loc, standalone);
+      if (i === pulseIndex) addPulseEffect(marker);
       bounds.extend(marker.getPosition());
       return marker;
     });
@@ -212,7 +215,7 @@ const mapmodule = (() => {
     if (clustered) {
       markerCluster = new markerClusterer.MarkerClusterer({
         map,
-        markers: allMarkers,
+        markers: allMarkers.filter((m, i) => i !== pulseIndex),
         renderer: {
           render({ count, position }) {
             return new google.maps.Marker({

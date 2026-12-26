@@ -198,7 +198,7 @@ function setLocation(lat, lng, placeName) {
 function syncMap() {
   if (!mapReady || !allLocations.length) return;
   if (showingAll) {
-    mapmodule.drawAllMarkers(allLocations.map(markerData));
+    mapmodule.drawAllMarkers(allLocations.map(markerData), 0);
   } else {
     const start = (currentPage - 1) * PER_PAGE;
     mapmodule.drawPageMarkers(allLocations.slice(start, start + PER_PAGE).map(markerData), currentPage === 1 ? 0 : -1);
@@ -229,23 +229,86 @@ function cleanLocations(list) {
     .sort((a, b) => b.timestamp - a.timestamp);
 }
 
+// Data sources, tried in this order. GitHub's raw server sometimes answers 503 for a few
+// minutes, so there are fallbacks, a retry, and a copy of the last good list in the browser.
+const DATA_URLS = [
+  `https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/main/${GITHUB_FILE_PATH}`,
+  `https://${GITHUB_USER}.github.io/${GITHUB_REPO}/${GITHUB_FILE_PATH}`,           // GitHub Pages copy
+  `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}@main/${GITHUB_FILE_PATH}` // last resort: can be hours old
+];
+const CACHE_KEY = "jimothyDataV1";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function readCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+    return c && Array.isArray(c.locations) ? c : null;
+  } catch (_) { return null; }
+}
+function writeCache(locations) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), locations })); } catch (_) { /* private mode / full */ }
+}
+
+async function fetchJson(url, timeoutMs) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data.locations)) throw new Error("Unexpected data format");
+    return data.locations;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchLocations(urls) {
+  let lastErr = new Error("no data source");
+  for (let round = 0; round < 2; round++) {
+    for (const url of urls) {
+      try { return await fetchJson(url, 7000); }
+      catch (e) { lastErr = e; console.warn("Sightings source failed:", url, e.message); }
+    }
+    if (round === 0) await sleep(1500); // brief pause, then one more pass
+  }
+  throw lastErr;
+}
+
+function applyLocations(rawLocations, keepPosition) {
+  allLocations = cleanLocations(rawLocations);
+  const totalPages = Math.max(1, Math.ceil(allLocations.length / PER_PAGE));
+  if (!keepPosition) { currentPage = 1; showingAll = false; }
+  currentPage = Math.min(currentPage, totalPages);
+  updateToggleText();
+  renderJournalPage();
+  renderMoodCard();
+}
+
+function setNotice(text) {
+  const el = $("journalNotice");
+  el.textContent = text;
+  el.classList.toggle("hidden", !text);
+}
+
 async function loadJournal() {
   const errorEl = $("journalError");
   errorEl.classList.add("hidden");
+  setNotice("");
+
+  // Show the last saved list straight away (if any), then refresh it
+  const cached = readCache();
+  if (cached && !allLocations.length) applyLocations(cached.locations, false);
 
   try {
-    const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/main/${GITHUB_FILE_PATH}`);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    allLocations = cleanLocations(Array.isArray(data.locations) ? data.locations : []);
-    currentPage = 1;
-    showingAll = false;
-    updateToggleText();
-    renderJournalPage();
-    renderMoodCard();
+    // jsDelivr can be hours old, so it is only used when nothing is saved in this browser
+    const fresh = await fetchLocations(cached ? DATA_URLS.slice(0, 2) : DATA_URLS);
+    writeCache(fresh);
+    if (!cached || JSON.stringify(fresh) !== JSON.stringify(cached.locations)) applyLocations(fresh, !!allLocations.length);
   } catch (err) {
     console.error(err);
-    errorEl.classList.remove("hidden");
+    if (allLocations.length) setNotice("The sightings couldn't be refreshed just now, so the last saved list is shown.");
+    else errorEl.classList.remove("hidden");
   }
 }
 
@@ -302,9 +365,10 @@ function renderJournalPage() {
 
     const zoom = document.createElement("button");
     zoom.type = "button";
-    zoom.className = "px-3 py-1 bg-blue-800 hover:bg-blue-900 text-white rounded flex-shrink-0";
-    zoom.textContent = "Zoom";
-    zoom.setAttribute("aria-label", `Zoom the map to the sighting in ${loc.hood}`);
+    zoom.className = "pager-btn zoom-btn flex-shrink-0";
+    zoom.innerHTML = ZOOM_ICON; // static icon markup: magnifying glass with a plus
+    zoom.setAttribute("aria-label", `Zoom the map to the sighting in ${loc.hood}, ${formatWhen(loc.timestamp)}`);
+    zoom.title = "Zoom to this sighting on the map";
     zoom.addEventListener("click", () => {
       $("map").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
       ensureMap().then(() => mapmodule.flyTo({ lat: loc.lat, lng: loc.lng }, 16)).catch(() => {});
@@ -337,16 +401,29 @@ function goToPage(p) {
   renderJournalPage();
 }
 
+const ZOOM_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6"/><path d="M15 15l5.5 5.5M10 7.2v5.6M7.2 10h5.6"/></svg>';
+
+// Media-player style page controls: |<  <  Page n / N  >  >|
+const PAGER_ICONS = {
+  first: '<path d="M6 6h2.2v12H6z"/><path d="M19 6v12l-9.5-6z"/>',
+  prev: '<path d="M17 6v12l-9.5-6z"/>',
+  next: '<path d="M7 6v12l9.5-6z"/>',
+  last: '<path d="M15.8 6H18v12h-2.2z"/><path d="M5 6v12l9.5-6z"/>'
+};
+
 function renderJournalPagination() {
   const totalPages = Math.max(1, Math.ceil(allLocations.length / PER_PAGE));
   const pagination = $("journalPagination");
   pagination.textContent = "";
 
-  const mk = (label, disabled, onClick) => {
+  const mk = (kind, label, disabled, onClick) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "px-3 py-1 bg-blue-800 hover:bg-blue-900 text-white rounded disabled:opacity-40";
-    b.textContent = label;
+    b.className = "pager-btn";
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${PAGER_ICONS[kind]}</svg>`; // static icon markup
+    b.setAttribute("aria-label", label);
+    b.title = label;
     b.disabled = disabled;
     b.addEventListener("click", onClick);
     return b;
@@ -355,9 +432,11 @@ function renderJournalPagination() {
   label.className = "px-2 text-sm text-[#55524d]";
   label.textContent = `Page ${currentPage} / ${totalPages}`;
   pagination.append(
-    mk("Prev", currentPage <= 1, () => goToPage(currentPage - 1)),
+    mk("first", "First page", currentPage <= 1, () => goToPage(1)),
+    mk("prev", "Previous page", currentPage <= 1, () => goToPage(currentPage - 1)),
     label,
-    mk("Next", currentPage >= totalPages, () => goToPage(currentPage + 1))
+    mk("next", "Next page", currentPage >= totalPages, () => goToPage(currentPage + 1)),
+    mk("last", "Last page", currentPage >= totalPages, () => goToPage(totalPages))
   );
 }
 
