@@ -190,7 +190,7 @@ function setupMap() {
 }
 
 function setLocation(lat, lng, placeName) {
-  $("locationInput").value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  $("locationInput").value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
   $("locationHint").textContent = placeName ? `Selected place: ${placeName}` : "";
 }
 
@@ -360,7 +360,7 @@ function renderJournalPage() {
     note.textContent = loc.note.trim() || "No note.";
     const coords = document.createElement("p");
     coords.className = "text-xs text-[#858481]";
-    coords.textContent = `lat ${loc.lat.toFixed(5)}, lng ${loc.lng.toFixed(5)}`;
+    coords.textContent = `lat ${loc.lat.toFixed(4)}, lng ${loc.lng.toFixed(4)}`;
     text.append(head, note, coords);
 
     const zoom = document.createElement("button");
@@ -503,7 +503,8 @@ async function submitSighting(e) {
 
   if (!$("locationInput").value.trim()) return setStatus("Please click the map to choose a location.", "error");
   if (!m) return setStatus("The location must be two numbers like: 47.668, -122.384 (click the map to fill it in).", "error");
-  const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+  // Privacy: keep only 4 decimals (about 11 m) so a home or porch cannot be pinpointed.
+  const lat = Math.round(parseFloat(m[1]) * 1e4) / 1e4, lng = Math.round(parseFloat(m[2]) * 1e4) / 1e4;
   if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return setStatus("That latitude or longitude is out of range.", "error");
   if (!time) return setStatus("Please choose the date and time you saw him.", "error");
   const when = new Date(time);
