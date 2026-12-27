@@ -49,8 +49,9 @@ export function validateSighting(body, now = Date.now()) {
   return {
     ok: true,
     clean: {
-      lat: Math.round(body.lat * 1e6) / 1e6,
-      lng: Math.round(body.lng * 1e6) / 1e6,
+      // Privacy: 4 decimals is about 11 m, enough for a street or park but not a doorstep.
+      lat: Math.round(body.lat * 1e4) / 1e4,
+      lng: Math.round(body.lng * 1e4) / 1e4,
       timestamp: new Date(t).toISOString(),
       note
     }
