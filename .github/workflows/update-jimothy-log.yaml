@@ -7,14 +7,12 @@ on:
   repository_dispatch:
     types: [jimothy_sighting]
 
+  # Manual run: paste ONE sighting object, e.g.
+  # {"lat":47.6,"lng":-122.3,"timestamp":"2026-12-26T18:00:00Z","note":"Seen at the park"}
   workflow_dispatch:
     inputs:
-      payload:
-        description: "Full JSON payload (existing data)"
-        required: true
-        type: string
       new_entry:
-        description: "New sighting entry (single object)"
+        description: "New sighting entry (single JSON object)"
         required: true
         type: string
 
@@ -25,54 +23,58 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Sync with remote main BEFORE changes
-        run: git pull --rebase origin main
-
-      # ---------------------------------------------------------
-      # PAYLOAD EXTRACTION (SAFE — JSON WRITTEN TO FILES)
-      # ---------------------------------------------------------
-
-      - name: Extract payload for repository_dispatch
-        if: github.event_name == 'repository_dispatch'
-        run: |
-          echo '${{ toJson(github.event.client_payload) }}' > payload.json
-          echo '${{ toJson(github.event.client_payload) }}' > new_entry.json
-
-      - name: Extract payload for workflow_dispatch
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          echo '${{ inputs.payload }}' > payload.json
-          echo '${{ inputs.new_entry }}' > new_entry.json
-
-      # ---------------------------------------------------------
-      # PROCESSING — MERGE NEW ENTRY INTO jimothy.json
-      # ---------------------------------------------------------
-
+      # The sighting text is passed in an environment variable. It is NEVER pasted into the
+      # shell script, so quotes, $(...), backticks etc. in a note cannot run as commands.
       - name: Append new sighting to JSON
+        env:
+          ENTRY_RAW: ${{ github.event_name == 'repository_dispatch' && toJson(github.event.client_payload) || inputs.new_entry }}
         run: |
-          # Ensure file exists
-          if [ ! -f data/jimothy.json ]; then
-            echo '{"locations":[]}' > data/jimothy.json
-          fi
-
-          # Validate existing JSON
-          jq '.' data/jimothy.json > /dev/null
-
-          # Validate new entry JSON
-          jq '.' new_entry.json > /dev/null
-
-          # Merge new entry into locations array
-          jq --slurpfile entry new_entry.json '.locations += $entry' data/jimothy.json > data/tmp.json
-          mv data/tmp.json data/jimothy.json
-
-          # Configure Git identity
+          set -euo pipefail
           git config user.name "Jimothy Tracker Bot"
           git config user.email "actions@github.com"
 
-          # Commit and push
-          git add data/jimothy.json
-          git commit -m "Add new Jimothy sighting" || echo "No changes to commit"
-          git push origin main
+          # Re-check and rebuild the entry here too (defence in depth): keep only the four
+          # known fields, enforce types/ranges/length, replace control characters with spaces.
+          printf '%s' "$ENTRY_RAW" | jq -e '
+            select(type == "object"
+              and (.lat | type == "number") and (.lat >= -90) and (.lat <= 90)
+              and (.lng | type == "number") and (.lng >= -180) and (.lng <= 180)
+              and (.timestamp | type == "string") and (.timestamp | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T"))
+              and (.note | type == "string"))
+            | {lat, lng, timestamp, note: (.note | gsub("\\p{Cc}+"; " ") | gsub("^ +| +$"; ""))}
+            | select(.note | length <= 500)
+          ' > "$RUNNER_TEMP/new_entry.json" || { echo "Invalid sighting payload - nothing added."; exit 1; }
+
+          # Two sightings can arrive at nearly the same time. If the push is rejected,
+          # start again from the latest main and re-add the entry (no merge conflicts).
+          for attempt in 1 2 3 4 5 6; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            mkdir -p data
+            [ -f data/jimothy.json ] || echo '{"locations":[]}' > data/jimothy.json
+            jq -e . data/jimothy.json > /dev/null
+
+            jq --slurpfile e "$RUNNER_TEMP/new_entry.json" '
+              ($e[0]) as $n
+              | if any(.locations[]; .timestamp == $n.timestamp and .lat == $n.lat and .lng == $n.lng and .note == $n.note)
+                then .                      # duplicate (e.g. a queue retry): skip
+                else .locations += [$n] end
+            ' data/jimothy.json > data/tmp.json
+            mv data/tmp.json data/jimothy.json
+
+            git add data/jimothy.json
+            if git diff --cached --quiet; then
+              echo "Nothing to commit (already recorded)."
+              exit 0
+            fi
+            git commit -m "Add new Jimothy sighting"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt), retrying..."
+            sleep $((RANDOM % 5 + 2))
+          done
+          echo "Could not push after several attempts."
+          exit 1
