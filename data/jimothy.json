@@ -1,250 +1,262 @@
 {
   "locations": [
     {
-      "lat": 47.677617,
-      "lng": -122.397295,
-      "timestamp": "2026-07-20T18:00:00Z",
+      "lat": 47.6776,
+      "lng": -122.3973,
+      "timestamp": "2026-07-20T18:00:00.000Z",
       "note": ""
     },
     {
-      "lat": 47.684101,
-      "lng": -122.383219,
-      "timestamp": "2026-07-21T03:12:00Z",
+      "lat": 47.6841,
+      "lng": -122.3832,
+      "timestamp": "2026-07-21T03:12:00.000Z",
       "note": ""
     },
     {
-      "lat": 47.688076,
-      "lng": -122.401158,
-      "timestamp": "2026-07-22T19:45:00Z",
+      "lat": 47.6881,
+      "lng": -122.4012,
+      "timestamp": "2026-07-22T19:45:00.000Z",
       "note": ""
     },
     {
-      "lat": 47.660587,
-      "lng": -122.401343,
-      "note": "I saw Jimothy ",
-      "timestamp": "2026-07-23T01:00:51.469Z"
+      "lat": 47.6606,
+      "lng": -122.4013,
+      "timestamp": "2026-07-23T01:00:51.469Z",
+      "note": "I saw Jimothy"
     },
     {
-      "lat": 47.663824,
-      "lng": -122.40512,
-      "note": "",
-      "timestamp": "2026-07-23T11:11:29.199Z"
+      "lat": 47.6638,
+      "lng": -122.4051,
+      "timestamp": "2026-07-23T11:11:29.199Z",
+      "note": ""
     },
     {
-      "lat": 47.659662,
-      "lng": -122.314139,
-      "note": "",
-      "timestamp": "2026-07-24T01:12:49.591Z"
+      "lat": 47.6597,
+      "lng": -122.3141,
+      "timestamp": "2026-07-24T01:12:49.591Z",
+      "note": ""
     },
     {
-      "lat": 47.668624,
-      "lng": -122.344093,
-      "note": "",
-      "timestamp": "2026-07-24T11:14:13.066Z"
+      "lat": 47.6686,
+      "lng": -122.3441,
+      "timestamp": "2026-07-24T11:14:13.066Z",
+      "note": ""
     },
     {
-      "lat": 47.668217,
-      "lng": -122.365294,
-      "note": "",
-      "timestamp": "2026-07-25T01:32:14.655Z"
+      "lat": 47.6682,
+      "lng": -122.3653,
+      "timestamp": "2026-07-25T01:32:14.655Z",
+      "note": ""
     },
     {
-      "lat": 47.677002,
-      "lng": -122.380744,
-      "note": "",
-      "timestamp": "2026-07-25T06:15:04.622Z"
+      "lat": 47.677,
+      "lng": -122.3807,
+      "timestamp": "2026-07-25T06:15:04.622Z",
+      "note": ""
     },
     {
-      "lat": 47.67945,
-      "lng": -122.382985,
-      "note": "Jimothy hanging out at the park",
-      "timestamp": "2026-07-26T02:18:11.641Z"
+      "lat": 47.6795,
+      "lng": -122.383,
+      "timestamp": "2026-07-26T02:18:11.641Z",
+      "note": "Jimothy hanging out at the park"
     },
     {
-      "lat": 47.646887,
-      "lng": -122.401085,
-      "note": "Nice see it today",
-      "timestamp": "2026-07-26T04:44:32.664Z"
+      "lat": 47.6469,
+      "lng": -122.4011,
+      "timestamp": "2026-07-26T04:44:32.664Z",
+      "note": "Nice see it today"
     },
     {
-      "lat": 47.660069,
-      "lng": -122.431211,
-      "note": "",
-      "timestamp": "2026-07-26T09:23:35.935Z"
+      "lat": 47.6601,
+      "lng": -122.4312,
+      "timestamp": "2026-07-26T09:23:35.935Z",
+      "note": ""
     },
     {
-      "lat": 47.66874,
-      "lng": -122.387695,
-      "note": "",
-      "timestamp": "2026-07-27T08:35:44.828Z"
+      "lat": 47.6687,
+      "lng": -122.3877,
+      "timestamp": "2026-07-27T08:35:44.828Z",
+      "note": ""
     },
     {
-      "lat": 47.668749,
-      "lng": -122.403656,
-      "note": "Saw him near waterfront of Salmon Bay",
-      "timestamp": "2026-07-27T08:42:49.461Z"
+      "lat": 47.6687,
+      "lng": -122.4037,
+      "timestamp": "2026-07-27T08:42:49.461Z",
+      "note": "Saw him near waterfront of Salmon Bay"
     },
     {
-      "lat": 47.670656,
-      "lng": -122.40366,
-      "note": "Saw it",
-      "timestamp": "2026-07-27T08:47:20.868Z"
+      "lat": 47.6707,
+      "lng": -122.4037,
+      "timestamp": "2026-07-27T08:47:20.868Z",
+      "note": "Saw it"
     },
     {
-      "lat": 47.660961,
-      "lng": -122.303819,
-      "note": "It looks like Jimothy. Not sure though since it's a little bit far away,",
-      "timestamp": "2026-07-29T07:41:37.350Z"
+      "lat": 47.661,
+      "lng": -122.3038,
+      "timestamp": "2026-07-29T07:41:37.350Z",
+      "note": "It looks like Jimothy. Not sure though since it's a little bit far away,"
     },
     {
-      "lat": 47.677524,
-      "lng": -122.405681,
-      "note": "",
-      "timestamp": "2026-07-31T21:31:59.391Z"
+      "lat": 47.6775,
+      "lng": -122.4057,
+      "timestamp": "2026-07-31T21:31:59.391Z",
+      "note": ""
     },
     {
-      "lat": 47.674772,
-      "lng": -122.407582,
-      "note": "",
-      "timestamp": "2026-07-31T22:47:00.735Z"
+      "lat": 47.6748,
+      "lng": -122.4076,
+      "timestamp": "2026-07-31T22:47:00.735Z",
+      "note": ""
     },
     {
-      "lat": 47.672347,
-      "lng": -122.39041,
-      "note": "",
-      "timestamp": "2026-08-10T01:09:01.667Z"
+      "lat": 47.6723,
+      "lng": -122.3904,
+      "timestamp": "2026-08-10T01:09:01.667Z",
+      "note": ""
     },
     {
-      "lat": 47.671267,
-      "lng": -122.353319,
-      "note": "",
-      "timestamp": "2026-08-11T22:11:00.000Z"
+      "lat": 47.6713,
+      "lng": -122.3533,
+      "timestamp": "2026-08-11T22:11:00.000Z",
+      "note": ""
     },
     {
-      "lat": 47.671046,
-      "lng": -122.397624,
-      "note": "",
-      "timestamp": "2026-08-12T20:05:00.000Z"
+      "lat": 47.671,
+      "lng": -122.3976,
+      "timestamp": "2026-08-12T20:05:00.000Z",
+      "note": ""
     },
     {
-      "lat": 47.673201,
-      "lng": -122.407317,
-      "note": "",
-      "timestamp": "2026-08-20T06:45:00.000Z"
+      "lat": 47.6732,
+      "lng": -122.4073,
+      "timestamp": "2026-08-20T06:45:00.000Z",
+      "note": ""
     },
     {
-      "lat": 47.67228,
-      "lng": -122.405967,
-      "note": "Wait, is this meant to be Jimothy? He’s got a short tail, short neck, short body, and even short legs… but Jimothy’s legs are usually long, right?",
-      "timestamp": "2026-08-23T22:55:00.000Z"
+      "lat": 47.6723,
+      "lng": -122.406,
+      "timestamp": "2026-08-23T22:55:00.000Z",
+      "note": "Wait, is this meant to be Jimothy? He’s got a short tail, short neck, short body, and even short legs… but Jimothy’s legs are usually long, right?"
     },
     {
-      "lat": 47.691797,
-      "lng": -122.403145,
-      "note": "",
-      "timestamp": "2026-08-25T23:31:00.000Z"
+      "lat": 47.6918,
+      "lng": -122.4031,
+      "timestamp": "2026-08-25T23:31:00.000Z",
+      "note": ""
     },
     {
-      "lat": 47.690615,
-      "lng": -122.401389,
-      "note": "aha see it today",
-      "timestamp": "2026-08-31T00:51:00.000Z"
+      "lat": 47.6906,
+      "lng": -122.4014,
+      "timestamp": "2026-08-31T00:51:00.000Z",
+      "note": "aha see it today"
     },
     {
-      "lat": 47.687663,
-      "lng": -122.400781,
-      "note": "",
-      "timestamp": "2026-08-31T02:43:00.000Z"
+      "lat": 47.6877,
+      "lng": -122.4008,
+      "timestamp": "2026-08-31T02:43:00.000Z",
+      "note": ""
     },
     {
-      "lat": 47.683679,
-      "lng": -122.400618,
-      "note": "Sunset Hill Park",
-      "timestamp": "2026-09-01T07:45:00.000Z"
+      "lat": 47.6837,
+      "lng": -122.4006,
+      "timestamp": "2026-09-01T07:45:00.000Z",
+      "note": "Sunset Hill Park"
     },
     {
-      "lat": 47.684864,
-      "lng": -122.400613,
-      "note": "see a raccoon has no tail",
-      "timestamp": "2026-09-01T22:20:00.000Z"
+      "lat": 47.6849,
+      "lng": -122.4006,
+      "timestamp": "2026-09-01T22:20:00.000Z",
+      "note": "see a raccoon has no tail"
     },
     {
-      "lat": 47.676794,
-      "lng": -122.372585,
-      "note": "It run across and short body",
-      "timestamp": "2026-09-26T13:19:00.000Z"
+      "lat": 47.6768,
+      "lng": -122.3726,
+      "timestamp": "2026-09-26T13:19:00.000Z",
+      "note": "It run across and short body"
     },
     {
-      "lat": 47.679887,
-      "lng": -122.383084,
-      "note": "Got video of Jimothy and two other raccoons crossing my property and across the street heading west.",
-      "timestamp": "2026-09-27T14:14:00.000Z"
+      "lat": 47.6799,
+      "lng": -122.3831,
+      "timestamp": "2026-09-27T14:14:00.000Z",
+      "note": "Got video of Jimothy and two other raccoons crossing my property and across the street heading west."
     },
     {
-      "lat": 47.679383,
-      "lng": -122.382215,
-      "note": "Wahla",
-      "timestamp": "2026-09-27T14:42:00.000Z"
+      "lat": 47.6794,
+      "lng": -122.3822,
+      "timestamp": "2026-09-27T14:42:00.000Z",
+      "note": "Wahla"
     },
     {
-      "lat": 47.643951,
-      "lng": -122.292793,
-      "note": "It seems highly unlikely but I wasn’t alone. 3 others saw him  Is there another raccoon with that stubbed tail and long legs? If it’s genetic maybe there’s another?",
-      "timestamp": "2026-10-01T18:00:00.000Z"
+      "lat": 47.644,
+      "lng": -122.2928,
+      "timestamp": "2026-10-01T18:00:00.000Z",
+      "note": "It seems highly unlikely but I wasn’t alone. 3 others saw him Is there another raccoon with that stubbed tail and long legs? If it’s genetic maybe there’s another?"
     },
     {
-      "lat": 47.663634,
-      "lng": -122.365955,
-      "note": "Cool chat:-)",
-      "timestamp": "2026-10-11T06:12:00.000Z"
+      "lat": 47.6636,
+      "lng": -122.366,
+      "timestamp": "2026-10-11T06:12:00.000Z",
+      "note": "Cool chat:-)"
     },
     {
-      "lat": 47.670313,
-      "lng": -122.386146,
-      "note": "I saw him today when I left QFC after shopping for groceries",
-      "timestamp": "2026-10-18T06:42:00.000Z"
+      "lat": 47.6703,
+      "lng": -122.3861,
+      "timestamp": "2026-10-18T06:42:00.000Z",
+      "note": "I saw him today when I left QFC after shopping for groceries"
     },
     {
-      "lat": 47.674171,
-      "lng": -122.407576,
-      "note": "",
-      "timestamp": "2026-10-23T21:43:00.000Z"
+      "lat": 47.6742,
+      "lng": -122.4076,
+      "timestamp": "2026-10-23T21:43:00.000Z",
+      "note": ""
     },
     {
-      "lat": 47.656084,
-      "lng": -122.309959,
-      "note": "",
-      "timestamp": "2026-10-24T01:06:00.000Z"
+      "lat": 47.6561,
+      "lng": -122.31,
+      "timestamp": "2026-10-24T01:06:00.000Z",
+      "note": ""
     },
     {
-      "lat": 47.622817,
-      "lng": -122.35684,
-      "note": "He crossed the street on Queen Anne N, I have video 🦝",
-      "timestamp": "2026-10-31T08:30:00.000Z"
+      "lat": 47.6228,
+      "lng": -122.3568,
+      "timestamp": "2026-10-31T08:30:00.000Z",
+      "note": "He crossed the street on Queen Anne N, I have video 🦝"
     },
     {
-      "lat": 47.619596,
-      "lng": -122.358047,
-      "note": "Right by buckleys on 1st Ave W and W Thomson Street in Lower Queen Anne / Uptown",
-      "timestamp": "2026-11-04T08:53:00.000Z"
+      "lat": 47.6196,
+      "lng": -122.358,
+      "timestamp": "2026-11-04T08:53:00.000Z",
+      "note": "Right by buckleys on 1st Ave W and W Thomson Street in Lower Queen Anne / Uptown"
     },
     {
-      "lat": 47.662805,
-      "lng": -122.337981,
-      "note": "Wallingford neighborhood. I was walking the dog when she suddenly veered left and tried to go up some stairs to a dark porch. When I looked on the porch, I could see a short and very round looking raccoon. The proportions looked correct but the raccoon was frozen so I couldn’t see any movement before I dragged the dog by.",
-      "timestamp": "2026-11-15T04:00:00.000Z"
+      "lat": 47.6628,
+      "lng": -122.338,
+      "timestamp": "2026-11-15T04:00:00.000Z",
+      "note": "Wallingford neighborhood. I was walking the dog when she suddenly veered left and tried to go up some stairs to a dark porch. When I looked on the porch, I could see a short and very round looking raccoon. The proportions looked correct but the raccoon was frozen so I couldn’t see any movement before I dragged the dog by."
     },
     {
-      "lat": 47.672126,
-      "lng": -122.353837,
-      "note": "",
-      "timestamp": "2026-11-22T22:47:00.000Z"
+      "lat": 47.6721,
+      "lng": -122.3538,
+      "timestamp": "2026-11-22T22:47:00.000Z",
+      "note": ""
     },
     {
-      "lat": 47.680005,
-      "lng": -122.362483,
-      "note": "",
-      "timestamp": "2026-12-16T01:39:00.000Z"
+      "lat": 47.68,
+      "lng": -122.3625,
+      "timestamp": "2026-12-16T01:39:00.000Z",
+      "note": ""
+    },
+    {
+      "lat": 47.6738,
+      "lng": -122.3542,
+      "timestamp": "2026-12-25T20:30:00.000Z",
+      "note": ""
+    },
+    {
+      "lat": 47.6682,
+      "lng": -122.3554,
+      "timestamp": "2026-12-26T08:26:00.000Z",
+      "note": "At the Zoo?"
     }
   ]
 }
