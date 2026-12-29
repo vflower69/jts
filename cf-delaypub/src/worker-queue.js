@@ -1,41 +1,41 @@
-// ---------------------------------------------------------
-// QUEUE CONSUMER — runs after your configured delay
-// ---------------------------------------------------------
+// Queue consumer -> GitHub repository_dispatch. Hardened version.
+// Each message is acknowledged or retried on its own, so one failure never loses the others.
 export default {
   async queue(batch, env) {
     for (const msg of batch.messages) {
-      const dispatch = msg.body;
-
+      const d = msg.body;
+      // Only forward what our own HTTP worker produces.
+      if (!d || d.event_type !== "jimothy_sighting" || typeof d.client_payload !== "object" || d.client_payload === null) {
+        console.error("Dropping malformed message");
+        msg.ack();
+        continue;
+      }
       try {
-        // Publish to GitHub repository_dispatch
-        const res = await fetch(
-          `https://api.github.com/repos/${env.GH_OWNER}/${env.GH_REPO}/dispatches`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${env.GH_TOKEN}`,
-              "Accept": "application/vnd.github+json",
-              "User-Agent": "jimothy-tracker-worker"
-            },
-            body: JSON.stringify(dispatch)
-          }
-        );
-
-        console.log("Delayed publish status:", res.status);
-
-        if (!res.ok) {
-          const text = await res.text();
-          console.error("GitHub error:", text);
-          return new Response("GitHub write failed", { status: 500 });
+        const res = await fetch(`https://api.github.com/repos/${env.GH_OWNER}/${env.GH_REPO}/dispatches`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${env.GH_TOKEN}`,
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "jimothy-tracker-worker"
+          },
+          body: JSON.stringify({ event_type: d.event_type, client_payload: d.client_payload })
+        });
+        if (res.ok) {                 // GitHub answers 204 No Content
+          msg.ack();
+          continue;
         }
-
+        console.error("GitHub error:", res.status);
+        if (res.status === 401 || res.status === 403 || res.status === 404 || res.status === 422) {
+          msg.retry({ delaySeconds: 300 });   // token/repo/payload problem: wait longer
+        } else {
+          msg.retry({ delaySeconds: 30 });
+        }
       } catch (err) {
-        console.error("Queue consumer exception:", err);
-        return new Response("Queue consumer exception", { status: 500 });
+        console.error("Queue consumer exception:", err && err.message);
+        msg.retry({ delaySeconds: 30 });
       }
     }
-console.log(`Processed ${batch.messages.length} messages`);
-    return new Response("ok", { status: 200 });
   }
 };

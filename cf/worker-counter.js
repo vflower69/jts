@@ -1,83 +1,45 @@
-/**
- * Welcome to Cloudflare Workers! This is your first worker.
- *
- * - Run "npm run dev" in your terminal to start a development server
- * - Open a browser tab at http://localhost:8787/ to see your worker in action
- * - Run "npm run deploy" to publish your worker
- *
- * Learn more at https://developers.cloudflare.com/workers/
- */
+// Visit counter. Hardened version.
+const ALLOWED_ORIGINS = ["https://jimothytracker.org", "https://www.jimothytracker.org"];
+const KEY = "site_visits";
+
+function cors(request) {
+  const origin = request.headers.get("Origin");
+  return {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin"
+  };
+}
+function json(request, obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(request) }
+  });
+}
 
 export default {
   async fetch(request, env) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
+    if (request.method !== "GET") return json(request, { error: "Method not allowed" }, 405);
 
-    // --- CORS headers reused everywhere ---
-    const corsHeaders = {
-      "Access-Control-Allow-Origin": "https://jimothytracker.org",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    };
-
-    // --- 1. Handle OPTIONS preflight immediately ---
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders });
-    }
-
-    // --- 2. OPTIONAL: Block bot probes for suspicious paths ---
     const url = new URL(request.url);
-    const badPaths = [
-      ".env", ".dotenv", ".env.yarn", "api_keys.txt",
-      "settings_local.py", "aws.php", "public/sitemap.xml"
-    ];
+    if (url.pathname !== "/") return json(request, { error: "Not found" }, 404);
 
-    for (const bad of badPaths) {
-      if (url.pathname.includes(bad)) {
-        return new Response("Not found", {
-          status: 404,
-          headers: corsHeaders
-        });
-      }
-    }
+    // Only count real page loads from the site (browsers always send Origin on cross-site fetches).
+    // Opening the URL directly, or a bot probing it, no longer adds to the count.
+    const origin = request.headers.get("Origin");
+    if (!ALLOWED_ORIGINS.includes(origin)) return json(request, { error: "Forbidden" }, 403);
 
-    // --- 3. Only allow the root path (optional but strong protection) ---
-    if (url.pathname !== "/") {
-      return new Response("Not found", {
-        status: 404,
-        headers: corsHeaders
-      });
-    }
-
-    // --- 4. Safe KV logic with try/catch ---
     try {
-      const key = "site_visits";
-
-      let count = await env.JIMOTHYTRACKER_VISIT_COUNTER.get(key);
-      count = count ? parseInt(count) : 0;
-
-      const newCount = count + 1;
-
-      // KV write may fail due to rolling window limits → catch it
-      await env.JIMOTHYTRACKER_VISIT_COUNTER.put(key, newCount.toString());
-
-      return new Response(JSON.stringify({ value: newCount }), {
-        headers: {
-          "Content-Type": "application/json",
-          ...corsHeaders
-        }
-      });
-
+      const raw = await env.JIMOTHYTRACKER_VISIT_COUNTER.get(KEY);
+      const count = Number.parseInt(raw, 10);
+      const newCount = (Number.isFinite(count) && count >= 0 ? count : 0) + 1;
+      await env.JIMOTHYTRACKER_VISIT_COUNTER.put(KEY, String(newCount));
+      return json(request, { value: newCount });
     } catch (err) {
-      // Always return CORS headers so your frontend never breaks
-      return new Response(JSON.stringify({
-        error: "KV error",
-        detail: err.message
-      }), {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json",
-          ...corsHeaders
-        }
-      });
+      console.error("KV error:", err && err.message);
+      return json(request, { error: "Counter unavailable" }, 500);   // no internal details sent out
     }
   }
 };
