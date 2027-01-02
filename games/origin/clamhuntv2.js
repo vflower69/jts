@@ -1,6 +1,8 @@
-// hostname check - only run from jimothytracker.org domain
-if (window.location.hostname !== "jimothytracker.org") {
-  document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
+/*! © 2026 Jimothytracker.org. All rights reserved
+ * Jimothy's Clam Hunt, game code, artwork and design are protected by copyright.
+ * Copying, reproducing, redistributing or hosting this code elsewhere without
+ * written permission from Jimothytracker.org is prohibited. */
+(function(){var h=String(location.hostname).toLowerCase();if(h!=='jimothytracker.org'&&!h.endsWith('.jimothytracker.org')){location.replace('https://jimothytracker.org/');throw new Error('x')}})();
 
 // Below are the codes for the game
 let score = 0;
@@ -118,3 +120,5 @@ function selectRock(index) {
         }, 2000);
     }
 }
+
+window.selectRock=selectRock;window.startGame=startGame;

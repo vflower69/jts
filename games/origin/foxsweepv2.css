@@ -1,3 +1,7 @@
+/*! © 2026 Jimothytracker.org. All rights reserved
+ * Jimothy's Fox Den Sweeper, game code, artwork and design are protected by copyright.
+ * Copying, reproducing, redistributing or hosting this code elsewhere without
+ * written permission from Jimothytracker.org is prohibited. */
 * {
       box-sizing: border-box;
       user-select: none;
@@ -135,3 +139,15 @@
       transform: translateY(2px);
       box-shadow: 0 2px 0 #b84a32;
     }
+
+/* ---- Home / Games footer ---- */
+:root{--sf-bg:rgba(0,0,0,.22);--sf-line:rgba(247,208,112,.35);--sf-accent:#f7d070;--sf-bd:#b84a32;--sf-ink:#fff;--sf-btn:#e76f51;--sf-shadow:#b84a32;--sf-muted:#d5dfc9;--sf-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--sf-radius:12px;--sf-margin:4px 0 0}.site-foot{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px;width:100%;max-width:var(--sf-max,960px);margin:var(--sf-margin,22px auto 0);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--sf-bg);border:2px solid var(--sf-line);border-radius:var(--sf-radius,16px);font-family:var(--sf-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);text-align:center;color:var(--sf-muted);position:relative;z-index:2}
+.site-foot .site-nav{display:flex;flex:1 0 100%;justify-content:center;gap:10px}
+.site-foot .sitebtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:116px;padding:8px 22px;border-radius:999px;border:2px solid var(--sf-bd,var(--sf-accent));background:var(--sf-btn);color:var(--sf-ink);font:800 15px/1 var(--sf-bfont,var(--sf-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif));letter-spacing:.02em;text-decoration:none;box-shadow:0 3px 0 var(--sf-shadow,rgba(0,0,0,.25));transition:transform .1s,filter .15s}
+.site-foot .sitebtn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.site-foot .sitebtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sf-shadow,rgba(0,0,0,.25))}
+.site-foot .sitebtn:focus-visible{outline:3px solid var(--sf-accent);outline-offset:3px}
+.site-foot .sitebtn svg{flex:none}
+.site-foot p{margin:0;flex:1 0 100%;font:600 11.5px/1.45 var(--sf-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);color:var(--sf-muted);text-align:center;text-shadow:none}
+.site-foot p.priv{max-width:64ch;margin-inline:auto}
+@media (max-height:520px) and (orientation:landscape){.site-foot{padding:6px 12px;gap:6px 12px}.site-foot .site-nav{flex:0 0 auto}.site-foot .sitebtn{min-height:34px;min-width:0;padding:4px 14px;font-size:13px}.site-foot p{flex:1 1 230px;font-size:10.5px}.site-foot p.priv{margin-inline:0}}

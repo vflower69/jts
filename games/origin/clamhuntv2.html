@@ -1,0 +1,48 @@
+<!-- © 2026 Jimothytracker.org. All rights reserved -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="copyright" content="© 2026 Jimothytracker.org. All rights reserved">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Jimothy's Clam Hunt</title>
+    <!-- Clam Huntv2 style sheet -->
+  <link rel="stylesheet" href="/assets/clamhuntv2.css?v=mydsg4xq">
+</head>
+<body>
+
+<div id="game-container">
+    <div class="header">
+        <div>Score: <span id="score">0</span></div>
+        <div>Round <span id="round">1</span></div>
+        <div>High Score: <span id="highscore">0</span></div>
+    </div>
+
+    <div class="message-board" id="message">Watch closely where the Clam is!</div>
+
+    <div class="play-area" id="playArea">
+        <div id="item0" class="item"></div>
+        <div id="item1" class="item"></div>
+        <div id="item2" class="item"></div>
+
+        <div id="rock0" class="rock" onclick="selectRock(0)">🪨</div>
+        <div id="rock1" class="rock" onclick="selectRock(1)">🪨</div>
+        <div id="rock2" class="rock" onclick="selectRock(2)">🪨</div>
+    </div>
+
+    <div id="startModal" class="overlay">
+        <h1>🦝 Jimothy's Clam Hunt</h1>
+        <p>Help Jimothy the Raccoon find his favorite treat!</p>
+        <p>1. Watch where the 🦪 Clam is hidden under the rocks.<br>
+           2. Keep your eye on it as the rocks shuffle rapidly.<br>
+           3. Tap the right rock to feed Jimothy. Avoid the 🦀 Crabs!</p>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+</div><footer class="site-foot"><nav class="site-nav" aria-label="Jimothytracker.org"><a class="sitebtn home" href="https://jimothytracker.org/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Home</a><a class="sitebtn games" href="https://jimothytracker.org/games"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Games</a></nav><p class="priv">Privacy: this game saves nothing on your device. We use Cloudflare Web Analytics to measure visits.</p><p class="copy">© 2026 Jimothytracker.org. All rights reserved</p></footer>
+
+<!-- Clam Hunt v2 javascript -->
+  <script src="/assets/clamhuntv2.js?v=mydsg4xq"></script>
+<!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8c0d32d91bd347e4990d1409f8061d2f"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

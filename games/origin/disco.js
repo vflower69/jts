@@ -1,6 +1,8 @@
-// hostname check - only run from jimothytracker.org domain
-    if (window.location.hostname !== "jimothytracker.org") {
-      document.body.innerHTML = "🦝 Jimothy says: This is stolen from jimothytracker.org!";}
+/*! © 2026 Jimothytracker.org. All rights reserved
+ * Jimothy's Disco Dance Party, game code, artwork and design are protected by copyright.
+ * Copying, reproducing, redistributing or hosting this code elsewhere without
+ * written permission from Jimothytracker.org is prohibited. */
+(function(){var h=String(location.hostname).toLowerCase();if(h!=='jimothytracker.org'&&!h.endsWith('.jimothytracker.org')){location.replace('https://jimothytracker.org/');throw new Error('x')}})();
   // Below are the codes for the game
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
@@ -268,7 +270,7 @@
       let w = 850 / cols, h = 100 / rows;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          ctx.fillStyle = (r + c + Math.floor(now * 4)) % 2 === 0 ? '#ff007f' : '#00ftea';
+          ctx.fillStyle = (r + c + Math.floor(now * 4)) % 2 === 0 ? '#ff007f' : '#00ffea';
           ctx.globalAlpha = 0.3;
           ctx.fillRect(c * w, 450 + r * h, w - 4, h - 4);
           ctx.globalAlpha = 1.0;
